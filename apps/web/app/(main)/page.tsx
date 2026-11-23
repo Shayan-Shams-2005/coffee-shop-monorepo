@@ -1,3 +1,4 @@
+
 import { Hero } from "../../components/home/Hero";
 import { QuickLinks } from "../../components/home/QuickLinks";
 import { SpecialOffers } from "../../components/home/special-offers/SpecialOffers";
@@ -16,31 +17,35 @@ import {
 
 export default function Home() {
   return (
-    <main className="w-full flex flex-col items-center">
-      
-      {/* 🚀 FIXED: کامپوننت Hero از محدودیت ۱۴۴۰ پیکسل خارج شد تا ۱۰۰٪ عرض صفحه را بگیرد */}
-      <div className="w-full">
+    <main className="flex w-full min-w-0 flex-col items-center">
+      {/* Hero - Full viewport width */}
+      <section className="w-full min-w-0">
         <Hero />
-      </div>
+      </section>
 
-      {/* 🚀 بقیه سایت در محدودیت ۱۴۴۰ پیکسل باقی می‌ماند تا چیدمان به هم نریزد */}
-      <div className="w-full max-w-[1440px] mx-auto pb-20 px-4 md:px-6">
-        <QuickLinks />
-        <SpecialOffers />
+      {/* Main content */}
+      <div className="mx-auto w-full min-w-0 max-w-[1440px] px-3 pb-12 sm:px-4 sm:pb-16 md:px-6 lg:px-8 lg:pb-20">
+        <div className="flex w-full min-w-0 flex-col">
+          <QuickLinks />
 
-        <AdBanners banners={promoBanners4} />
+          <SpecialOffers />
 
-        <CategoryGrid />
-        <NewestProducts />
+          <AdBanners banners={promoBanners4} />
 
-        <AdBanners banners={promoBanners2} />
+          <CategoryGrid />
 
-        <Bestsellers />
-        <PopularBrands />
-      
-        <AdBanners banners={promoBanners3} />
+          <NewestProducts />
 
-        <LatestBlogs />
+          <AdBanners banners={promoBanners2} />
+
+          <Bestsellers />
+
+          <PopularBrands />
+
+          <AdBanners banners={promoBanners3} />
+
+          <LatestBlogs />
+        </div>
       </div>
     </main>
   );

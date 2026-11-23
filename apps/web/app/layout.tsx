@@ -1,7 +1,10 @@
+
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Vazirmatn } from "next/font/google";
+
 import "./globals.css";
-import { Providers } from "./providers"; // 🚀 Import the newly created provider
+import { Providers } from "./providers";
 
 const vazirmatn = Vazirmatn({
   subsets: ["arabic", "latin"],
@@ -17,16 +20,37 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <html lang="fa" dir="rtl" className={vazirmatn.variable} suppressHydrationWarning>
+    <html
+      lang="fa"
+      dir="rtl"
+      className={vazirmatn.variable}
+      suppressHydrationWarning
+    >
       <body
-        suppressHydrationWarning
-        className="font-sans min-h-screen flex flex-col antialiased bg-[#FCF9F5] text-[#2C1E16] dark:bg-[#1A1412] dark:text-[#E3C3A4] transition-colors duration-300"
+        className="
+          flex
+          min-h-screen
+          w-full
+          min-w-0
+          flex-col
+          font-sans
+          antialiased
+          bg-[#FCF9F5]
+          text-[#2C1E16]
+          dark:bg-[#1A1412]
+          dark:text-[#E3C3A4]
+          transition-colors
+          duration-300
+        "
       >
-        {/* 🚀 Wrap children in the Providers component */}
-        <Providers attribute="class" defaultTheme="dark" enableSystem>
+        <Providers
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+        >
           {children}
         </Providers>
       </body>
