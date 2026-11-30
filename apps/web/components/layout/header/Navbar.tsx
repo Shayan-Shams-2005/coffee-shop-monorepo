@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Coffee, Percent, Menu, X } from "lucide-react";
 
@@ -14,7 +14,44 @@ import { SearchDropdown } from "../../search/SearchDropdown";
 
 export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isBottomNavVisible, setIsBottomNavVisible] = useState(true);
 
+  const headerRef = useRef<HTMLElement>(null);
+
+  // ================= SCROLL DIRECTION =================
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      if (currentScrollY < 80) {
+        setIsBottomNavVisible(true);
+        lastScrollY = currentScrollY;
+        return;
+      }
+
+      const difference = currentScrollY - lastScrollY;
+
+      if (difference > 5) {
+        setIsBottomNavVisible(false);
+      }
+
+      if (difference < -5) {
+        setIsBottomNavVisible(true);
+      }
+
+      lastScrollY = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  // ================= MOBILE MENU =================
   useEffect(() => {
     if (!isMobileMenuOpen) return;
 
@@ -43,9 +80,10 @@ export function Navbar() {
     <>
       {/* ================= HEADER ================= */}
       <header
+        ref={headerRef}
         dir="rtl"
         className="
-          fixed top-0 left-0 right-0 z-[100]
+          fixed top-16 lg:top-[60px] left-0 right-0 z-[100]
           w-full
           bg-[#FCF9F5]/95 dark:bg-[#1A1412]/95
           backdrop-blur-md
@@ -58,9 +96,9 @@ export function Navbar() {
           <div className="max-w-[1600px] mx-auto px-6">
 
             {/* ROW 1: Logo / Search / Tools */}
-            <div className="h-[76px] flex items-center gap-6">
+            <div className="relative z-[130] h-[64px] flex items-center gap-5">
 
-              {/* Logo - Right */}
+              {/* Logo */}
               <Link
                 href="/"
                 className="
@@ -77,17 +115,29 @@ export function Navbar() {
                 </span>
               </Link>
 
-              {/* Search - Close to Logo */}
-              <div className="flex-1 max-w-[650px]">
+              {/* Search */}
+              <div
+                className="
+                  relative z-[130]
+                  flex-1
+                  max-w-[560px]
+                  scale-[0.95]
+                  origin-right
+                "
+              >
                 <SearchDropdown />
               </div>
 
-              {/* Tools - Left */}
+              {/* Tools */}
               <div
                 className="
-                  shrink-0 flex items-center justify-end
-                  gap-3 xl:gap-4
+                  relative z-0
+                  shrink-0
+                  flex items-center justify-end
+                  gap-3
                   ms-auto
+                  scale-[0.92]
+                  origin-left
                   text-[#2C1E16] dark:text-white
                 "
               >
@@ -97,21 +147,27 @@ export function Navbar() {
               </div>
             </div>
 
-            {/* ROW 2: Categories + Navigation - Right */}
+            {/* ROW 2: Categories + Navigation */}
             <div
-              className="
-                min-h-[48px]
+              className={`
+                relative z-0
                 flex items-center justify-start gap-4 xl:gap-6
                 border-t border-[#E3C3A4]/20
                 dark:border-[#3c2317]
-              "
+                transition-all duration-300 ease-in-out
+                ${
+                  isBottomNavVisible
+                    ? "max-h-12 min-h-12 opacity-100 translate-y-0"
+                    : "max-h-0 min-h-0 opacity-0 -translate-y-3 border-transparent pointer-events-none"
+                }
+              `}
             >
-              {/* Right: Categories */}
-              <div className="shrink-0">
-                <MegaMenu />
+              {/* Categories */}
+              <div className="relative z-0 shrink-0">
+                <MegaMenu headerRef={headerRef} />
               </div>
 
-              {/* Navigation Links - Immediately beside Categories */}
+              {/* Navigation Links */}
               <nav
                 className="
                   flex items-center justify-start
@@ -216,7 +272,7 @@ export function Navbar() {
       </header>
 
       {/* Header Spacer */}
-      <div className="h-16 lg:h-[124px] w-full shrink-0" />
+      <div className="h-32 lg:h-[172px] w-full shrink-0" />
 
       {/* ================= MOBILE DRAWER ================= */}
       {isMobileMenuOpen && (
@@ -228,7 +284,7 @@ export function Navbar() {
             onClick={closeMobileMenu}
             className="
               lg:hidden
-              fixed inset-0 top-16
+              fixed inset-0 top-32
               z-[110]
               bg-black/50
               backdrop-blur-[2px]
@@ -240,7 +296,7 @@ export function Navbar() {
             dir="rtl"
             className="
               lg:hidden
-              fixed top-16 right-0 bottom-0
+              fixed top-32 right-0 bottom-0
               z-[111]
               w-[min(88vw,360px)]
               overflow-y-auto

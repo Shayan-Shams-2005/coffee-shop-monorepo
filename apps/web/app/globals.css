@@ -31,8 +31,26 @@
     padding: 0;
   }
 
+  html {
+    color-scheme: light;
+    background-color: #FDFCFB;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: #1A0F0C;
+  }
+
   body {
-    @apply bg-[#FDFCFB] text-[#2C1E16] antialiased;
+    @apply antialiased;
+
+    background-color: #FDFCFB;
+    color: #2C1E16;
+  }
+
+  html.dark body {
+    background-color: #1A0F0C;
+    color: #EAE0D5;
   }
 }
 
@@ -70,7 +88,7 @@
 }
 
 /* ==========================================
-   4. React Multi Date Picker
+   4. React Multi Date Picker - Light Mode
    ========================================== */
 
 .rmdp-wrapper {

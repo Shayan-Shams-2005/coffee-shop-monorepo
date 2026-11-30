@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   ChevronDown,
@@ -11,7 +12,17 @@ import {
 
 import { megaMenuCategories } from "../../../config/menu";
 
-export function MegaMenu() {
+interface MegaMenuProps {
+  headerRef?: RefObject<HTMLElement | null>;
+}
+
+interface DropdownPosition {
+  top: number;
+  right: number;
+  width: number;
+}
+
+export function MegaMenu({ headerRef }: MegaMenuProps) {
   const [activeTab, setActiveTab] = useState<string>(
     megaMenuCategories[0]?.id || ""
   );
@@ -22,15 +33,363 @@ export function MegaMenu() {
     megaMenuCategories[0]?.id || null
   );
 
+  const [isDesktopOpen, setIsDesktopOpen] = useState(false);
+
+  const [dropdownPosition, setDropdownPosition] =
+    useState<DropdownPosition>({
+      top: 0,
+      right: 0,
+      width: 0,
+    });
+
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ================= DROPDOWN POSITION =================
+
+  const updateDropdownPosition = () => {
+    if (!headerRef?.current || !triggerRef.current) return;
+
+    const headerRect = headerRef.current.getBoundingClientRect();
+    const triggerRect = triggerRef.current.getBoundingClientRect();
+
+    const dropdownWidth = Math.min(
+      1100,
+      window.innerWidth * 0.95
+    );
+
+    const availableRight = window.innerWidth - triggerRect.right;
+    const maxRight = window.innerWidth - dropdownWidth - 12;
+
+    const right = Math.max(
+      12,
+      Math.min(availableRight, maxRight)
+    );
+
+    setDropdownPosition({
+      top: headerRect.bottom,
+      right,
+      width: dropdownWidth,
+    });
+  };
+
+  // ================= OPEN / CLOSE =================
+
+  const cancelCloseTimer = () => {
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const openDesktopMenu = () => {
+    cancelCloseTimer();
+    updateDropdownPosition();
+    setIsDesktopOpen(true);
+  };
+
+  const scheduleCloseDesktopMenu = () => {
+    cancelCloseTimer();
+
+    closeTimerRef.current = setTimeout(() => {
+      setIsDesktopOpen(false);
+    }, 150);
+  };
+
+  // ================= LOCK BACKGROUND SCROLL =================
+
+  useEffect(() => {
+    if (!isDesktopOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isDesktopOpen]);
+
+  // ================= UPDATE POSITION =================
+
+  useEffect(() => {
+    if (!isDesktopOpen) return;
+
+    const handleResize = () => {
+      updateDropdownPosition();
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [isDesktopOpen]);
+
+  // ================= CLEANUP =================
+
+  useEffect(() => {
+    return () => {
+      cancelCloseTimer();
+    };
+  }, []);
+
+  // ================= DESKTOP DROPDOWN =================
+
+  const desktopDropdown =
+    headerRef && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            dir="rtl"
+            onMouseEnter={openDesktopMenu}
+            onMouseLeave={scheduleCloseDesktopMenu}
+            onFocus={openDesktopMenu}
+            className={`
+              fixed
+              z-[120]
+              flex overflow-hidden
+              rounded-bl-[32px] rounded-br-[32px]
+              border border-[#F0EBE1]
+              bg-white
+              shadow-[0_20px_60px_rgba(0,0,0,0.08)]
+              dark:bg-[#231511]
+              dark:border-[#3c2317]
+              dark:shadow-[0_20px_60px_rgba(0,0,0,0.4)]
+              transition-[opacity,transform,visibility]
+              duration-300
+              origin-top
+              ${
+                isDesktopOpen
+                  ? "visible opacity-100 scale-y-100 pointer-events-auto"
+                  : "invisible opacity-0 scale-y-95 pointer-events-none"
+              }
+            `}
+            style={{
+              top: `${dropdownPosition.top}px`,
+              right: `${dropdownPosition.right}px`,
+              width: `${dropdownPosition.width}px`,
+              height: "min(600px, 80vh)",
+            }}
+          >
+            {/* Right Column: Categories */}
+            <div
+              dir="ltr"
+              className="
+                w-[230px] shrink-0
+                h-full min-h-0
+                py-4 flex flex-col
+                bg-[#FDFCFB]
+                border-l border-[#F0EBE1]
+                dark:bg-[#1A1412]
+                dark:border-l-[#3c2317]
+                overflow-y-auto
+                overscroll-contain
+              "
+            >
+              <div dir="rtl" className="flex flex-col min-h-full">
+                {megaMenuCategories.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onMouseEnter={() => setActiveTab(cat.id)}
+                    onClick={() => setActiveTab(cat.id)}
+                    className={`
+                      flex items-center justify-between
+                      px-5 py-3
+                      text-right
+                      cursor-pointer
+                      transition-all
+                      font-bold
+                      border-r-[3px]
+                      ${
+                        activeTab === cat.id
+                          ? "bg-white border-[#D4A373] text-[#2C1E16] shadow-[0_2px_10px_rgba(0,0,0,0.02)] z-10 dark:bg-[#231511] dark:border-[#C68E58] dark:text-white"
+                          : "text-[#5A4A42] hover:bg-[#F9F8F6] hover:text-[#4A3022] border-transparent dark:text-[#ba8d71] dark:hover:bg-[#3c2317] dark:hover:text-[#E3C3A4]"
+                      }
+                    `}
+                  >
+                    <span className="text-[13px]">
+                      {cat.title}
+                    </span>
+
+                    <ChevronLeft
+                      className={`
+                        w-3.5 h-3.5 transition-colors
+                        ${
+                          activeTab === cat.id
+                            ? "text-[#D4A373] dark:text-[#C68E58]"
+                            : "text-[#D4A373]/30 dark:text-[#C68E58]/30"
+                        }
+                      `}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Left Column: Category Content */}
+            <div
+              dir="ltr"
+              className="
+                flex-1 min-w-0
+                h-full min-h-0
+                relative
+                bg-white dark:bg-[#231511]
+                overflow-y-auto
+                overscroll-contain
+              "
+            >
+              <div dir="rtl" className="min-h-full">
+                {megaMenuCategories.map((cat) => (
+                  <div
+                    key={`content-${cat.id}`}
+                    className={`
+                      p-10 w-full
+                      transition-opacity duration-300
+                      ${
+                        activeTab === cat.id
+                          ? "block opacity-100 z-10"
+                          : "hidden opacity-0 z-0 pointer-events-none"
+                      }
+                    `}
+                  >
+                    <div
+                      className="
+                        flex items-center gap-3
+                        mb-8 pb-4
+                        border-b border-[#F0EBE1]
+                        dark:border-[#3c2317]
+                      "
+                    >
+                      <div
+                        className="
+                          w-1.5 h-6
+                          bg-[#D4A373]
+                          dark:bg-[#C68E58]
+                          rounded-full
+                        "
+                      />
+
+                      <h2
+                        className="
+                          text-xl font-black
+                          text-[#2C1E16]
+                          dark:text-white
+                        "
+                      >
+                        {cat.title}
+                      </h2>
+                    </div>
+
+                    <div className="flex gap-8 w-full">
+                      {[0, 1, 2].map((colIndex) => {
+                        const colSections = cat.sections?.filter(
+                          (_, idx) => idx % 3 === colIndex
+                        );
+
+                        return (
+                          <div
+                            key={colIndex}
+                            className="flex-1 flex flex-col gap-10"
+                          >
+                            {colSections?.map((section, idx) => (
+                              <div
+                                key={idx}
+                                className="flex flex-col gap-4"
+                              >
+                                <h3
+                                  className="
+                                    font-black text-[15px]
+                                    flex items-center gap-2
+                                    text-[#4A3022]
+                                    dark:text-[#E3C3A4]
+                                  "
+                                >
+                                  <div
+                                    className="
+                                      w-1.5 h-1.5 rounded-full
+                                      bg-[#D4A373]/50
+                                      dark:bg-[#C68E58]/50
+                                    "
+                                  />
+
+                                  {section.title}
+                                </h3>
+
+                                <ul className="flex flex-col gap-3">
+                                  {section.items?.map((item, itemIdx) => (
+                                    <li key={itemIdx}>
+                                      <Link
+                                        href="/shop"
+                                        onClick={() =>
+                                          setIsDesktopOpen(false)
+                                        }
+                                        className="
+                                          text-[13px] font-medium
+                                          transition-colors
+                                          flex items-center gap-2
+                                          group/link
+                                          text-[#8C7A6B]
+                                          hover:text-[#D4A373]
+                                          dark:text-[#ba8d71]
+                                          dark:hover:text-[#C68E58]
+                                        "
+                                      >
+                                        <span
+                                          className="
+                                            w-1 h-1 rounded-full
+                                            transition-colors
+                                            bg-gray-200
+                                            group-hover/link:bg-[#D4A373]
+                                            dark:bg-[#3c2317]
+                                            dark:group-hover/link:bg-[#C68E58]
+                                          "
+                                        />
+
+                                        {item}
+                                      </Link>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
+
   return (
     <>
       {/* ================================================== */}
-      {/* DESKTOP MEGA MENU */}
+      {/* DESKTOP MEGA MENU TRIGGER */}
       {/* ================================================== */}
 
-      <div className="hidden lg:flex group h-full items-center relative">
+      <div
+        className="hidden lg:flex h-full items-center"
+        onMouseEnter={openDesktopMenu}
+        onMouseLeave={scheduleCloseDesktopMenu}
+        onFocus={openDesktopMenu}
+      >
         <button
+          ref={triggerRef}
           type="button"
+          onClick={() => {
+            if (isDesktopOpen) {
+              setIsDesktopOpen(false);
+            } else {
+              openDesktopMenu();
+            }
+          }}
+          aria-label="دسته‌بندی کالاها"
+          aria-expanded={isDesktopOpen}
           className="
             flex items-center gap-2 pl-3 pr-1 py-1 rounded-full
             transition-all
@@ -44,7 +403,6 @@ export function MegaMenu() {
             dark:hover:shadow-[0_4px_15px_rgba(198,142,88,0.15)]
             font-bold
           "
-          aria-label="دسته‌بندی کالاها"
         >
           <div
             className="
@@ -53,7 +411,6 @@ export function MegaMenu() {
               shadow-sm text-white
               transition-colors
               bg-[#D4A373]
-              group-hover:bg-[#C29262]
               dark:bg-[#754e35]
               dark:group-hover:bg-[#C68E58]
             "
@@ -66,226 +423,19 @@ export function MegaMenu() {
           </span>
 
           <ChevronDown
-            className="
+            className={`
               w-3.5 h-3.5
               transition-transform duration-300
-              group-hover:rotate-180
               text-[#D4A373]
               dark:text-[#C68E58]
-            "
+              ${isDesktopOpen ? "rotate-180" : ""}
+            `}
           />
         </button>
-
-        {/* Desktop Dropdown */}
-        <div
-          dir="rtl"
-          className="
-            absolute top-full right-0
-            w-[min(1100px,95vw)]
-            h-[600px] max-h-[80vh]
-            shadow-[0_20px_60px_rgba(0,0,0,0.08)]
-            rounded-bl-[32px] rounded-br-[32px]
-            opacity-0 invisible
-            group-hover:opacity-100
-            group-hover:visible
-            transition-all duration-300
-            z-50
-            flex overflow-hidden
-            transform origin-top
-            group-hover:scale-y-100 scale-y-95
-            bg-white border border-[#F0EBE1]
-            dark:bg-[#231511]
-            dark:border-[#3c2317]
-            dark:shadow-[0_20px_60px_rgba(0,0,0,0.4)]
-          "
-        >
-          {/* Right Column: Categories */}
-          <div
-            dir="ltr"
-            className="
-              w-[230px] shrink-0
-              h-full min-h-0
-              py-4 flex flex-col
-              bg-[#FDFCFB]
-              border-l border-[#F0EBE1]
-              dark:bg-[#1A1412]
-              dark:border-l-[#3c2317]
-              overflow-y-auto
-            "
-          >
-            <div dir="rtl" className="flex flex-col min-h-full">
-              {megaMenuCategories.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onMouseEnter={() => setActiveTab(cat.id)}
-                  onClick={() => setActiveTab(cat.id)}
-                  className={`
-                    flex items-center justify-between
-                    px-5 py-3
-                    text-right
-                    cursor-pointer
-                    transition-all
-                    font-bold
-                    border-r-[3px]
-                    ${
-                      activeTab === cat.id
-                        ? "bg-white border-[#D4A373] text-[#2C1E16] shadow-[0_2px_10px_rgba(0,0,0,0.02)] z-10 dark:bg-[#231511] dark:border-[#C68E58] dark:text-white"
-                        : "text-[#5A4A42] hover:bg-[#F9F8F6] hover:text-[#4A3022] border-transparent dark:text-[#ba8d71] dark:hover:bg-[#3c2317] dark:hover:text-[#E3C3A4]"
-                    }
-                  `}
-                >
-                  <span className="text-[13px]">
-                    {cat.title}
-                  </span>
-
-                  <ChevronLeft
-                    className={`
-                      w-3.5 h-3.5 transition-colors
-                      ${
-                        activeTab === cat.id
-                          ? "text-[#D4A373] dark:text-[#C68E58]"
-                          : "text-[#D4A373]/30 dark:text-[#C68E58]/30"
-                      }
-                    `}
-                  />
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Left Column: Category Content */}
-          <div
-            dir="ltr"
-            className="
-              flex-1 min-w-0
-              h-full min-h-0
-              relative
-              bg-white dark:bg-[#231511]
-              overflow-y-auto
-            "
-          >
-            <div dir="rtl" className="min-h-full">
-              {megaMenuCategories.map((cat) => (
-                <div
-                  key={`content-${cat.id}`}
-                  className={`
-                    p-10 w-full
-                    transition-opacity duration-300
-                    ${
-                      activeTab === cat.id
-                        ? "block opacity-100 z-10"
-                        : "hidden opacity-0 z-0 pointer-events-none"
-                    }
-                  `}
-                >
-                  <div
-                    className="
-                      flex items-center gap-3
-                      mb-8 pb-4
-                      border-b border-[#F0EBE1]
-                      dark:border-[#3c2317]
-                    "
-                  >
-                    <div
-                      className="
-                        w-1.5 h-6
-                        bg-[#D4A373]
-                        dark:bg-[#C68E58]
-                        rounded-full
-                      "
-                    />
-
-                    <h2
-                      className="
-                        text-xl font-black
-                        text-[#2C1E16]
-                        dark:text-white
-                      "
-                    >
-                      {cat.title}
-                    </h2>
-                  </div>
-
-                  <div className="flex gap-8 w-full">
-                    {[0, 1, 2].map((colIndex) => {
-                      const colSections = cat.sections?.filter(
-                        (_, idx) => idx % 3 === colIndex
-                      );
-
-                      return (
-                        <div
-                          key={colIndex}
-                          className="flex-1 flex flex-col gap-10"
-                        >
-                          {colSections?.map((section, idx) => (
-                            <div
-                              key={idx}
-                              className="flex flex-col gap-4"
-                            >
-                              <h3
-                                className="
-                                  font-black text-[15px]
-                                  flex items-center gap-2
-                                  text-[#4A3022]
-                                  dark:text-[#E3C3A4]
-                                "
-                              >
-                                <div
-                                  className="
-                                    w-1.5 h-1.5 rounded-full
-                                    bg-[#D4A373]/50
-                                    dark:bg-[#C68E58]/50
-                                  "
-                                />
-
-                                {section.title}
-                              </h3>
-
-                              <ul className="flex flex-col gap-3">
-                                {section.items?.map((item, itemIdx) => (
-                                  <li key={itemIdx}>
-                                    <Link
-                                      href="/shop"
-                                      className="
-                                        text-[13px] font-medium
-                                        transition-colors
-                                        flex items-center gap-2
-                                        group/link
-                                        text-[#8C7A6B]
-                                        hover:text-[#D4A373]
-                                        dark:text-[#ba8d71]
-                                        dark:hover:text-[#C68E58]
-                                      "
-                                    >
-                                      <span
-                                        className="
-                                          w-1 h-1 rounded-full
-                                          transition-colors
-                                          bg-gray-200
-                                          group-hover/link:bg-[#D4A373]
-                                          dark:bg-[#3c2317]
-                                          dark:group-hover/link:bg-[#C68E58]
-                                        "
-                                      />
-
-                                      {item}
-                                    </Link>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
       </div>
+
+      {/* Portal Dropdown */}
+      {desktopDropdown}
 
       {/* ================================================== */}
       {/* MOBILE MEGA MENU */}
