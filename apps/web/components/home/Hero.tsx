@@ -21,6 +21,7 @@ export function Hero() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [showTooltip, setShowTooltip] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   const containerRef = useRef<HTMLElement | null>(null);
   const touchAreaRef = useRef<HTMLDivElement | null>(null);
@@ -217,8 +218,12 @@ export function Hero() {
       aria-label="اسلایدر اصلی سایت"
       aria-roledescription="carousel"
       dir="rtl"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        clearTooltip();
+      }}
       onMouseMove={handleMouseMove}
-      onMouseLeave={clearTooltip}
       className="
         relative
         w-full
@@ -250,17 +255,11 @@ export function Hero() {
           }
 
           const isCurrent = index === currentIndex;
-          const isNext = index === (currentIndex + 1) % total;
-          const isPrev =
-            index === (currentIndex - 1 + total) % total;
 
-          const shouldPreload = isCurrent || isNext || isPrev;
-
-          // Mobile: 88% spacing between slide centers.
-          // Desktop: 100% spacing between slide centers.
+          // Reverse horizontal direction: next slides enter from the right
           const slideStyle = {
-            "--mobile-left": `${50 + offset * 88}%`,
-            "--desktop-left": `${50 + offset * 100}%`,
+            "--mobile-left": `${50 - offset * 88}%`,
+            "--desktop-left": `${50 - offset * 100}%`,
           } as React.CSSProperties;
 
           return (
@@ -342,9 +341,9 @@ export function Hero() {
         </div>
       )}
 
-      {/* Desktop navigation buttons only */}
+      {/* Desktop navigation buttons */}
       <div
-        className="
+        className={`
           hidden md:flex
           absolute
           bottom-6
@@ -352,7 +351,15 @@ export function Hero() {
           z-30
           items-center
           gap-3
-        "
+          transition-all
+          duration-300
+          ease-in-out
+          ${
+            isHovered
+              ? "opacity-100 translate-y-0 pointer-events-auto"
+              : "opacity-0 translate-y-2 pointer-events-none"
+          }
+        `}
         onMouseEnter={clearTooltip}
         onMouseMove={(e) => {
           e.stopPropagation();
@@ -363,6 +370,7 @@ export function Hero() {
           type="button"
           onClick={prevSlide}
           aria-label="اسلاید قبلی"
+          tabIndex={isHovered ? 0 : -1}
           className="
             cursor-pointer
             w-10 h-10
@@ -390,6 +398,7 @@ export function Hero() {
           type="button"
           onClick={nextSlide}
           aria-label="اسلاید بعدی"
+          tabIndex={isHovered ? 0 : -1}
           className="
             cursor-pointer
             w-10 h-10
@@ -414,9 +423,9 @@ export function Hero() {
         </button>
       </div>
 
-      {/* Desktop pagination indicators only */}
+      {/* Desktop pagination indicators */}
       <div
-        className="
+        className={`
           hidden md:flex
           absolute
           bottom-6
@@ -425,8 +434,15 @@ export function Hero() {
           z-20
           justify-center
           gap-2
-          pointer-events-none
-        "
+          transition-all
+          duration-300
+          ease-in-out
+          ${
+            isHovered
+              ? "opacity-100 translate-y-0 pointer-events-auto"
+              : "opacity-0 translate-y-2 pointer-events-none"
+          }
+        `}
       >
         {SLIDES.map((slide, idx) => (
           <button
@@ -434,6 +450,7 @@ export function Hero() {
             type="button"
             onClick={() => setCurrentIndex(idx)}
             onMouseEnter={clearTooltip}
+            tabIndex={isHovered ? 0 : -1}
             className={`
               cursor-pointer
               transition-all
