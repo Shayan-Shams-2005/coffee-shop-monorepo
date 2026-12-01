@@ -7,7 +7,6 @@ import { CategoryGrid } from "../../components/category/CategoryGrid";
 import { NewestProducts } from "../../components/home/newest-products/NewestProducts";
 import { Bestsellers } from "../../components/home/best-sellers/BestSellers";
 import { PopularBrands } from "../../components/brands/PopularBrands";
-import { LatestBlogs } from "../../components/home/LatestBlogs";
 
 import {
   promoBanners4,
@@ -43,8 +42,6 @@ export default function Home() {
           <PopularBrands />
 
           <AdBanners banners={promoBanners3} />
-
-          <LatestBlogs />
         </div>
       </div>
     </main>
