@@ -64,17 +64,31 @@ export function BrandCard({ brand }: BrandCardProps) {
         {/* Brand Image or Initial */}
         <div className="relative z-10 w-full flex-1 flex items-center justify-center mt-2 overflow-hidden">
           {brand.image ? (
-            <img
-              src={brand.image}
-              alt={brand.name}
-              loading="lazy"
-              className="
-                max-w-[80%] max-h-[80%]
-                object-contain
-                group-hover:scale-110
-                transition-transform duration-500
-              "
-            />
+            <div className="relative w-full h-full flex items-center justify-center">
+              <img
+                src={brand.image}
+                alt={brand.name}
+                loading="lazy"
+                className="
+                  max-w-[80%] max-h-[80%]
+                  object-contain
+                  group-hover:scale-110
+                  transition-transform duration-500
+                "
+              />
+
+              {/* Dark mode image brightness overlay */}
+              <div
+                aria-hidden="true"
+                className="
+                  absolute inset-0
+                  pointer-events-none
+                  bg-transparent
+                  dark:bg-black/20
+                  transition-colors duration-300
+                "
+              />
+            </div>
           ) : (
             <span
               className="

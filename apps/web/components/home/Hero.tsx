@@ -256,7 +256,6 @@ export function Hero() {
 
           const isCurrent = index === currentIndex;
 
-          // Reverse horizontal direction: next slides enter from the right
           const slideStyle = {
             "--mobile-left": `${50 - offset * 88}%`,
             "--desktop-left": `${50 - offset * 100}%`,
@@ -305,6 +304,21 @@ export function Hero() {
                   object-cover
                   mix-blend-multiply
                   pointer-events-none
+                "
+              />
+
+              {/* Dark mode image brightness overlay */}
+              <div
+                aria-hidden="true"
+                className="
+                  absolute
+                  inset-0
+                  z-10
+                  pointer-events-none
+                  bg-transparent
+                  dark:bg-black/20
+                  transition-colors
+                  duration-300
                 "
               />
             </Link>
