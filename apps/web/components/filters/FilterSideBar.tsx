@@ -1,3 +1,4 @@
+
 // cSpell:disable
 "use client";
 
@@ -19,18 +20,20 @@ interface OffersSidebarProps {
   setMinPrice: (price: string) => void;
   maxPrice: string;
   setMaxPrice: (price: string) => void;
-  MIN_ALLOWED_PRICE?: number; // 🚀 FIX: Support dynamic Min Price
+  MIN_ALLOWED_PRICE?: number;
   MAX_ALLOWED_PRICE: number;
   isCategoryOpen?: boolean;
   isBrandOpen?: boolean;
 }
 
 export function FilterSideBar(props: OffersSidebarProps) {
-  const hasSelectedCategory = props.selectedCategories.length > 0 || props.isCategoryOpen;
-  const hasSelectedBrand = props.selectedBrands.length > 0 || props.isBrandOpen;
+  const hasSelectedCategory =
+    props.selectedCategories.length > 0 || props.isCategoryOpen;
+  const hasSelectedBrand =
+    props.selectedBrands.length > 0 || props.isBrandOpen;
 
   return (
-    <aside className="w-full lg:w-70 shrink-0 self-start lg:sticky lg:top-[100px] z-30">
+    <aside className="w-full lg:w-70 shrink-0 self-start lg:sticky lg:top-[134px] z-30">
       <div
         dir="ltr"
         className="bg-white dark:bg-[#1A110F] rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] border border-[#F5EFE6] dark:border-[#3A221C] w-full max-h-[450px] lg:max-h-[550px] overflow-y-auto overscroll-none hover-scroll-trigger transition-colors duration-300 custom-scrollbar"
@@ -60,11 +63,17 @@ export function FilterSideBar(props: OffersSidebarProps) {
             </div>
           </div>
 
-          <FilterAccordion title="دسته‌بندی محصولات" defaultOpen={hasSelectedCategory}>
-            <div className="max-h-60 overflow-y-auto pr-3 custom-scrollbar" dir="ltr">
+          <FilterAccordion
+            title="دسته‌بندی محصولات"
+            defaultOpen={hasSelectedCategory}
+          >
+            <div
+              className="max-h-60 overflow-y-auto pr-3 custom-scrollbar"
+              dir="ltr"
+            >
               <div dir="rtl">
                 <FilterCheckboxList
-                  items={props.availableCategories} 
+                  items={props.availableCategories}
                   selectedItems={props.selectedCategories}
                   onToggle={props.toggleCategory}
                 />
@@ -73,10 +82,13 @@ export function FilterSideBar(props: OffersSidebarProps) {
           </FilterAccordion>
 
           <FilterAccordion title="برندها" defaultOpen={hasSelectedBrand}>
-            <div className="max-h-60 overflow-y-auto pr-3 custom-scrollbar" dir="ltr">
+            <div
+              className="max-h-60 overflow-y-auto pr-3 custom-scrollbar"
+              dir="ltr"
+            >
               <div dir="rtl">
                 <FilterCheckboxList
-                  items={props.availableBrands} 
+                  items={props.availableBrands}
                   selectedItems={props.selectedBrands}
                   onToggle={props.toggleBrand}
                 />
@@ -84,13 +96,17 @@ export function FilterSideBar(props: OffersSidebarProps) {
             </div>
           </FilterAccordion>
 
-          <FilterAccordion title="محدوده قیمت" maxHeight="max-h-[500px]" defaultOpen={false}>
+          <FilterAccordion
+            title="محدوده قیمت"
+            maxHeight="max-h-[500px]"
+            defaultOpen={false}
+          >
             <FilterPrice
               minPrice={props.minPrice}
               setMinPrice={props.setMinPrice}
               maxPrice={props.maxPrice}
               setMaxPrice={props.setMaxPrice}
-              MIN_ALLOWED_PRICE={props.MIN_ALLOWED_PRICE} // 🚀 Pass it down
+              MIN_ALLOWED_PRICE={props.MIN_ALLOWED_PRICE}
               MAX_ALLOWED_PRICE={props.MAX_ALLOWED_PRICE}
             />
           </FilterAccordion>
