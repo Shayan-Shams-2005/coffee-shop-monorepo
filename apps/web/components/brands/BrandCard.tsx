@@ -1,4 +1,4 @@
-// components/brands/BrandCard.tsx
+
 import Link from "next/link";
 import { UIBrand } from "./types";
 
@@ -10,27 +10,103 @@ export function BrandCard({ brand }: BrandCardProps) {
   return (
     <Link
       href={`/brand/${brand.id}`}
-      className="flex-shrink-0 snap-start group animate-in fade-in zoom-in-95 duration-500 block"
+      className="
+        flex-shrink-0 snap-start
+        group block cursor-pointer
+        animate-in fade-in zoom-in-95 duration-500
+      "
     >
-      <div className="w-[140px] h-[140px] sm:w-[160px] sm:h-[160px] bg-white dark:bg-transparent border border-[#F5EFE6] dark:border-[#3c2317] rounded-[28px] sm:rounded-[36px] flex flex-col items-center justify-between p-4 group-hover:border-[#E3C3A4] dark:group-hover:border-[#6A422D] group-hover:shadow-[0_8px_25px_rgba(198,142,88,0.1)] dark:hover:shadow-[0_8px_25px_rgba(0,0,0,0.4)] dark:hover:bg-[#1A0F0C]/50 transition-all duration-300 relative overflow-hidden">
-        
-        {/* تصویر یا حرف اول برند */}
-        <div className="relative w-full flex-1 flex items-center justify-center mt-2 overflow-hidden">
+      <div
+        className="
+          relative overflow-hidden
+          w-[140px] h-[140px]
+          sm:w-[160px] sm:h-[160px]
+
+          flex flex-col items-center justify-between
+          p-4
+
+          rounded-[22px] sm:rounded-[26px]
+
+          bg-[#FFFCF6]
+          dark:bg-[#241811]
+
+          border border-[#F0DFC9]
+          dark:border-[#493124]
+
+          shadow-[0_4px_15px_rgba(174,130,82,0.06)]
+          dark:shadow-[0_5px_16px_rgba(0,0,0,0.28)]
+
+          group-hover:border-[#C99A6B]
+          dark:group-hover:border-[#A66B42]
+
+          group-hover:shadow-[0_10px_24px_rgba(174,130,82,0.13)]
+          dark:group-hover:shadow-[0_10px_24px_rgba(0,0,0,0.42)]
+
+          group-hover:-translate-y-1
+
+          transition-all duration-300
+        "
+      >
+        {/* Decorative Accent */}
+        <div
+          aria-hidden="true"
+          className="
+            absolute top-0 right-0
+            w-12 h-1
+            bg-[#C99A6B]
+            dark:bg-[#A66B42]
+            rounded-bl-full
+            transition-all duration-300
+            group-hover:w-20
+          "
+        />
+
+        {/* Brand Image or Initial */}
+        <div className="relative z-10 w-full flex-1 flex items-center justify-center mt-2 overflow-hidden">
           {brand.image ? (
-            <img 
-              src={brand.image} 
-              alt={brand.name} 
-              className="max-w-[80%] max-h-[80%] object-contain filter group-hover:scale-110 transition-transform duration-500"
+            <img
+              src={brand.image}
+              alt={brand.name}
+              loading="lazy"
+              className="
+                max-w-[80%] max-h-[80%]
+                object-contain
+                group-hover:scale-110
+                transition-transform duration-500
+              "
             />
           ) : (
-            <span className="text-[40px] font-black text-[#C68E58]/30 dark:text-[#E3C3A4]/10 group-hover:text-[#C68E58] dark:group-hover:text-[#E3C3A4]/30 transition-colors duration-300 uppercase">
+            <span
+              className="
+                text-[40px] font-black
+                text-[#A77C52]/50
+                dark:text-[#C58B5A]/30
+                group-hover:text-[#805638]
+                dark:group-hover:text-[#D49A68]/70
+                transition-colors duration-300
+                uppercase
+              "
+            >
               {brand.name.charAt(0)}
             </span>
           )}
         </div>
 
-        {/* نام برند (اکنون داخل باکس قرار دارد) */}
-        <span className="text-[13px] sm:text-[14px] font-bold text-[#3D2616] dark:text-[#EAE0D5] group-hover:text-[#C68E58] dark:group-hover:text-[#FFD7BA] transition-colors truncate max-w-full pb-1 mt-1">
+        {/* Brand Name */}
+        <span
+          className="
+            relative z-10
+            text-[13px] sm:text-[14px]
+            font-bold
+            text-[#513521]
+            dark:text-[#F0DFCE]
+            group-hover:text-[#805638]
+            dark:group-hover:text-[#D49A68]
+            transition-colors
+            truncate max-w-full
+            pb-1 mt-1
+          "
+        >
           {brand.name}
         </span>
       </div>
