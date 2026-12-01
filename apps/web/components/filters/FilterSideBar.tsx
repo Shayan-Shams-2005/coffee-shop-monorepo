@@ -33,7 +33,7 @@ export function FilterSideBar(props: OffersSidebarProps) {
     props.selectedBrands.length > 0 || props.isBrandOpen;
 
   return (
-    <aside className="w-full lg:w-70 shrink-0 self-start lg:sticky lg:top-[134px] z-30">
+    <aside className="w-full lg:w-70 shrink-0 self-start lg:sticky lg:top-[calc(var(--header-sticky-offset,124px)+10px)] lg:transition-[top] lg:duration-500 lg:ease-in-out z-30">
       <div
         dir="ltr"
         className="bg-white dark:bg-[#1A110F] rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] border border-[#F5EFE6] dark:border-[#3A221C] w-full max-h-[450px] lg:max-h-[550px] overflow-y-auto overscroll-none hover-scroll-trigger transition-colors duration-300 custom-scrollbar"

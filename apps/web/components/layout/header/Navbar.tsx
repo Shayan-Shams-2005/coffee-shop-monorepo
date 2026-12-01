@@ -51,6 +51,39 @@ export function Navbar() {
     };
   }, []);
 
+  // ================= DYNAMIC STICKY OFFSET =================
+  useEffect(() => {
+    const updateStickyOffset = () => {
+      const isDesktop = window.innerWidth >= 1024;
+
+      let offset: number;
+
+      if (isDesktop) {
+        // Header top: 60px
+        // First row: 64px
+        // Second row: 48px when visible
+        offset = 60 + 64 + (isBottomNavVisible ? 48 : 0);
+      } else {
+        // Mobile header top: 64px
+        // Mobile header height: 64px
+        offset = 64 + 64;
+      }
+
+      document.documentElement.style.setProperty(
+        "--header-sticky-offset",
+        `${offset}px`
+      );
+    };
+
+    updateStickyOffset();
+
+    window.addEventListener("resize", updateStickyOffset);
+
+    return () => {
+      window.removeEventListener("resize", updateStickyOffset);
+    };
+  }, [isBottomNavVisible]);
+
   // ================= MOBILE MENU =================
   useEffect(() => {
     if (!isMobileMenuOpen) return;
@@ -94,10 +127,8 @@ export function Navbar() {
         {/* ================= DESKTOP HEADER ================= */}
         <div className="hidden lg:block">
           <div className="max-w-[1600px] mx-auto px-6">
-
             {/* ROW 1: Logo / Search / Tools */}
             <div className="relative z-[130] h-[64px] flex items-center gap-5">
-
               {/* Logo */}
               <Link
                 href="/"
