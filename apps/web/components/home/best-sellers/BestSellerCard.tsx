@@ -1,4 +1,4 @@
-// apps/web/components/home/BestsellerCard.tsx
+
 "use client";
 
 import Image from "next/image";
@@ -12,17 +12,42 @@ interface BestsellerCardProps {
 
 const formatPrice = (price: number) => price.toLocaleString("fa-IR");
 
-const getRankBadgeStyle = (rank: number) => {
+const getRankMedalStyle = (rank: number) => {
   switch (rank) {
-    case 1: // 🥇 True Gold
-      return "bg-gradient-to-br from-[#FDE047] via-[#FACC15] to-[#B45309] text-[#451A03] dark:from-[#FEF08A] dark:via-[#EAB308] dark:to-[#92400E] dark:text-white shadow-[0_4px_12px_rgba(234,179,8,0.4)] border border-[#FEF08A]/50";
-    case 2: // 🥈 True Silver
-      return "bg-gradient-to-br from-[#F1F5F9] via-[#CBD5E1] to-[#64748B] text-[#0F172A] dark:from-[#E2E8F0] dark:via-[#94A3B8] dark:to-[#475569] dark:text-white shadow-[0_4px_12px_rgba(148,163,184,0.4)] border border-[#F1F5F9]/50";
-    case 3: // 🥉 True Copper
-      return "bg-gradient-to-br from-[#FDBA74] via-[#F97316] to-[#9A3412] text-[#431407] dark:from-[#FED7AA] dark:via-[#EA580C] dark:to-[#7C2D12] dark:text-white shadow-[0_4px_12px_rgba(234,88,12,0.4)] border border-[#FED7AA]/50";
-    default: // Ranks 4+
-      return "bg-white text-[#8C7A6B] border border-[#F2E8DB] dark:bg-[#5C3A21]/90 dark:backdrop-blur-md dark:border-[#8C5E33]/60 dark:text-[#FFD7BA] shadow-sm";
+    case 1:
+      return {
+        medal:
+          "from-[#FFF1A8] via-[#F5C928] to-[#B77908] border-[#FFEBA0] text-[#704000]",
+        ribbon:
+          "from-[#F9D65C] via-[#D99B13] to-[#A96808] border-[#FFE18A]",
+        shadow: "drop-shadow-[0_3px_5px_rgba(212,151,20,0.4)]",
+      };
+
+    case 2:
+      return {
+        medal:
+          "from-[#FFFFFF] via-[#C8D1DC] to-[#718096] border-[#E8EDF2] text-[#354052]",
+        ribbon:
+          "from-[#E6EBF0] via-[#AAB5C2] to-[#718096] border-[#DCE3EA]",
+        shadow: "drop-shadow-[0_3px_5px_rgba(148,163,184,0.4)]",
+      };
+
+    case 3:
+      return {
+        medal:
+          "from-[#FFD0A0] via-[#D98245] to-[#843E20] border-[#F4B982] text-[#55240F]",
+        ribbon:
+          "from-[#ECA16C] via-[#B9683D] to-[#793B25] border-[#F0B58C]",
+        shadow: "drop-shadow-[0_3px_5px_rgba(180,83,40,0.4)]",
+      };
+
+    default:
+      return null;
   }
+};
+
+const getRankBadgeStyle = (rank: number) => {
+  return "bg-white text-[#8C7A6B] border border-[#F2E8DB] dark:bg-[#5C3A21]/90 dark:backdrop-blur-md dark:border-[#8C5E33]/60 dark:text-[#FFD7BA] shadow-sm";
 };
 
 export function BestsellerCard({ product, rank }: BestsellerCardProps) {
@@ -30,20 +55,53 @@ export function BestsellerCard({ product, rank }: BestsellerCardProps) {
   const folderNumber = (index % 5) + 1;
   const imagePath = `/p${folderNumber}/1.jpg`;
 
+  const medalStyle = getRankMedalStyle(rank);
+
   return (
     <div className="w-[170px] sm:w-[200px] flex-shrink-0 flex flex-col snap-start bg-white dark:bg-[#231511] rounded-[20px] p-3 shadow-[0_4px_15px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.2)] border border-[#F5EFE6] dark:border-[#3c2317] hover:shadow-[0_12px_25px_rgba(198,142,88,0.12)] dark:hover:shadow-[0_15px_30px_rgba(198,142,88,0.15)] hover:border-[#E3C3A4] dark:hover:border-[#C68E58] dark:hover:bg-[#2D1B15] transition-all duration-300 group/card relative">
-      
-      {/* بج رتبه محصول */}
-      {/* 🚀 FIXED: Increased size from w-7 h-7 to w-8/w-9 and text from xs to sm/base */}
-      <div
-        className={`absolute top-2 right-2 z-20 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full text-sm sm:text-base font-black transition-colors ${getRankBadgeStyle(
-          rank
-        )}`}
-      >
-        {rank}
-      </div>
 
-      {/* تصویر محصول */}
+      {/* Top three ranking medals */}
+      {medalStyle ? (
+        <div
+          className={`absolute top-1.5 right-2 z-20 w-11 h-[58px] ${medalStyle.shadow}`}
+          aria-label={`رتبه ${rank}`}
+        >
+          {/* Medal ribbons */}
+          <div className="absolute top-[27px] left-[5px] flex gap-[3px]">
+            <div
+              className={`w-[13px] h-[27px] -rotate-[12deg] origin-top border-x border-b [clip-path:polygon(0_0,100%_0,100%_100%,50%_78%,0_100%)] bg-gradient-to-b ${medalStyle.ribbon}`}
+            />
+            <div
+              className={`w-[13px] h-[27px] rotate-[12deg] origin-top border-x border-b [clip-path:polygon(0_0,100%_0,100%_100%,50%_78%,0_100%)] bg-gradient-to-b ${medalStyle.ribbon}`}
+            />
+          </div>
+
+          {/* Medal body */}
+          <div
+            className={`absolute top-0 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full border-[2px] bg-gradient-to-br ${medalStyle.medal} flex items-center justify-center shadow-inner`}
+          >
+            <div className="absolute inset-[3px] rounded-full border border-white/50" />
+
+            <span className="relative z-10 text-[19px] font-black drop-shadow-[0_1px_1px_rgba(255,255,255,0.45)]">
+              {rank.toLocaleString("fa-IR")}
+            </span>
+          </div>
+
+          {/* Medal highlight */}
+          <div className="absolute top-[5px] left-[13px] w-2 h-2 rounded-full bg-white/50 blur-[2px]" />
+        </div>
+      ) : (
+        /* Other ranks */
+        <div
+          className={`absolute top-2 right-2 z-20 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full text-sm sm:text-base font-black transition-colors ${getRankBadgeStyle(
+            rank
+          )}`}
+        >
+          {rank}
+        </div>
+      )}
+
+      {/* Product image */}
       <Link
         href={`/product/${product.id}`}
         className="relative w-full aspect-square mb-3 bg-gradient-to-br from-[#FFFDFB] to-[#FCF9F5] dark:from-[#D4C5B0] dark:to-[#C6B59D] rounded-[14px] flex items-center justify-center overflow-hidden border border-[#F5EFE6] dark:border-transparent transition-colors"
@@ -57,7 +115,7 @@ export function BestsellerCard({ product, rank }: BestsellerCardProps) {
         />
       </Link>
 
-      {/* جزئیات محصول */}
+      {/* Product details */}
       <div className="flex flex-col flex-1">
         <Link
           href={`/product/${product.id}`}
@@ -80,7 +138,7 @@ export function BestsellerCard({ product, rank }: BestsellerCardProps) {
           </div>
         </div>
 
-        {/* دکمه کلاینتی برای اضافه کردن به سبد خرید */}
+        {/* Add to cart */}
         <CarouselCartButton product={product} />
       </div>
     </div>
