@@ -123,37 +123,37 @@ export function SpecialOffersCarousel({
                      bg-[size:24px_24px] pointer-events-none"
         />
 
-        {/* Header: title, centered timer, and offers link */}
+        {/* Header: title and countdown on the right, arrows and offers link on the left */}
         <div
-          className="relative z-10 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]
-                     items-center gap-1 sm:gap-3 mb-3 md:mb-5"
+          className="relative z-10 flex items-center justify-between gap-2 sm:gap-3 mb-3 md:mb-5"
           dir="rtl"
         >
-          {/* Right: title */}
-          <div className="min-w-0 flex items-center justify-start gap-1.5 sm:gap-3">
-            <Flame
-              className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 shrink-0
-                         text-[#D95D39] dark:text-[#FF6B4A]
-                         drop-shadow-md"
-              strokeWidth={2.5}
-            />
+          {/* Right: title and countdown */}
+          <div className="min-w-0 flex items-center justify-start gap-2 sm:gap-3">
+            <div className="flex items-center justify-start gap-1.5 sm:gap-3 shrink-0">
+              <Flame
+                className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 shrink-0
+                           text-[#D95D39] dark:text-[#FF6B4A]
+                           drop-shadow-md"
+                strokeWidth={2.5}
+              />
 
-            <h2
-              className="text-[12px] sm:text-lg md:text-2xl lg:text-3xl
-                         font-black text-white dark:text-[#FFD7BA]
-                         tracking-tight whitespace-nowrap"
-            >
-              تخفیف‌های ویژه
-            </h2>
-          </div>
+              <h2
+                className="text-[12px] sm:text-lg md:text-2xl lg:text-3xl
+                           font-black text-white dark:text-[#FFD7BA]
+                           tracking-tight whitespace-nowrap"
+              >
+                تخفیف‌های ویژه
+              </h2>
+            </div>
 
-          {/* Center: countdown */}
-          <div className="flex items-center justify-center min-w-0">
-            <CountdownTimer />
+            <div className="flex items-center justify-center min-w-0">
+              <CountdownTimer />
+            </div>
           </div>
 
           {/* Left: arrows and offers link */}
-          <div className="min-w-0 flex items-center justify-end gap-1 sm:gap-3">
+          <div className="min-w-0 flex items-center justify-end gap-1 sm:gap-3 shrink-0">
             <div className="hidden md:flex items-center gap-2">
               <button
                 type="button"
@@ -164,7 +164,7 @@ export function SpecialOffersCarousel({
                             transition-all border ${
                               !isMounted || isAtRight
                                 ? "bg-white/40 border-white/20 text-[#8C5E33]/40 dark:bg-black/20 dark:border-white/5 dark:text-white/20 cursor-default"
-                                : "bg-white border-white text-[#C68E58] hover:bg-[#FCF9F5] dark:bg-black/40 dark:border-[#FFD7BA]/30 dark:text-[#FFD7BA] dark:hover:bg-black/60 dark:hover:border-[#FFD7BA] shadow-sm active:scale-95"
+                                : "bg-white border-white text-[#C68E58] hover:bg-[#FCF9F5] dark:bg-black/40 dark:border-[#FFD7BA]/30 dark:text-[#FFD7BA] dark:hover:bg-black/60 dark:hover:border-[#FFD7BA] shadow-sm active:scale-95 cursor-pointer"
                             }`}
               >
                 <ChevronRight className="w-4 h-4" />
@@ -179,7 +179,7 @@ export function SpecialOffersCarousel({
                             transition-all border ${
                               !isMounted || isAtLeft
                                 ? "bg-white/40 border-white/20 text-[#8C5E33]/40 dark:bg-black/20 dark:border-white/5 dark:text-white/20 cursor-default"
-                                : "bg-white border-white text-[#C68E58] hover:bg-[#FCF9F5] dark:bg-black/40 dark:border-[#FFD7BA]/30 dark:text-[#FFD7BA] dark:hover:bg-black/60 dark:hover:border-[#FFD7BA] shadow-sm active:scale-95"
+                                : "bg-white border-white text-[#C68E58] hover:bg-[#FCF9F5] dark:bg-black/40 dark:border-[#FFD7BA]/30 dark:text-[#FFD7BA] dark:hover:bg-black/60 dark:hover:border-[#FFD7BA] shadow-sm active:scale-95 cursor-pointer"
                             }`}
               >
                 <ChevronLeft className="w-4 h-4" />
