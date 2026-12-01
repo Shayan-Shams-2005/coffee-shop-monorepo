@@ -3,7 +3,7 @@ import { Hero } from "../../components/home/Hero";
 import { QuickLinks } from "../../components/home/QuickLinks";
 import { SpecialOffers } from "../../components/home/special-offers/SpecialOffers";
 import { AdBanners } from "../../components/home/AdBanners";
-import { CategoryGrid } from "../../components/home/CategoryGrid";
+import { CategoryGrid } from "../../components/category/CategoryGrid";
 import { NewestProducts } from "../../components/home/newest-products/NewestProducts";
 import { Bestsellers } from "../../components/home/best-sellers/BestSellers";
 import { PopularBrands } from "../../components/brands/PopularBrands";
