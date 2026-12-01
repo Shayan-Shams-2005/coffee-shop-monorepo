@@ -16,6 +16,7 @@ import { UIBrandGroup } from "./types";
 
 const HOME_GROUP_LIMIT = 10;
 const HOME_BRAND_LIMIT = 16;
+const BRAND_SLIDER_HEIGHT = 176;
 
 export function PopularBrands() {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -181,8 +182,8 @@ export function PopularBrands() {
 
   if (isLoading) {
     return (
-      <section className="my-12 md:my-16 max-w-[1440px] mx-auto px-3 sm:px-6">
-        <div className="h-[220px] rounded-[26px] bg-[#FFF9F0] dark:bg-[#17100C] border border-[#F0DFC9] dark:border-[#493124] flex items-center justify-center">
+      <section className="my-12 md:my-16 w-full min-w-0 max-w-[1440px] mx-auto px-3 sm:px-6">
+        <div className="w-full min-w-0 h-[220px] rounded-[26px] bg-[#FFF9F0] dark:bg-[#17100C] border border-[#F0DFC9] dark:border-[#493124] flex items-center justify-center">
           <div className="w-8 h-8 border-[3px] border-[#B98556] dark:border-[#A66B42] border-t-transparent rounded-full animate-spin" />
         </div>
       </section>
@@ -192,10 +193,10 @@ export function PopularBrands() {
   if (groups.length === 0) return null;
 
   return (
-    <section className="my-12 md:my-16 max-w-[1440px] mx-auto px-3 sm:px-6">
+    <section className="my-12 md:my-16 w-full min-w-0 max-w-[1440px] mx-auto px-3 sm:px-6">
       <div
         className="
-          relative overflow-hidden
+          relative w-full min-w-0 overflow-hidden
           rounded-[26px] md:rounded-[32px]
           p-4 sm:p-5 md:p-6 lg:p-7
 
@@ -425,7 +426,7 @@ export function PopularBrands() {
           />
         </svg>
 
-        <div className="relative z-10" dir="rtl">
+        <div className="relative z-10 w-full min-w-0" dir="rtl">
           {/* Header */}
           <div className="flex items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3 min-w-0">
@@ -540,11 +541,11 @@ export function PopularBrands() {
             </div>
           </div>
 
-          {/* Brand Group Tabs - Maximum Two Rows */}
+          {/* Brand Group Tabs */}
           <div
             className="
-              flex flex-wrap items-start gap-2
-              max-h-[76px]
+              flex flex-wrap content-start items-start gap-2
+              h-[76px] min-h-[76px] max-h-[76px]
               overflow-hidden
               mb-5
             "
@@ -595,26 +596,48 @@ export function PopularBrands() {
           </div>
         </div>
 
-        {/* Brands Slider - Fixed Height */}
-        <div className="relative z-10 -mx-1 px-1 h-[176px] shrink-0">
+        {/* Brands Slider */}
+        <div
+          className="
+            relative z-10
+            w-full min-w-0
+            -mx-1 px-1
+            h-[176px]
+            min-h-[176px]
+            max-h-[176px]
+            overflow-hidden
+            flex-none
+          "
+          style={{
+            height: BRAND_SLIDER_HEIGHT,
+            minHeight: BRAND_SLIDER_HEIGHT,
+            maxHeight: BRAND_SLIDER_HEIGHT,
+          }}
+        >
           <div
             ref={scrollRef}
             onScroll={checkScroll}
             className="
-              flex flex-nowrap items-stretch
+              flex flex-nowrap items-center
               gap-3 sm:gap-4
+              w-full min-w-0
               h-full
+              min-h-0
+              max-h-full
               overflow-x-auto overflow-y-hidden
               hide-scrollbar snap-x snap-mandatory
               py-2
             "
             style={{
+              height: BRAND_SLIDER_HEIGHT,
+              minHeight: 0,
+              maxHeight: BRAND_SLIDER_HEIGHT,
               scrollbarWidth: "none",
               msOverflowStyle: "none",
             }}
           >
             {activeBrands.length === 0 ? (
-              <div className="w-full h-full flex items-center justify-center text-[#72543B] dark:text-[#A98C75] font-bold text-sm">
+              <div className="w-full h-full shrink-0 flex items-center justify-center text-[#72543B] dark:text-[#A98C75] font-bold text-sm">
                 هیچ برندی در این گروه ثبت نشده است.
               </div>
             ) : (
