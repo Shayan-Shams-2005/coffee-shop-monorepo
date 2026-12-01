@@ -42,6 +42,7 @@ export function CarouselCartButton({ product }: { product: any }) {
         flex items-center justify-center
         gap-1 sm:gap-1.5
         whitespace-nowrap
+        cursor-pointer
         active:scale-95
         shadow-sm
         transition-all duration-300
