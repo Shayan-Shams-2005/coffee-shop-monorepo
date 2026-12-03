@@ -380,6 +380,8 @@ function ProductsPageContent() {
 
   const FilterComponent = (
     <FilterSideBar
+      initialTop="0px"
+      stickyTop="134px"
       availableCategories={availableCategories.filter(Boolean)}
       availableBrands={availableBrands.filter(Boolean)}
       searchQuery={searchQuery}
@@ -407,34 +409,35 @@ function ProductsPageContent() {
 
       <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
         {/* Sticky filters - Desktop */}
-        <div className="hidden lg:block w-[280px] shrink-0 self-start sticky top-[134px] h-fit [&>aside]:!static">
+        <div className="hidden lg:contents">
           {FilterComponent}
         </div>
 
-<main className="flex-1 w-full min-w-0 space-y-6 lg:-mt-6.5">
-<SortBar
-  initialTop="0px"
-  stickyTop="133px"
-  stickyCoverColor="#F9FAFB"
-  stickyCoverDarkColor="#190F0B"
-  stickyCoverHeight={73}
-  stickyCoverLeft={0}
-  stickyCoverRight={0}
-  stickyCoverBottom={20}
-  stickyCoverPreload={-60}
-  activeSort={activeSort}
-  onSortChange={(sort) => setActiveSort(sort as SortType)}
-  productCount={totalProductsCount}
-  options={ADMIN_SORT_OPTIONS}
->
-  <button
-    onClick={() => setIsMobileFilterOpen(true)}
-    className="lg:hidden flex-1 flex items-center justify-center gap-2 h-9 bg-white dark:bg-[#1A110F] border border-[#E3C3A4] dark:border-[#3A221C] text-[#C68E58] dark:text-[#EAE0D5] hover:bg-[#FCF9F5] dark:hover:bg-[#2C1A14] dark:hover:border-[#C68E58] dark:hover:text-[#FFD7BA] rounded-xl text-xs font-bold shadow-sm transition-colors"
-  >
-    <Filter className="w-4 h-4" />
-    فیلترها
-  </button>
-</SortBar>
+        <main className="flex-1 w-full min-w-0 space-y-6 lg:-mt-6.5">
+          <SortBar
+            initialTop="0px"
+            stickyTop="133px"
+            stickyCoverColor="#F9FAFB"
+            stickyCoverDarkColor="#190F0B"
+            stickyCoverHeight={73}
+            stickyCoverLeft={0}
+            stickyCoverRight={0}
+            stickyCoverBottom={20}
+            stickyCoverPreload={-60}
+            activeSort={activeSort}
+            onSortChange={(sort) => setActiveSort(sort as SortType)}
+            productCount={totalProductsCount}
+            options={ADMIN_SORT_OPTIONS}
+          >
+            <button
+              onClick={() => setIsMobileFilterOpen(true)}
+              className="lg:hidden flex-1 flex items-center justify-center gap-2 h-9 bg-white dark:bg-[#1A110F] border border-[#E3C3A4] dark:border-[#3A221C] text-[#C68E58] dark:text-[#EAE0D5] hover:bg-[#FCF9F5] dark:hover:bg-[#2C1A14] dark:hover:border-[#C68E58] dark:hover:text-[#FFD7BA] rounded-xl text-xs font-bold shadow-sm transition-colors"
+            >
+              <Filter className="w-4 h-4" />
+              فیلترها
+            </button>
+          </SortBar>
+
           {isLoading && page === 1 ? (
             <div className="flex justify-center items-center h-64 text-[#8C7A6B] font-bold">
               در حال دریافت اطلاعات...
