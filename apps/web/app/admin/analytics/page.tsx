@@ -7,15 +7,21 @@ import AnalyticsHeader from "./components/AnalyticsHeader";
 import MetricSelector from "./components/MetricSelector";
 import MetricChart from "./components/MetricChart";
 import RevenueAnalytics from "./components/RevenueAnalytics";
+import OrdersAnalytics from "./components/OrdersAnalytics";
 
 import { METRICS } from "./constants";
 import type { MetricId, PeriodId } from "./types";
 
 export default function AnalyticsPage() {
-  const [selectedMetric, setSelectedMetric] = useState<MetricId>("revenue");
-  const [selectedPeriod, setSelectedPeriod] = useState<PeriodId>("month");
+  const [selectedMetric, setSelectedMetric] =
+    useState<MetricId>("revenue");
 
-  const activeMetric = METRICS.find((item) => item.id === selectedMetric);
+  const [selectedPeriod, setSelectedPeriod] =
+    useState<PeriodId>("month");
+
+  const activeMetric = METRICS.find(
+    (item) => item.id === selectedMetric
+  );
 
   return (
     <main
@@ -25,20 +31,31 @@ export default function AnalyticsPage() {
       <div className="mx-auto w-full xl:w-4/5">
         <AnalyticsHeader />
 
-       <MetricSelector
-        selectedMetric={selectedMetric}
-        onMetricChange={setSelectedMetric}
-       />
+        <MetricSelector
+          selectedMetric={selectedMetric}
+          onMetricChange={setSelectedMetric}
+        />
 
-        {selectedMetric === "revenue" ? (
+        {/* Revenue Analytics */}
+        {selectedMetric === "revenue" && (
           <RevenueAnalytics />
-        ) : activeMetric ? (
-          <MetricChart
-            metric={activeMetric}
-            period={selectedPeriod}
-            onPeriodChange={setSelectedPeriod}
-          />
-        ) : null}
+        )}
+
+        {/* Orders Analytics */}
+        {selectedMetric === "orders" && (
+          <OrdersAnalytics />
+        )}
+
+        {/* Users and Products */}
+        {selectedMetric !== "revenue" &&
+          selectedMetric !== "orders" &&
+          activeMetric && (
+            <MetricChart
+              metric={activeMetric}
+              period={selectedPeriod}
+              onPeriodChange={setSelectedPeriod}
+            />
+          )}
 
         <p className="mt-6 text-center text-[10px] text-[#99918A] dark:text-[#806B58]">
           اطلاعات نمایش‌داده‌شده در این نسخه نمونه هستند و هنوز به API متصل نشده‌اند.
