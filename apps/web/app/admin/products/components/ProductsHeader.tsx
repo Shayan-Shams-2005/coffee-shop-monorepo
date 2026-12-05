@@ -4,33 +4,80 @@ import { Plus, ChevronLeft } from "lucide-react";
 
 export function ProductsHeader() {
   return (
-    <div className="relative mb-8 overflow-hidden rounded-[24px] border border-[#EAD8C5] dark:border-[#38251D] bg-gradient-to-l from-[#F5E9DC] via-[#FCF9F5] to-[#FCF9F5] dark:from-[#291B15] dark:via-[#1F1713] dark:to-[#1A1412]">
-      <div className="absolute -left-12 -top-20 w-64 h-64 rounded-full bg-[#D6A477]/10 dark:bg-[#C68E58]/[0.07] blur-3xl pointer-events-none" />
+    <div
+      className="
+        relative mb-8 overflow-hidden
+        rounded-[22px]
+        border border-[#EAD8C5] dark:border-[#38251D]
+        bg-gradient-to-l from-[#F5E9DC] via-[#FCF9F5] to-[#FCF9F5]
+        dark:from-[#291B15] dark:via-[#1F1713] dark:to-[#1A1412]
+      "
+    >
+      {/* Subtle Background Decoration */}
+      <div className="absolute -left-16 -top-24 w-72 h-72 rounded-full bg-[#D6A477]/10 dark:bg-[#C68E58]/[0.06] blur-3xl pointer-events-none" />
 
-      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-6 p-5 sm:p-7">
-        {/* Title Section */}
+      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-6 px-5 py-6 sm:px-7 sm:py-7">
+
+        {/* Page Information */}
         <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-[10px] sm:text-[11px] font-black tracking-[2px] text-[#A77A56] dark:text-[#C68E58] uppercase">
+
+          {/* Breadcrumb */}
+          <nav
+            aria-label="مسیر صفحه"
+            className="flex flex-wrap items-center gap-x-2 gap-y-2 mb-4"
+          >
+            <Link
+              href="/"
+              className="
+                text-[11px] font-black tracking-[1.5px]
+                text-[#A77A56] dark:text-[#C68E58]
+                hover:text-[#754B30] dark:hover:text-[#E5B98F]
+                transition-colors
+              "
+            >
               NEO CAFE
-            </span>
+            </Link>
 
-            <span className="w-1 h-1 rounded-full bg-[#C68E58]" />
+            <span className="text-[#C68E58]/60 text-xs">/</span>
 
-            <span className="text-[10px] font-semibold text-[#A18B79] dark:text-[#9D8777]">
+            <Link
+              href="/admin"
+              className="
+                text-xs font-semibold
+                text-[#A18B79] dark:text-[#A99585]
+                hover:text-[#754B30] dark:hover:text-[#E5B98F]
+                transition-colors
+              "
+            >
               پنل مدیریت
-            </span>
-          </div>
+            </Link>
 
-          <h1 className="text-xl sm:text-2xl font-black text-[#4A3022] dark:text-[#F0E3D8]">
-            مدیریت محصولات
-          </h1>
+            <span className="text-[#C68E58]/60 text-xs">/</span>
 
-          <div className="flex items-center gap-2 mt-2">
-            <span className="w-7 h-[2px] rounded-full bg-[#C68E58]" />
-            <p className="text-xs sm:text-sm font-medium text-[#8C7A6B] dark:text-[#A99585] leading-6">
-              افزودن، ویرایش و مدیریت محصولات فروشگاه
-            </p>
+            <Link
+              href="/admin/products"
+              aria-current="page"
+              className="
+                text-xs font-extrabold
+                text-[#754B30] dark:text-[#E8C3A2]
+                hover:text-[#A96F43] dark:hover:text-[#F0D2B7]
+                transition-colors
+              "
+            >
+              مدیریت محصولات
+            </Link>
+          </nav>
+
+          {/* Description */}
+          <div className="flex items-center gap-3">
+            <span className="w-[3px] h-9 rounded-full bg-[#C68E58]" />
+
+            <div>
+              <p className="text-sm sm:text-[15px] font-bold text-[#4A3022] dark:text-[#F0E3D8]">
+                افزودن، ویرایش و مدیریت محصولات فروشگاه
+              </p>
+
+            </div>
           </div>
         </div>
 
@@ -40,24 +87,35 @@ export function ProductsHeader() {
           className="
             group relative flex shrink-0 items-center justify-center gap-3
             w-full sm:w-auto
+            px-5 py-3
+            rounded-xl
             bg-[#A96F43] hover:bg-[#925B34]
             dark:bg-[#C68E58] dark:hover:bg-[#D49A65]
             text-white dark:text-[#21150F]
-            px-5 py-3.5 rounded-2xl
             text-sm font-bold
-            shadow-[0_5px_16px_rgba(169,111,67,0.22)]
-            dark:shadow-[0_5px_18px_rgba(0,0,0,0.2)]
+            shadow-[0_4px_14px_rgba(169,111,67,0.18)]
+            dark:shadow-[0_4px_14px_rgba(0,0,0,0.18)]
             transition-colors duration-200
             active:scale-[0.98]
           "
         >
-          <span className="flex items-center justify-center w-8 h-8 rounded-xl bg-white/15 dark:bg-black/10">
+          <span className="
+            flex items-center justify-center
+            w-8 h-8 rounded-lg
+            bg-white/15 dark:bg-black/10
+          ">
             <Plus className="w-4 h-4" strokeWidth={2.5} />
           </span>
 
           <span>افزودن محصول جدید</span>
 
-          <ChevronLeft className="w-4 h-4 opacity-60 group-hover:-translate-x-1 transition-transform duration-200" />
+          <ChevronLeft
+            className="
+              w-4 h-4 opacity-60
+              group-hover:-translate-x-1
+              transition-transform duration-200
+            "
+          />
         </Link>
       </div>
     </div>
