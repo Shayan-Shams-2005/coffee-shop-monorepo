@@ -1,49 +1,65 @@
+
 "use client";
 
-import { Bell, Menu, User as UserIcon } from "lucide-react";
-// 🚀 Adjust this relative path based on exactly where your components folder is
-import { ThemeCoffeeToggle } from "../../../components/ThemeCoffeeToggle"; 
+import Link from "next/link";
+import { Bell, Menu, Coffee } from "lucide-react";
+
+import { ThemeCoffeeToggle } from "../../../components/ThemeCoffeeToggle";
+import { AuthButton } from "../../../components/layout/header/AuthButton";
 
 export function AdminTopBar() {
   return (
-    <header className="h-20 bg-white dark:bg-[#1A0F0C] border-b border-[#E3C3A4]/60 dark:border-[#3c2317] flex items-center justify-between px-6 lg:px-8 transition-colors sticky top-0 z-40">
-      
-      {/* ================= سمت راست (عنوان و منوی موبایل) ================= */}
-      <div className="flex items-center gap-4">
-        <button 
-          className="lg:hidden text-[#8C7A6B] hover:text-[#4A3022] dark:hover:text-white transition-colors"
+    <header
+      className="h-[76px] sticky top-0 z-40 bg-white/95 dark:bg-[#1A0F0C]/95 backdrop-blur-md border-b border-[#E3C3A4]/50 dark:border-[#3c2317] flex items-center justify-between px-4 sm:px-6 lg:px-8 transition-colors"
+      dir="rtl"
+    >
+      {/* Right Side */}
+      <div className="flex items-center gap-3 sm:gap-4">
+        <button
+          type="button"
           aria-label="باز کردن منو"
+          className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl text-[#5C4033] dark:text-[#EAE0D5] hover:bg-[#E3C3A4]/20 dark:hover:bg-white/10 transition-colors cursor-pointer"
         >
           <Menu className="w-6 h-6" />
         </button>
-        <h1 className="text-xl font-black text-[#4A3022] dark:text-[#EAE0D5] hidden sm:block">
-          پنل مدیریت نئو کافه
-        </h1>
+
+        {/* Admin Logo */}
+        <Link
+          href="/admin"
+          className="group flex items-center gap-3 cursor-pointer"
+        >
+          <Coffee
+            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 text-[#C68E58] transition-colors group-hover:text-[#D9A477]"
+            strokeWidth={2}
+          />
+
+          <span className="text-lg sm:text-xl font-black text-[#3D2616] dark:text-white group-hover:text-[#A96F43] dark:group-hover:text-[#D9A477] transition-colors whitespace-nowrap">
+            پنل مدیریت نئو کافه
+          </span>
+        </Link>
       </div>
 
-      {/* ================= سمت چپ (ابزارها و پروفایل) ================= */}
-      <div className="flex items-center gap-3 sm:gap-5" dir="ltr">
-        
-        {/* 🚀 The same Coffee Toggle from your Navbar! */}
-        <ThemeCoffeeToggle />
-
-        <button className="relative p-2 text-[#8C7A6B] hover:text-[#4A3022] dark:text-[#A1A1A1] dark:hover:text-white transition-colors rounded-full hover:bg-gray-100 dark:hover:bg-[#231511]">
-          <Bell className="w-5 h-5 sm:w-6 sm:h-6" />
-          <span className="absolute top-1.5 right-2 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white dark:border-[#1A0F0C]"></span>
+      {/* Left Side */}
+      <div className="flex items-center gap-2 sm:gap-4" dir="ltr">
+        {/* Notifications */}
+        <button
+          type="button"
+          aria-label="اعلان‌ها"
+          className="relative w-10 h-10 flex items-center justify-center rounded-xl text-[#7A6251] dark:text-[#C7B5A5] hover:bg-[#E3C3A4]/20 dark:hover:bg-white/10 transition-colors cursor-pointer"
+        >
+          <Bell className="w-[19px] h-[19px]" />
+          <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#D95D39] ring-2 ring-white dark:ring-[#1A0F0C]" />
         </button>
 
-        <div className="w-px h-6 bg-gray-200 dark:bg-[#3c2317] mx-1"></div>
-
-        {/* Admin User Profile Snippet */}
-        <div className="flex items-center gap-3 bg-gray-50 dark:bg-[#231511] p-1.5 pl-4 rounded-full border border-gray-100 dark:border-[#3c2317]" dir="rtl">
-          <div className="w-8 h-8 rounded-full bg-[#C68E58] dark:bg-[#7D4F35] text-white flex items-center justify-center shrink-0">
-            <UserIcon className="w-4 h-4" />
-          </div>
-          <span className="text-sm font-bold text-[#4A3022] dark:text-white hidden sm:block">
-            مدیر سایت
-          </span>
+        {/* Theme Toggle */}
+        <div className="flex items-center justify-center [&_button]:cursor-pointer">
+          <ThemeCoffeeToggle />
         </div>
 
+        <div className="hidden sm:block w-px h-8 bg-[#E3C3A4]/50 dark:bg-[#493023]" />
+
+        {/* Shared Account Button */}
+        <AuthButton />
       </div>
     </header>
   );
