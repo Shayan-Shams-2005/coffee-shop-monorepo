@@ -50,15 +50,16 @@ export default function OrdersHeader({
 
   return (
     <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
+      {/* Title */}
       <div className="flex items-center gap-3">
         <div
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-lg"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-lg"
           style={{
             background: `linear-gradient(135deg, ${statusStyle.color}, ${statusStyle.lightColor})`,
             boxShadow: `0 8px 20px ${statusStyle.shadow}`,
           }}
         >
-          <ShoppingBag size={23} className="text-white" />
+          <ShoppingBag size={23} />
         </div>
 
         <div>
@@ -72,11 +73,13 @@ export default function OrdersHeader({
         </div>
       </div>
 
+      {/* Filters */}
       <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 xl:w-auto">
+        {/* Period Filter */}
         <div className="relative min-w-0 sm:w-48">
           <CalendarDays
             size={16}
-            className="pointer-events-none absolute right-3.5 top-1/2 z-10 -translate-y-1/2 text-[#A68A70] dark:text-[#B99A7C]"
+            className="pointer-events-none absolute right-3.5 top-1/2 z-10 -translate-y-1/2 text-emerald-600 dark:text-emerald-400"
           />
 
           <select
@@ -87,15 +90,23 @@ export default function OrdersHeader({
             }
             className="
               h-11 w-full cursor-pointer appearance-none rounded-xl
-              border border-[#E4EAE5] bg-[#F9F3EC]
-              pr-10 pl-9 text-xs font-bold text-[#76563F]
+              border border-[#E4EAE5]
+              bg-[#F9F3EC] pr-10 pl-10
+              text-xs font-bold text-[#76563F]
               shadow-sm outline-none transition
-              hover:border-[#C69A70]
-              focus:border-[#B77B4B] focus:ring-4 focus:ring-[#B77B4B]/10
-              [&>option]:bg-[#F9F3EC] [&>option]:text-[#76563F]
-              dark:border-[#443126] dark:bg-[#241811]
-              dark:text-[#E8D8C8] dark:hover:border-[#8F6546]
-              dark:[&>option]:bg-[#321F15] dark:[&>option]:text-[#E0C7AE]
+              hover:border-emerald-300
+              focus:border-emerald-500
+              focus:ring-4 focus:ring-emerald-500/10
+
+              [&>option]:bg-[#F9F3EC]
+              [&>option]:text-[#76563F]
+
+              dark:border-[#443126]
+              dark:bg-[#241811]
+              dark:text-[#E8D8C8]
+              dark:hover:border-emerald-800
+              dark:[&>option]:bg-[#321F15]
+              dark:[&>option]:text-[#E0C7AE]
             "
           >
             {ORDERS_PERIODS.map((item) => (
@@ -115,6 +126,7 @@ export default function OrdersHeader({
           />
         </div>
 
+        {/* Status Filter */}
         <div className="relative min-w-0 sm:w-48">
           <StatusIcon
             size={16}
@@ -130,15 +142,23 @@ export default function OrdersHeader({
             }
             className="
               h-11 w-full cursor-pointer appearance-none rounded-xl
-              border border-[#E4EAE5] bg-[#F9F3EC]
-              pr-10 pl-9 text-xs font-bold text-[#76563F]
+              border border-[#E4EAE5]
+              bg-[#F9F3EC] pr-10 pl-10
+              text-xs font-bold text-[#76563F]
               shadow-sm outline-none transition
-              hover:border-[#C69A70]
-              focus:border-[#B77B4B] focus:ring-4 focus:ring-[#B77B4B]/10
-              [&>option]:bg-[#F9F3EC] [&>option]:text-[#76563F]
-              dark:border-[#443126] dark:bg-[#241811]
-              dark:text-[#E8D8C8] dark:hover:border-[#8F6546]
-              dark:[&>option]:bg-[#321F15] dark:[&>option]:text-[#E0C7AE]
+              hover:border-emerald-300
+              focus:border-emerald-500
+              focus:ring-4 focus:ring-emerald-500/10
+
+              [&>option]:bg-[#F9F3EC]
+              [&>option]:text-[#76563F]
+
+              dark:border-[#443126]
+              dark:bg-[#241811]
+              dark:text-[#E8D8C8]
+              dark:hover:border-emerald-800
+              dark:[&>option]:bg-[#321F15]
+              dark:[&>option]:text-[#E0C7AE]
             "
           >
             {ORDER_STATUSES.map((item) => (

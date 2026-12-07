@@ -25,6 +25,9 @@ export default function OrdersAnalytics() {
   const [selectedStatus, setSelectedStatus] =
     useState<OrderStatus>("current");
 
+  const [selectedPointIndex, setSelectedPointIndex] =
+    useState<number | null>(0);
+
   const currentData = ORDERS_MOCK_DATA[selectedPeriod];
 
   const points = useMemo(
@@ -34,57 +37,103 @@ export default function OrdersAnalytics() {
 
   const statusStyle = ORDER_STATUS_STYLES[selectedStatus];
 
+  const peakIndex = useMemo(() => {
+    if (!points.length) return 0;
+
+    return points.reduce(
+      (bestIndex, point, index, array) =>
+        point.counts[selectedStatus] >
+        (array[bestIndex]?.counts[selectedStatus] ?? -1)
+          ? index
+          : bestIndex,
+      0
+    );
+  }, [points, selectedStatus]);
+
+  const selectedPoint =
+    selectedPointIndex !== null
+      ? points[selectedPointIndex]
+      : undefined;
+
+  const handlePeriodChange = (period: OrdersPeriod) => {
+    setSelectedPeriod(period);
+    setSelectedPointIndex(0);
+  };
+
+  const handleStatusChange = (status: OrderStatus) => {
+    setSelectedStatus(status);
+    setSelectedPointIndex(0);
+  };
+
   return (
-    <section
-      dir="rtl"
-      className="
-        relative w-full overflow-hidden rounded-3xl
-        border border-[#E8E1D9] bg-[#FFFCF8]
-        p-4 shadow-[0_4px_24px_rgba(104,67,39,0.045)]
-        sm:p-6 lg:p-7
-        dark:border-[#493326] dark:bg-[#1F130E]
-        dark:shadow-[0_4px_28px_rgba(0,0,0,0.16)]
-      "
-    >
-      {/* Top Accent */}
-      <div
-        className="absolute right-0 top-0 h-[3px] w-1/3 rounded-full transition-colors duration-300"
-        style={{ backgroundColor: statusStyle.color }}
+    <section className="space-y-5">
+      <OrdersHeader
+        period={selectedPeriod}
+        status={selectedStatus}
+        onPeriodChange={handlePeriodChange}
+        onStatusChange={handleStatusChange}
+        title="تحلیل سفارشات"
+        description="بررسی روند و وضعیت سفارشات فروشگاه نئو کافه"
       />
 
-      <div className="space-y-7">
-        <OrdersHeader
-          period={selectedPeriod}
-          status={selectedStatus}
-          onPeriodChange={setSelectedPeriod}
-          onStatusChange={setSelectedStatus}
-          title="تحلیل سفارشات"
-          description="بررسی روند و وضعیت سفارشات فروشگاه نئو کافه"
-        />
+      <OrdersSummary
+        points={points}
+        status={selectedStatus}
+      />
 
-        <OrdersSummary
-          points={points}
-          status={selectedStatus}
-        />
+      <section className="overflow-hidden rounded-[24px] border border-[#E5ECE6] bg-white shadow-[0_8px_35px_rgba(30,40,30,0.045)] dark:border-[#3B2A20] dark:bg-[#211A15]">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#EDF0EC] px-5 py-5 dark:border-[#38271E] sm:flex-row sm:items-center sm:px-6">
+          <div>
+            <h3 className="text-base font-extrabold text-[#344239] dark:text-[#F1E5D8]">
+              روند تغییرات سفارشات
+            </h3>
 
-        <div
-          className="
-            rounded-2xl border border-[#E8E1D9]
-            bg-white/70 p-4 sm:p-5
-            dark:border-[#493326] dark:bg-[#24150F]/70
-          "
-        >
-          <OrdersChart
-            points={points}
-            status={selectedStatus}
-          />
+            <p className="mt-1.5 text-[11px] text-[#929A94] dark:text-[#A99788]">
+              {currentData?.description ??
+                "بررسی روند سفارشات در بازه انتخاب‌شده"}
+            </p>
+          </div>
+
+          <div
+            className="flex w-fit items-center gap-2 rounded-xl px-3 py-2"
+            style={{
+              backgroundColor: statusStyle.background,
+            }}
+          >
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{
+                backgroundColor: statusStyle.color,
+                boxShadow: `0 0 8px ${statusStyle.shadow}`,
+              }}
+            />
+
+            <span
+              className="text-[11px] font-bold"
+              style={{ color: statusStyle.color }}
+            >
+              {new Intl.NumberFormat("fa-IR").format(points.length)} نقطه اطلاعاتی
+            </span>
+          </div>
         </div>
 
-        <OrdersDetails
+        <OrdersChart
           points={points}
           status={selectedStatus}
+          selectedIndex={selectedPointIndex}
+          onSelect={setSelectedPointIndex}
         />
-      </div>
+
+        {selectedPoint && selectedPointIndex !== null && (
+          <OrdersDetails
+            point={selectedPoint}
+            index={selectedPointIndex}
+            totalPoints={points.length}
+            peakIndex={peakIndex}
+            status={selectedStatus}
+          />
+        )}
+      </section>
     </section>
   );
 }

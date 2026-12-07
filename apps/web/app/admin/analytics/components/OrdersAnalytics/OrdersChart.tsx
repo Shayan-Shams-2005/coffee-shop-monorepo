@@ -2,10 +2,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { MousePointer2 } from "lucide-react";
 
-import {
-  ORDER_STATUS_STYLES,
-} from "../../data/ordersMockData";
+import { ORDER_STATUS_STYLES } from "../../data/ordersMockData";
 
 import type {
   OrderPoint,
@@ -15,6 +14,8 @@ import type {
 interface Props {
   points: OrderPoint[];
   status: OrderStatus;
+  selectedIndex: number | null;
+  onSelect: (index: number) => void;
 }
 
 const WIDTH = 1000;
@@ -27,23 +28,32 @@ const PADDING = {
   left: 35,
 };
 
+const TOOLTIP_WIDTH = 230;
+const TOOLTIP_HEIGHT = 69;
+const TOOLTIP_GAP = 16;
+const TOOLTIP_EDGE_PADDING = 10;
+
 const numberFormatter = new Intl.NumberFormat("fa-IR");
+const PEAK_COLOR = "#E9A23B";
 
 export default function OrdersChart({
   points,
   status,
+  selectedIndex,
+  onSelect,
 }: Props) {
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const style = ORDER_STATUS_STYLES[status];
 
   const chartPoints = useMemo(() => {
-    const values = points.map((point) => point.counts[status]);
+    if (!points.length) return [];
 
-    if (!values.length) return [];
+    const maxValue = Math.max(
+      ...points.map((point) => point.counts[status]),
+      1
+    );
 
-    const maxValue = Math.max(...values, 1);
     const chartWidth = WIDTH - PADDING.left - PADDING.right;
     const chartHeight = HEIGHT - PADDING.top - PADDING.bottom;
 
@@ -51,10 +61,10 @@ export default function OrdersChart({
       ...point,
       value: point.counts[status],
       x:
-        PADDING.left +
-        (points.length === 1
-          ? chartWidth / 2
-          : (chartWidth / (points.length - 1)) * index),
+        points.length === 1
+          ? WIDTH / 2
+          : PADDING.left +
+            (index / (points.length - 1)) * chartWidth,
       y:
         PADDING.top +
         chartHeight -
@@ -85,62 +95,62 @@ export default function OrdersChart({
     0
   );
 
-  const activeIndex = hoveredIndex ?? selectedIndex;
+  // Tooltip is visible only while hovering or focusing a point.
   const activePoint =
-    activeIndex !== null
-      ? chartPoints[activeIndex]
+    hoveredIndex !== null
+      ? chartPoints[hoveredIndex]
       : undefined;
+
+  const tooltipX = activePoint
+    ? Math.max(
+        TOOLTIP_WIDTH / 2 + TOOLTIP_EDGE_PADDING,
+        Math.min(
+          activePoint.x,
+          WIDTH - TOOLTIP_WIDTH / 2 - TOOLTIP_EDGE_PADDING
+        )
+      )
+    : 0;
+
+  const tooltipPlacement = activePoint
+    ? activePoint.y - TOOLTIP_HEIGHT - TOOLTIP_GAP >= PADDING.top
+      ? "top"
+      : activePoint.y + TOOLTIP_HEIGHT + TOOLTIP_GAP <=
+          HEIGHT - PADDING.bottom
+        ? "bottom"
+        : "top"
+    : "top";
+
+  const tooltipY = activePoint
+    ? tooltipPlacement === "top"
+      ? activePoint.y - TOOLTIP_HEIGHT - TOOLTIP_GAP
+      : activePoint.y + TOOLTIP_GAP
+    : 0;
 
   const chartHeight = HEIGHT - PADDING.top - PADDING.bottom;
 
-  const gridValues = Array.from(
-    { length: 5 },
-    (_, index) => index
+  const labelInterval = Math.max(
+    1,
+    Math.ceil(chartPoints.length / 7)
   );
 
+  const animationKey = `${status}-${points
+    .map((point) => `${point.date}:${point.counts[status]}`)
+    .join("|")}`;
+
   return (
-    <div className="relative w-full">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-extrabold text-[#493326] dark:text-[#F1E2D1]">
-            نمودار روند سفارشات
-          </h3>
-
-          <p className="mt-1 text-[11px] text-[#A48C76] dark:text-[#A98D75]">
-            تغییرات تعداد سفارشات در بازه انتخاب‌شده
-          </p>
-        </div>
-
-        <div
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold"
-          style={{
-            color: style.color,
-            backgroundColor: style.background,
-          }}
-        >
-          <span
-            className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: style.color }}
-          />
-          {style.label}
-        </div>
-      </div>
-
-      {chartPoints.length === 0 ? (
-        <div className="flex h-[280px] items-center justify-center text-sm text-[#A48C76]">
-          اطلاعاتی برای نمایش وجود ندارد
-        </div>
-      ) : (
-        <div className="relative w-full">
+    <div className="px-3 pb-2 pt-5 sm:px-6 sm:pt-7">
+      {chartPoints.length > 0 ? (
+        <div className="w-full overflow-x-auto">
           <svg
+            key={animationKey}
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-            className="h-auto w-full overflow-visible"
-            role="img"
-            aria-label={`نمودار تعداد سفارشات ${style.label}`}
+            className="h-auto min-w-[620px] w-full overflow-visible"
+            role="group"
+            aria-label={`نمودار تعاملی سفارشات ${style.label}`}
           >
             <defs>
               <linearGradient
-                id="orders-chart-gradient"
+                id={`orders-area-gradient-${status}`}
                 x1="0"
                 y1="0"
                 x2="0"
@@ -149,17 +159,39 @@ export default function OrdersChart({
                 <stop
                   offset="0%"
                   stopColor={style.color}
-                  stopOpacity="0.22"
+                  stopOpacity="0.23"
                 />
+
+                <stop
+                  offset="70%"
+                  stopColor={style.color}
+                  stopOpacity="0.06"
+                />
+
                 <stop
                   offset="100%"
                   stopColor={style.color}
-                  stopOpacity="0.01"
+                  stopOpacity="0"
                 />
               </linearGradient>
+
+              <filter
+                id="orders-point-glow"
+                x="-100%"
+                y="-100%"
+                width="300%"
+                height="300%"
+              >
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
             </defs>
 
-            {gridValues.map((line) => {
+            {/* Horizontal dashed grid lines */}
+            {[0, 1, 2, 3, 4].map((line) => {
               const y =
                 PADDING.top + (chartHeight / 4) * line;
 
@@ -178,145 +210,287 @@ export default function OrdersChart({
               );
             })}
 
+            {/* Area - Fade In */}
             {areaPath && (
               <path
                 d={areaPath}
-                fill="url(#orders-chart-gradient)"
-              />
+                fill={`url(#orders-area-gradient-${status})`}
+                opacity="0"
+              >
+                <animate
+                  attributeName="opacity"
+                  from="0"
+                  to="1"
+                  dur="0.85s"
+                  begin="0.15s"
+                  fill="freeze"
+                />
+              </path>
             )}
 
-            <path
-              d={linePath}
-              fill="none"
-              stroke={style.color}
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+            {/* Line - Draw Animation */}
+            {linePath && (
+              <>
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke={style.color}
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  opacity="0.06"
+                  pathLength="1"
+                  strokeDasharray="1"
+                  strokeDashoffset="1"
+                >
+                  <animate
+                    attributeName="stroke-dashoffset"
+                    from="1"
+                    to="0"
+                    dur="1.1s"
+                    fill="freeze"
+                  />
+                </path>
 
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke={style.color}
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  pathLength="1"
+                  strokeDasharray="1"
+                  strokeDashoffset="1"
+                >
+                  <animate
+                    attributeName="stroke-dashoffset"
+                    from="1"
+                    to="0"
+                    dur="1.1s"
+                    fill="freeze"
+                  />
+                </path>
+              </>
+            )}
+
+            {/* Interactive Points */}
             {chartPoints.map((point, index) => {
               const isPeak = index === peakIndex;
-              const isActive = index === activeIndex;
+              const isSelected = index === selectedIndex;
+              const isHovered = index === hoveredIndex;
+              const isActive = isSelected || isHovered;
+
+              const pointRadius = isActive
+                ? 7
+                : isPeak
+                  ? 6.5
+                  : 4;
+
+              const delay =
+                0.35 +
+                (index / Math.max(chartPoints.length - 1, 1)) * 0.65;
 
               return (
-                <g key={`${point.date}-${index}`}>
-                  {isPeak && (
+                <g
+                  key={`${point.date}-${index}`}
+                  className="cursor-pointer outline-none"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${point.date}: ${numberFormatter.format(point.value)} سفارش`}
+                  aria-pressed={isSelected}
+                  onClick={() => onSelect(index)}
+                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                  onFocus={() => setHoveredIndex(index)}
+                  onBlur={() => setHoveredIndex(null)}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === "Enter" ||
+                      event.key === " "
+                    ) {
+                      event.preventDefault();
+                      onSelect(index);
+                    }
+                  }}
+                >
+                  {/* Invisible hit area */}
+                  <circle
+                    cx={point.x}
+                    cy={point.y}
+                    r="18"
+                    fill="transparent"
+                  />
+
+                  {/* Selected point background */}
+                  {isSelected && (
                     <circle
                       cx={point.x}
                       cy={point.y}
-                      r="11"
+                      r="14"
                       fill={style.color}
                       opacity="0.13"
                     />
                   )}
 
+                  {/* Peak point background */}
+                  {isPeak && !isSelected && (
+                    <circle
+                      cx={point.x}
+                      cy={point.y}
+                      r="12"
+                      fill={PEAK_COLOR}
+                      opacity="0.18"
+                    />
+                  )}
+
+                  {/* Animated visible point */}
                   <circle
                     cx={point.x}
                     cy={point.y}
-                    r={isActive ? 7 : isPeak ? 6 : 4.5}
-                    fill={style.color}
-                    stroke="#FFFCF8"
-                    strokeWidth="2.5"
-                    className="dark:[stroke:#24150F] cursor-pointer transition-all duration-200"
-                    onMouseEnter={() => setHoveredIndex(index)}
-                    onMouseLeave={() => setHoveredIndex(null)}
-                    onClick={() =>
-                      setSelectedIndex(
-                        selectedIndex === index ? null : index
-                      )
+                    r="0"
+                    fill={isPeak ? PEAK_COLOR : style.color}
+                    stroke="white"
+                    strokeWidth={isActive ? 3 : 2}
+                    filter={
+                      isActive
+                        ? "url(#orders-point-glow)"
+                        : undefined
                     }
-                  />
-
-                  <rect
-                    x={point.x - 18}
-                    y={HEIGHT - PADDING.bottom + 12}
-                    width="36"
-                    height="28"
-                    fill="transparent"
-                    onMouseEnter={() => setHoveredIndex(index)}
-                    onMouseLeave={() => setHoveredIndex(null)}
-                    onClick={() =>
-                      setSelectedIndex(
-                        selectedIndex === index ? null : index
-                      )
-                    }
-                    className="cursor-pointer"
-                  />
+                    className="transition-all duration-200"
+                  >
+                    <animate
+                      attributeName="r"
+                      from="0"
+                      to={pointRadius}
+                      begin={`${delay}s`}
+                      dur="0.35s"
+                      fill="freeze"
+                    />
+                  </circle>
                 </g>
               );
             })}
 
-            {chartPoints.map((point, index) => {
-              const shouldShowLabel =
-                chartPoints.length <= 12 ||
-                index === 0 ||
-                index === chartPoints.length - 1 ||
-                index % 5 === 0;
+            {/* Smart Hover Tooltip */}
+            {activePoint && (
+              <g pointerEvents="none">
+                <line
+                  x1={activePoint.x}
+                  y1={
+                    tooltipPlacement === "top"
+                      ? activePoint.y - 9
+                      : activePoint.y + 9
+                  }
+                  x2={activePoint.x}
+                  y2={
+                    tooltipPlacement === "top"
+                      ? tooltipY + TOOLTIP_HEIGHT
+                      : tooltipY
+                  }
+                  stroke={style.color}
+                  strokeWidth="1.2"
+                  strokeDasharray="3 4"
+                  opacity="0.75"
+                />
 
-              if (!shouldShowLabel) return null;
+                <rect
+                  x={tooltipX - TOOLTIP_WIDTH / 2}
+                  y={tooltipY + 3}
+                  width={TOOLTIP_WIDTH}
+                  height={TOOLTIP_HEIGHT}
+                  rx="13"
+                  fill="#000000"
+                  opacity="0.14"
+                />
+
+                <rect
+                  x={tooltipX - TOOLTIP_WIDTH / 2}
+                  y={tooltipY}
+                  width={TOOLTIP_WIDTH}
+                  height={TOOLTIP_HEIGHT}
+                  rx="13"
+                  fill="#172B46"
+                  stroke={style.color}
+                  strokeWidth="1.2"
+                />
+
+                <text
+                  x={tooltipX}
+                  y={tooltipY + 24}
+                  textAnchor="middle"
+                  fill="#B8CBE0"
+                  fontSize="12"
+                  fontWeight="500"
+                >
+                  {activePoint.date}
+                </text>
+
+                <text
+                  x={tooltipX}
+                  y={tooltipY + 50}
+                  textAnchor="middle"
+                  fill="#FFFFFF"
+                  fontSize="15"
+                  fontWeight="700"
+                >
+                  {numberFormatter.format(activePoint.value)} سفارش
+                </text>
+              </g>
+            )}
+
+            {/* X-axis Labels */}
+            {chartPoints.map((point, index) => {
+              const showLabel =
+                chartPoints.length <= 8 ||
+                index % labelInterval === 0 ||
+                index === chartPoints.length - 1;
+
+              if (!showLabel) return null;
 
               return (
                 <text
                   key={`label-${index}`}
                   x={point.x}
-                  y={HEIGHT - 15}
+                  y={HEIGHT - 17}
                   textAnchor="middle"
-                  fontSize="12"
                   fill="currentColor"
-                  className="text-[#9A8A7B] dark:text-[#A98D75]"
+                  fillOpacity="0.55"
+                  fontSize="13"
                 >
                   {point.label}
                 </text>
               );
             })}
           </svg>
-
-          {activePoint && (
-            <div
-              className="
-                pointer-events-none absolute z-20
-                -translate-x-1/2 -translate-y-full
-                rounded-xl border border-[#E8DED3]
-                bg-white px-3 py-2.5 shadow-xl
-                dark:border-[#493326] dark:bg-[#2B1B13]
-              "
-              style={{
-                left: `${(activePoint.x / WIDTH) * 100}%`,
-                top: `${Math.max(
-                  12,
-                  (activePoint.y / HEIGHT) * 100 - 3
-                )}%`,
-                minWidth: "145px",
-              }}
-            >
-              <p className="text-[10px] text-[#9A8A7B] dark:text-[#A98D75]">
-                {activePoint.date}
-              </p>
-
-              <p
-                className="mt-1 text-sm font-black tabular-nums"
-                style={{ color: style.color }}
-              >
-                {numberFormatter.format(activePoint.value)} سفارش
-              </p>
-            </div>
-          )}
+        </div>
+      ) : (
+        <div className="flex min-h-64 items-center justify-center text-sm text-[#99918A]">
+          داده‌ای برای نمایش وجود ندارد.
         </div>
       )}
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#A48C76] dark:text-[#A98D75]">
-        <span>برای مشاهده جزئیات روی نقاط نمودار کلیک کن</span>
+      {/* Chart Footer */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#EDF0EC] py-4 dark:border-[#38271E]">
+        <div className="flex items-center gap-2 text-[11px] text-[#929A94] dark:text-[#A99788]">
+          <MousePointer2 size={14} />
+          برای مشاهده جزئیات، روی نقاط نمودار کلیک کنید
+        </div>
 
-        {chartPoints.length > 0 && (
-          <span>
-            بیشترین مقدار:{" "}
-            <strong style={{ color: style.color }}>
-              {numberFormatter.format(
-                chartPoints[peakIndex]?.value ?? 0
-              )}
-            </strong>
-          </span>
-        )}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1.5 text-[10px] text-[#929A94]">
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: style.color }}
+            />
+            {style.label}
+          </div>
+
+          <div className="flex items-center gap-1.5 text-[10px] text-[#929A94]">
+            <span className="h-2 w-2 rounded-full bg-amber-400" />
+            بیشترین مقدار
+          </div>
+        </div>
       </div>
     </div>
   );
