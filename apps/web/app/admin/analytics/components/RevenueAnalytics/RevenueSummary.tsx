@@ -1,4 +1,7 @@
 
+"use client";
+
+import { useEffect, useState } from "react";
 import {
   Activity,
   Crown,
@@ -11,7 +14,9 @@ const formatCurrency = (value: number) =>
   `${new Intl.NumberFormat("fa-IR").format(Math.round(value))} تومان`;
 
 const formatNumber = (value: number) =>
-  new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 }).format(value);
+  new Intl.NumberFormat("fa-IR", {
+    maximumFractionDigits: 1,
+  }).format(value);
 
 interface Props {
   total: number;
@@ -26,6 +31,16 @@ export default function RevenueSummary({
   average,
   pointCount,
 }: Props) {
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setIsVisible(true);
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   const peakShare = total > 0 ? (peak.amount / total) * 100 : 0;
 
   const cards = [
@@ -78,13 +93,25 @@ export default function RevenueSummary({
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {cards.map((card) => {
+      {cards.map((card, index) => {
         const Icon = card.icon;
         const colors = colorClasses[card.color];
+
+        const animationDelay = index * 120;
 
         return (
           <article
             key={card.title}
+            style={{
+              opacity: isVisible ? 1 : 0,
+              transform: isVisible
+                ? "translateY(0)"
+                : "translateY(18px)",
+              transitionProperty: "opacity, transform",
+              transitionDuration: "650ms",
+              transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+              transitionDelay: `${animationDelay}ms`,
+            }}
             className={`
               group relative overflow-hidden rounded-2xl border
               bg-white p-5
@@ -93,8 +120,10 @@ export default function RevenueSummary({
               hover:-translate-y-1 hover:shadow-lg
               dark:bg-[#211C17]
               ${colors.border}
+              motion-reduce:transition-none
             `}
           >
+            {/* Background Glow */}
             <div
               className={`
                 absolute -left-12 -top-12 h-32 w-32
@@ -106,6 +135,7 @@ export default function RevenueSummary({
             />
 
             <div className="relative">
+              {/* Title and Icon */}
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <div
@@ -123,22 +153,28 @@ export default function RevenueSummary({
                 </div>
               </div>
 
+              {/* Value */}
               <p className="mt-5 break-words text-[21px] font-black leading-relaxed tracking-tight text-[#26332B] dark:text-[#F1E5D8]">
                 {card.value}
               </p>
 
+              {/* Caption */}
               <p className="mt-1 text-[11px] text-[#9A9F9B] dark:text-[#A99788]">
                 {card.caption}
               </p>
 
+              {/* Animated Progress Bar */}
               <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-[#F0F2EF] dark:bg-[#352B22]">
                 <div
                   className={`
                     h-full rounded-full
                     bg-gradient-to-l ${colors.bar}
-                    transition-all duration-500
                   `}
-                  style={{ width: `${card.progress}%` }}
+                  style={{
+                    width: isVisible ? `${card.progress}%` : "0%",
+                    transition: "width 900ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    transitionDelay: `${animationDelay + 250}ms`,
+                  }}
                 />
               </div>
             </div>

@@ -132,11 +132,13 @@ export default function RevenueChart({
                   stopColor="#16A36A"
                   stopOpacity="0.23"
                 />
+
                 <stop
                   offset="70%"
                   stopColor="#16A36A"
                   stopOpacity="0.06"
                 />
+
                 <stop
                   offset="100%"
                   stopColor="#16A36A"
@@ -166,31 +168,42 @@ export default function RevenueChart({
                 ((HEIGHT - PADDING.top - PADDING.bottom) / 4) * line;
 
               return (
-              <line
-  key={line}
-  x1={PADDING.left}
-  y1={y}
-  x2={WIDTH - PADDING.right}
-  y2={y}
-  stroke="currentColor"
-  strokeOpacity="0.25"
-  strokeDasharray="4 7"
-  className="dark:[stroke-opacity:0.16]"
-/>
+                <line
+                  key={line}
+                  x1={PADDING.left}
+                  y1={y}
+                  x2={WIDTH - PADDING.right}
+                  y2={y}
+                  stroke="currentColor"
+                  strokeOpacity="0.25"
+                  strokeDasharray="4 7"
+                  className="dark:[stroke-opacity:0.16]"
+                />
               );
             })}
 
-            {/* Area */}
+            {/* Area - Fade In */}
             {areaPath && (
               <path
                 d={areaPath}
                 fill="url(#revenue-area-gradient)"
-              />
+                opacity="0"
+              >
+                <animate
+                  attributeName="opacity"
+                  from="0"
+                  to="1"
+                  dur="0.85s"
+                  begin="0.15s"
+                  fill="freeze"
+                />
+              </path>
             )}
 
-            {/* Revenue line */}
+            {/* Revenue Line - Draw Animation */}
             {linePath && (
               <>
+                {/* Soft glow line */}
                 <path
                   d={linePath}
                   fill="none"
@@ -199,8 +212,20 @@ export default function RevenueChart({
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   opacity="0.06"
-                />
+                  pathLength="1"
+                  strokeDasharray="1"
+                  strokeDashoffset="1"
+                >
+                  <animate
+                    attributeName="stroke-dashoffset"
+                    from="1"
+                    to="0"
+                    dur="1.1s"
+                    fill="freeze"
+                  />
+                </path>
 
+                {/* Main line */}
                 <path
                   d={linePath}
                   fill="none"
@@ -208,7 +233,18 @@ export default function RevenueChart({
                   strokeWidth="3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                />
+                  pathLength="1"
+                  strokeDasharray="1"
+                  strokeDashoffset="1"
+                >
+                  <animate
+                    attributeName="stroke-dashoffset"
+                    from="1"
+                    to="0"
+                    dur="1.1s"
+                    fill="freeze"
+                  />
+                </path>
               </>
             )}
 
@@ -217,6 +253,15 @@ export default function RevenueChart({
               const isPeak = index === peakIndex;
               const isSelected = index === selectedIndex;
               const isHovered = index === hoveredIndex;
+
+              const pointRadius =
+                isSelected || isHovered
+                  ? 7
+                  : isPeak
+                    ? 6.5
+                    : 4;
+
+              const delay = 0.35 + (index / Math.max(chartPoints.length - 1, 1)) * 0.65;
 
               return (
                 <g
@@ -241,6 +286,7 @@ export default function RevenueChart({
                     }
                   }}
                 >
+                  {/* Invisible hit area */}
                   <circle
                     cx={point.x}
                     cy={point.y}
@@ -248,6 +294,7 @@ export default function RevenueChart({
                     fill="transparent"
                   />
 
+                  {/* Selected point background */}
                   {isSelected && (
                     <circle
                       cx={point.x}
@@ -258,6 +305,7 @@ export default function RevenueChart({
                     />
                   )}
 
+                  {/* Peak point background */}
                   {isPeak && !isSelected && (
                     <circle
                       cx={point.x}
@@ -268,16 +316,11 @@ export default function RevenueChart({
                     />
                   )}
 
+                  {/* Animated visible point */}
                   <circle
                     cx={point.x}
                     cy={point.y}
-                    r={
-                      isSelected || isHovered
-                        ? 7
-                        : isPeak
-                          ? 6.5
-                          : 4
-                    }
+                    r="0"
                     fill={isPeak ? "#E9A23B" : "#16A36A"}
                     stroke="white"
                     strokeWidth={isSelected || isHovered ? 3 : 2}
@@ -287,7 +330,16 @@ export default function RevenueChart({
                         : undefined
                     }
                     className="transition-all duration-200"
-                  />
+                  >
+                    <animate
+                      attributeName="r"
+                      from="0"
+                      to={pointRadius}
+                      begin={`${delay}s`}
+                      dur="0.35s"
+                      fill="freeze"
+                    />
+                  </circle>
                 </g>
               );
             })}
