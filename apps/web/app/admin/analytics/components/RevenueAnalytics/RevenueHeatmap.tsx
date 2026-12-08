@@ -30,11 +30,11 @@ const formatHour = (hour: number) =>
   }).format(hour)}:00`;
 
 const INTENSITY_CLASSES = [
-  "bg-[#292719] dark:bg-[#292719]",
-  "bg-[#023A15] dark:bg-[#023A15]",
-  "bg-[#166B2C] dark:bg-[#166B2C]",
-  "bg-[#30A144] dark:bg-[#30A144]",
-  "bg-[#55D163] dark:bg-[#55D163]",
+  "bg-[#E8EEDB] dark:bg-[#292719]",
+  "bg-[#DCEBD9] dark:bg-[#023A15]",
+  "bg-[#A9D6A5] dark:bg-[#166B2C]",
+  "bg-[#70BC72] dark:bg-[#30A144]",
+  "bg-[#369B4E] dark:bg-[#55D163]",
   "bg-[#FFB900] dark:bg-[#FFB900]",
 ];
 
@@ -89,7 +89,7 @@ export default function RevenueHeatmap({ period }: Props) {
     const intensity = getIntensity(cell.revenue);
 
     if (intensity === 0) {
-      return "bg-[#F7F5F0] dark:bg-[#302219]";
+      return "bg-[#F3EBDD] dark:bg-[#302219]";
     }
 
     return (
@@ -180,7 +180,7 @@ export default function RevenueHeatmap({ period }: Props) {
                   key={`day-${dayIndex}`}
                   className="contents"
                 >
-                  {/* Day Label - Left Side */}
+                  {/* Day Label */}
                   <div
                     dir="rtl"
                     className="
@@ -193,7 +193,7 @@ export default function RevenueHeatmap({ period }: Props) {
                     {dayCells[0]?.day}
                   </div>
 
-                  {/* Hour Cells - Left to Right */}
+                  {/* Hour Cells */}
                   {dayCells.map((cell) => {
                     const isActive =
                       activeCell?.dayIndex === cell.dayIndex &&
