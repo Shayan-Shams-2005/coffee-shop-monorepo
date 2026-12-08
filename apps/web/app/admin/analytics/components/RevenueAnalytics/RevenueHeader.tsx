@@ -1,7 +1,7 @@
 
 import {
   CalendarDays,
-  ChartNoAxesCombined,
+  DollarSign,
   ChevronDown,
 } from "lucide-react";
 
@@ -25,7 +25,7 @@ export default function RevenueHeader({
     <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
       <div className="flex items-center gap-3">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-lg shadow-emerald-600/20">
-          <ChartNoAxesCombined size={23} />
+          <DollarSign size={23} strokeWidth={2.3} />
         </div>
 
         <div>
@@ -47,7 +47,7 @@ export default function RevenueHeader({
         <div className="relative w-full sm:w-52">
           <CalendarDays
             size={16}
-            className="pointer-events-none absolute right-3.5 top-1/2 z-10 -translate-y-1/2 text-emerald-600 dark:text-emerald-400"
+            className="pointer-events-none absolute right-3.5 top-1/2 z-10 -translate-y-1/2 text-[#8B6042] dark:text-[#D0A77F]"
           />
 
           <select
@@ -57,22 +57,24 @@ export default function RevenueHeader({
             }
             className="
               h-11 w-full cursor-pointer appearance-none rounded-xl
-              border border-[#E4EAE5]
-              bg-[#F9F3EC] pr-10 pl-10
+              border border-[#E5ECE6]
+              bg-white pr-10 pl-10
               text-xs font-bold text-[#76563F]
               shadow-sm outline-none transition
-              hover:border-emerald-300
-              focus:border-emerald-500
-              focus:ring-4 focus:ring-emerald-500/10
+              hover:border-[#B99576]
+              focus:border-[#A87954]
+              focus:ring-4 focus:ring-[#A87954]/15
 
-              [&>option]:bg-[#F9F3EC]
+              [&>option]:bg-white
               [&>option]:text-[#76563F]
 
-              dark:border-[#443126]
-              dark:bg-[#241811]
+              dark:border-[#3B2A20]
+              dark:bg-[#24150E]
               dark:text-[#E8D8C8]
-              dark:hover:border-emerald-800
-              dark:[&>option]:bg-[#321F15]
+              dark:hover:border-[#765239]
+              dark:focus:border-[#A87954]
+              dark:focus:ring-[#A87954]/15
+              dark:[&>option]:bg-[#24150E]
               dark:[&>option]:text-[#E0C7AE]
             "
           >
@@ -80,7 +82,7 @@ export default function RevenueHeader({
               <option
                 key={item.id}
                 value={item.id}
-                className="bg-[#F9F3EC] text-[#76563F] dark:bg-[#321F15] dark:text-[#E0C7AE]"
+                className="bg-white text-[#76563F] dark:bg-[#24150E] dark:text-[#E0C7AE]"
               >
                 {item.label}
               </option>

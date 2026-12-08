@@ -79,7 +79,6 @@ export default function RevenueChart({
   const activePoint =
     hoveredIndex !== null ? chartPoints[hoveredIndex] : undefined;
 
-  // Keep the tooltip inside the chart horizontally.
   const tooltipX = activePoint
     ? Math.max(
         TOOLTIP_WIDTH / 2 + TOOLTIP_EDGE_PADDING,
@@ -90,7 +89,6 @@ export default function RevenueChart({
       )
     : 0;
 
-  // Decide whether the tooltip should appear above or below the active point.
   const tooltipPlacement = activePoint
     ? activePoint.y - TOOLTIP_HEIGHT - TOOLTIP_GAP >= PADDING.top
       ? "top"
@@ -100,7 +98,6 @@ export default function RevenueChart({
         : "top"
     : "top";
 
-  // Calculate tooltip's vertical position according to available space.
   const tooltipY = activePoint
     ? tooltipPlacement === "top"
       ? activePoint.y - TOOLTIP_HEIGHT - TOOLTIP_GAP
@@ -110,7 +107,7 @@ export default function RevenueChart({
   const labelInterval = Math.max(1, Math.ceil(points.length / 7));
 
   return (
-    <div className="px-3 pb-2 pt-5 sm:px-6 sm:pt-7">
+    <div className="bg-white px-3 pb-2 pt-5 dark:bg-[#24150E] sm:px-6 sm:pt-7">
       {chartPoints.length > 0 ? (
         <div className="w-full overflow-x-auto">
           <svg
@@ -203,7 +200,6 @@ export default function RevenueChart({
             {/* Revenue Line - Draw Animation */}
             {linePath && (
               <>
-                {/* Soft glow line */}
                 <path
                   d={linePath}
                   fill="none"
@@ -225,7 +221,6 @@ export default function RevenueChart({
                   />
                 </path>
 
-                {/* Main line */}
                 <path
                   d={linePath}
                   fill="none"
@@ -261,7 +256,9 @@ export default function RevenueChart({
                     ? 6.5
                     : 4;
 
-              const delay = 0.35 + (index / Math.max(chartPoints.length - 1, 1)) * 0.65;
+              const delay =
+                0.35 +
+                (index / Math.max(chartPoints.length - 1, 1)) * 0.65;
 
               return (
                 <g
@@ -432,7 +429,7 @@ export default function RevenueChart({
       )}
 
       {/* Chart footer */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#EDF0EC] py-4 dark:border-[#38271E]">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5ECE6] py-4 dark:border-[#3B2A20]">
         <div className="flex items-center gap-2 text-[11px] text-[#929A94] dark:text-[#A99788]">
           <MousePointer2 size={14} />
           برای مشاهده جزئیات روی نقاط نمودار کلیک کنید
