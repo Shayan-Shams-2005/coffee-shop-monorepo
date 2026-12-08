@@ -130,7 +130,7 @@ export default function RevenueCategoryChart({
   return (
     <section
       className="
-        flex h-full min-w-0 flex-col
+        flex h-full min-h-0 min-w-0 flex-col overflow-hidden
         rounded-2xl border border-[#E5ECE6]
         bg-white p-4
         dark:border-[#3B2A20] dark:bg-[#24150E]
@@ -138,7 +138,7 @@ export default function RevenueCategoryChart({
       "
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex shrink-0 items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-extrabold text-[#344239] dark:text-[#F1E5D8]">
             ترکیب درآمد
@@ -155,7 +155,7 @@ export default function RevenueCategoryChart({
       </div>
 
       {/* Period Selector */}
-      <div className="mt-4 flex items-center justify-between gap-2">
+      <div className="mt-4 flex shrink-0 items-center justify-between gap-2">
         <span className="text-[10px] font-bold text-[#92765D] dark:text-[#B99C82]">
           بازه نمودار
         </span>
@@ -198,7 +198,7 @@ export default function RevenueCategoryChart({
       </div>
 
       {/* Breakdown Selector */}
-      <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-[#F7F3ED] p-1 dark:bg-[#302219]">
+      <div className="mt-3 grid shrink-0 grid-cols-3 gap-1 rounded-xl bg-[#F7F3ED] p-1 dark:bg-[#302219]">
         {BREAKDOWN_OPTIONS.map((option) => {
           const isActive = selectedType === option.id;
 
@@ -225,7 +225,7 @@ export default function RevenueCategoryChart({
       </div>
 
       {/* Doughnut Chart */}
-      <div className="flex flex-1 flex-col items-center justify-center py-5">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center py-3">
         {chartData.length > 0 ? (
           <div className="relative flex w-full max-w-[230px] items-center justify-center">
             <svg
@@ -313,7 +313,7 @@ export default function RevenueCategoryChart({
       </div>
 
       {/* Legend */}
-      <div className="space-y-2 border-t border-[#E5ECE6] pt-3 dark:border-[#3B2A20]">
+      <div className="shrink-0 space-y-2 border-t border-[#E5ECE6] pt-3 dark:border-[#3B2A20]">
         {chartData.map((category, index) => {
           const isActive = activeIndex === index;
 

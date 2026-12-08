@@ -1,7 +1,7 @@
-
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 
 import {
   REVENUE_MOCK_DATA,
@@ -29,6 +29,26 @@ export default function RevenueAnalytics() {
 
   const [categoryPeriod, setCategoryPeriod] =
     useState<RevenuePeriod>("month");
+
+  const leftColumnRef = useRef<HTMLDivElement>(null);
+  const [leftColumnHeight, setLeftColumnHeight] = useState(0);
+
+  useEffect(() => {
+    const element = leftColumnRef.current;
+
+    if (!element) return;
+
+    const updateHeight = () => {
+      setLeftColumnHeight(element.getBoundingClientRect().height);
+    };
+
+    updateHeight();
+
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, []);
 
   const currentData = REVENUE_MOCK_DATA[selectedPeriod];
   const points = currentData?.points ?? [];
@@ -80,6 +100,11 @@ export default function RevenueAnalytics() {
     setSelectedPointIndex(Math.max(0, nextPoints.length - 1));
   };
 
+  const categoryChartStyle: CSSProperties = {
+    "--category-chart-height":
+      leftColumnHeight > 0 ? `${leftColumnHeight}px` : "auto",
+  } as CSSProperties;
+
   return (
     <section className="space-y-5">
       <RevenueHeader />
@@ -105,7 +130,6 @@ export default function RevenueAnalytics() {
             </p>
           </div>
 
-          {/* Data Points Indicator */}
           <div className="flex w-fit items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/80 px-3 py-2 dark:border-emerald-900/30 dark:bg-emerald-950/30">
             <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(22,163,106,0.5)]" />
 
@@ -119,16 +143,17 @@ export default function RevenueAnalytics() {
         <div
           dir="ltr"
           className="
-            grid grid-cols-1 gap-4 p-4
+            grid grid-cols-1 items-start gap-4 p-4
             xl:grid-cols-[minmax(0,1.8fr)_minmax(280px,1fr)]
             sm:p-5
           "
         >
           {/* Revenue Line Chart + Details */}
           <div
+            ref={leftColumnRef}
             dir="rtl"
             className="
-              flex min-w-0 flex-col overflow-hidden
+              flex min-w-0 flex-col self-start overflow-hidden
               rounded-2xl border border-[#E5ECE6]
               dark:border-[#3B2A20]
             "
@@ -160,8 +185,16 @@ export default function RevenueAnalytics() {
             )}
           </div>
 
-          {/* Revenue Breakdown */}
-          <div dir="rtl" className="min-w-0">
+          {/* Revenue Category Chart */}
+          <div
+            dir="rtl"
+            style={categoryChartStyle}
+            className="
+              min-w-0
+              xl:h-[var(--category-chart-height)]
+              xl:min-h-0
+            "
+          >
             <RevenueCategoryChart
               data={categoryData}
               totalRevenue={statistics.total}
