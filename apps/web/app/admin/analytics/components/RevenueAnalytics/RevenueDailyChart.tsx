@@ -113,7 +113,7 @@ export default function RevenueDailyChart({ period }: Props) {
       <div className="p-3 sm:p-4">
         {/* Chart */}
         <div className="relative mt-2">
-          <div className="relative h-[220px] w-full">
+          <div className="relative h-[170px] w-full">
             {/* Horizontal Grid Lines */}
             <div className="pointer-events-none absolute inset-0 flex flex-col justify-between">
               {[0, 1, 2, 3].map((line) => (
