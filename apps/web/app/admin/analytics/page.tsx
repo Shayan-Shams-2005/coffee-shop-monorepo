@@ -8,6 +8,7 @@ import MetricSelector from "./components/MetricSelector";
 import MetricChart from "./components/MetricChart";
 import RevenueAnalytics from "./components/RevenueAnalytics";
 import OrdersAnalytics from "./components/OrdersAnalytics";
+import ProductsAnalytics from "./components/ProductsAnalytics";
 
 import { METRICS } from "./constants";
 import type { MetricId, PeriodId } from "./types";
@@ -46,9 +47,15 @@ export default function AnalyticsPage() {
           <OrdersAnalytics />
         )}
 
-        {/* Users and Products */}
+        {/* Products Analytics */}
+        {selectedMetric === "products" && (
+          <ProductsAnalytics />
+        )}
+
+        {/* Other Metrics */}
         {selectedMetric !== "revenue" &&
           selectedMetric !== "orders" &&
+          selectedMetric !== "products" &&
           activeMetric && (
             <MetricChart
               metric={activeMetric}
