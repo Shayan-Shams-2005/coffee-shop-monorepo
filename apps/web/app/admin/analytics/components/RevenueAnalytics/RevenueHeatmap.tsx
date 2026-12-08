@@ -1,0 +1,350 @@
+
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  CalendarClock,
+  TrendingUp,
+  Crown,
+} from "lucide-react";
+
+import type { RevenuePeriod } from "../../data/revenueMockData";
+
+import {
+  getRevenueHeatmapData,
+  type RevenueHeatmapCell,
+} from "../../data/revenueHeatmapMockData";
+
+interface Props {
+  period: RevenuePeriod;
+}
+
+const HOURS = Array.from({ length: 24 }, (_, index) => index);
+
+const formatNumber = (value: number) =>
+  new Intl.NumberFormat("fa-IR").format(Math.round(value));
+
+const formatHour = (hour: number) =>
+  `${new Intl.NumberFormat("fa-IR", {
+    minimumIntegerDigits: 2,
+  }).format(hour)}:00`;
+
+const INTENSITY_CLASSES = [
+  "bg-[#292719] dark:bg-[#292719]",
+  "bg-[#023A15] dark:bg-[#023A15]",
+  "bg-[#166B2C] dark:bg-[#166B2C]",
+  "bg-[#30A144] dark:bg-[#30A144]",
+  "bg-[#55D163] dark:bg-[#55D163]",
+  "bg-[#FFB900] dark:bg-[#FFB900]",
+];
+
+export default function RevenueHeatmap({ period }: Props) {
+  const [activeCell, setActiveCell] =
+    useState<RevenueHeatmapCell | null>(null);
+
+  const heatmapData = useMemo(
+    () => getRevenueHeatmapData(period),
+    [period]
+  );
+
+  const maxRevenue = useMemo(
+    () =>
+      Math.max(
+        ...heatmapData.map((cell) => cell.revenue),
+        0
+      ),
+    [heatmapData]
+  );
+
+  const peakCell = useMemo(() => {
+    if (heatmapData.length === 0) return null;
+
+    return heatmapData.reduce((highest, cell) =>
+      cell.revenue > highest.revenue ? cell : highest
+    );
+  }, [heatmapData]);
+
+  const getIntensity = (revenue: number) => {
+    if (revenue <= 0 || maxRevenue <= 0) return 0;
+
+    const ratio = revenue / maxRevenue;
+
+    if (ratio >= 0.8) return 5;
+    if (ratio >= 0.6) return 4;
+    if (ratio >= 0.4) return 3;
+    if (ratio >= 0.2) return 2;
+
+    return 1;
+  };
+
+  const isPeakCell = (cell: RevenueHeatmapCell) =>
+    peakCell?.dayIndex === cell.dayIndex &&
+    peakCell?.hour === cell.hour;
+
+  const getCellClass = (cell: RevenueHeatmapCell) => {
+    if (isPeakCell(cell)) {
+      return INTENSITY_CLASSES[5];
+    }
+
+    const intensity = getIntensity(cell.revenue);
+
+    if (intensity === 0) {
+      return "bg-[#F7F5F0] dark:bg-[#302219]";
+    }
+
+    return (
+      INTENSITY_CLASSES[intensity - 1] ??
+      INTENSITY_CLASSES[0]
+    );
+  };
+
+  return (
+    <section
+      className="
+        overflow-hidden rounded-2xl
+        border border-[#E8D8C3]
+        bg-[#FFF9F2]
+        shadow-[0_4px_18px_rgba(101,65,35,0.035)]
+        dark:border-[#493023]
+        dark:bg-[#21150F]
+      "
+    >
+      {/* Header */}
+      <div
+        className="
+          flex items-center justify-between gap-2
+          border-b border-[#E8D8C3]
+          px-3.5 py-3.5
+          dark:border-[#493023]
+          sm:px-4
+        "
+      >
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div
+            className="
+              flex h-9 w-9 shrink-0 items-center justify-center
+              rounded-xl bg-[#F0DFC8]
+              text-[#A87954]
+              dark:bg-[#38271D] dark:text-[#D0A77F]
+            "
+          >
+            <CalendarClock size={18} />
+          </div>
+
+          <div className="min-w-0">
+            <h3 className="truncate text-[12px] font-extrabold text-[#513722] dark:text-[#F1E5D8]">
+              نقشه حرارتی درآمد
+            </h3>
+
+            <p className="mt-1 truncate text-[9px] text-[#92765D] dark:text-[#B99C82]">
+              درآمد در روزها و ساعات هفته
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="p-3 sm:p-4">
+        {/* Heatmap - LTR */}
+        <div dir="ltr" className="w-full">
+          <div
+            className="grid w-full min-w-0 gap-x-1 gap-y-1.5"
+            style={{
+              gridTemplateColumns:
+                "46px repeat(24, minmax(0, 1fr))",
+            }}
+          >
+            {/* Hour Labels */}
+            <div />
+
+            {HOURS.map((hour) => (
+              <div
+                key={`hour-${hour}`}
+                className="flex h-4 min-w-0 items-center justify-center"
+              >
+                {hour % 3 === 0 && (
+                  <span className="text-[8px] tabular-nums text-[#A18B76] dark:text-[#9D8774]">
+                    {formatNumber(hour)}
+                  </span>
+                )}
+              </div>
+            ))}
+
+            {/* Day Rows */}
+            {Array.from({ length: 7 }, (_, dayIndex) => {
+              const dayCells = heatmapData.filter(
+                (cell) => cell.dayIndex === dayIndex
+              );
+
+              return (
+                <div
+                  key={`day-${dayIndex}`}
+                  className="contents"
+                >
+                  {/* Day Label - Left Side */}
+                  <div
+                    dir="rtl"
+                    className="
+                      flex h-5 items-center justify-start
+                      whitespace-nowrap
+                      text-[9px] font-bold
+                      text-[#76563F] dark:text-[#C7AA8F]
+                    "
+                  >
+                    {dayCells[0]?.day}
+                  </div>
+
+                  {/* Hour Cells - Left to Right */}
+                  {dayCells.map((cell) => {
+                    const isActive =
+                      activeCell?.dayIndex === cell.dayIndex &&
+                      activeCell?.hour === cell.hour;
+
+                    const isPeak = isPeakCell(cell);
+
+                    return (
+                      <button
+                        key={`${cell.dayIndex}-${cell.hour}`}
+                        type="button"
+                        aria-label={`${cell.day}، ساعت ${formatHour(
+                          cell.hour
+                        )}، درآمد ${formatNumber(cell.revenue)} تومان`}
+                        onMouseEnter={() => setActiveCell(cell)}
+                        onMouseLeave={() => setActiveCell(null)}
+                        onFocus={() => setActiveCell(cell)}
+                        onBlur={() => setActiveCell(null)}
+                        className={`
+                          relative z-0
+                          h-5 min-w-0 rounded-[3px]
+                          ${getCellClass(cell)}
+                          transition-all duration-150
+                          hover:z-50 hover:scale-125
+                          hover:shadow-[0_0_9px_rgba(214,167,95,0.4)]
+                          focus-visible:z-50
+                          focus-visible:outline-none
+                          focus-visible:ring-2
+                          focus-visible:ring-[#D6A75F]
+                          ${
+                            isActive
+                              ? "z-50 scale-110 ring-2 ring-[#D6A75F] ring-offset-1 ring-offset-[#FFF9F2] dark:ring-offset-[#21150F]"
+                              : ""
+                          }
+                        `}
+                      >
+                        {/* Custom Tooltip */}
+                        <span
+                          className={`
+                            pointer-events-none absolute
+                            left-1/2 top-full z-[100]
+                            mt-2 -translate-x-1/2
+                            whitespace-nowrap
+                            rounded-xl border
+                            border-[#E8D8C3]
+                            bg-white px-3 py-2
+                            shadow-[0_5px_18px_rgba(101,65,35,0.14)]
+                            dark:border-[#493023]
+                            dark:bg-[#302016]
+                            dark:shadow-[0_5px_18px_rgba(0,0,0,0.3)]
+                            transition-all duration-150
+                            ${
+                              isActive
+                                ? "visible translate-y-0 opacity-100"
+                                : "invisible -translate-y-1 opacity-0"
+                            }
+                          `}
+                        >
+                          <span className="flex flex-col gap-0.5">
+                            <span className="flex items-center gap-1.5">
+                              <span className="text-[9px] font-medium text-[#92765D] dark:text-[#B99C82]">
+                                {cell.day}، ساعت {formatHour(cell.hour)}
+                              </span>
+
+                              {isPeak && (
+                                <Crown
+                                  size={12}
+                                  strokeWidth={2.5}
+                                  className="shrink-0 text-[#FFB900]"
+                                />
+                              )}
+                            </span>
+
+                            <span
+                              dir="ltr"
+                              className={`
+                                flex items-center justify-start gap-1
+                                text-[12px] font-black tabular-nums
+                                ${
+                                  isPeak
+                                    ? "text-[#FFB900]"
+                                    : "text-[#513722] dark:text-[#F1E5D8]"
+                                }
+                              `}
+                            >
+                              <span
+                                className={`
+                                  text-[9px] font-bold
+                                  ${
+                                    isPeak
+                                      ? "text-[#FFB900]"
+                                      : "text-[#A87954] dark:text-[#D0A77F]"
+                                  }
+                                `}
+                              >
+                                تومان
+                              </span>
+
+                              <span>
+                                {formatNumber(cell.revenue)}
+                              </span>
+                            </span>
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Legend */}
+        <div
+          dir="rtl"
+          className="
+            mt-3 flex items-center justify-between gap-2
+            border-t border-[#E8D8C3]
+            pt-3 dark:border-[#493023]
+          "
+        >
+          <div className="flex items-center gap-1.5">
+            <TrendingUp
+              size={13}
+              className="text-[#A87954] dark:text-[#D0A77F]"
+            />
+
+            <span className="text-[9px] font-bold text-[#76563F] dark:text-[#C7AA8F]">
+              شدت درآمد
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <span className="ml-1 text-[8px] text-[#A18B76] dark:text-[#9D8774]">
+              کم
+            </span>
+
+            {INTENSITY_CLASSES.map((colorClass) => (
+              <span
+                key={colorClass}
+                className={`h-2.5 w-3 rounded-[2px] ${colorClass}`}
+              />
+            ))}
+
+            <span className="mr-1 text-[8px] text-[#A18B76] dark:text-[#9D8774]">
+              زیاد
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
