@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
@@ -131,9 +130,9 @@ export default function RevenueCategoryChart({
     <section
       className="
         flex h-full min-h-0 min-w-0 flex-col overflow-hidden
-        rounded-2xl border border-[#E5ECE6]
-        bg-white p-4
-        dark:border-[#3B2A20] dark:bg-[#24150E]
+        rounded-2xl border border-[#E8D8C3]
+        bg-[#FFF9F2] p-4
+        dark:border-[#493023] dark:bg-[#21150F]
         sm:p-5
       "
     >
@@ -313,7 +312,7 @@ export default function RevenueCategoryChart({
       </div>
 
       {/* Legend */}
-      <div className="shrink-0 space-y-2 border-t border-[#E5ECE6] pt-3 dark:border-[#3B2A20]">
+      <div className="shrink-0 space-y-2 border-t border-[#E8D8C3] pt-3 dark:border-[#493023]">
         {chartData.map((category, index) => {
           const isActive = activeIndex === index;
 

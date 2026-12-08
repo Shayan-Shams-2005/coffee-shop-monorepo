@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
@@ -118,7 +117,7 @@ export default function RevenueChart({
   const labelInterval = Math.max(1, Math.ceil(points.length / 7));
 
   return (
-    <div className="bg-white px-3 pb-2 pt-5 dark:bg-[#24150E] sm:px-6 sm:pt-7">
+    <div className="border-b border-[#E8D8C3] bg-[#FFF9F2] px-3 pb-2 pt-5 dark:border-[#493023] dark:bg-[#21150F] sm:px-6 sm:pt-7">
       {/* Period Selector */}
       <div className="mb-4 flex items-center justify-between gap-3">
         <span className="text-[11px] font-bold text-[#92765D] dark:text-[#B99C82]">
@@ -386,7 +385,7 @@ export default function RevenueChart({
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5ECE6] py-4 dark:border-[#3B2A20]">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8D8C3] py-4 dark:border-[#493023]">
         <div className="flex items-center gap-2 text-[11px] text-[#929A94] dark:text-[#A99788]">
           <MousePointer2 size={14} />
           برای مشاهده جزئیات روی نقاط نمودار کلیک کنید
