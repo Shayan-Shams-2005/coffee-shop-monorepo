@@ -1,8 +1,15 @@
 
-import { useMemo, useState } from "react";
-import { MousePointer2 } from "lucide-react";
+"use client";
 
-import type { RevenuePoint } from "../../data/revenueMockData";
+import { useMemo, useState } from "react";
+import {
+  MousePointer2,
+  CalendarDays,
+  ChevronDown,
+} from "lucide-react";
+
+import type { RevenuePoint, RevenuePeriod } from "../../data/revenueMockData";
+import { REVENUE_PERIODS } from "../../data/revenueMockData";
 
 const WIDTH = 1000;
 const HEIGHT = 350;
@@ -27,6 +34,8 @@ interface Props {
   peakIndex: number;
   selectedIndex: number;
   onSelect: (index: number) => void;
+  period: RevenuePeriod;
+  onPeriodChange: (period: RevenuePeriod) => void;
 }
 
 export default function RevenueChart({
@@ -34,6 +43,8 @@ export default function RevenueChart({
   peakIndex,
   selectedIndex,
   onSelect,
+  period,
+  onPeriodChange,
 }: Props) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
@@ -108,6 +119,49 @@ export default function RevenueChart({
 
   return (
     <div className="bg-white px-3 pb-2 pt-5 dark:bg-[#24150E] sm:px-6 sm:pt-7">
+      {/* Period Selector */}
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <span className="text-[11px] font-bold text-[#92765D] dark:text-[#B99C82]">
+          بازه نمودار
+        </span>
+
+        <div className="relative w-40">
+          <CalendarDays
+            size={14}
+            className="pointer-events-none absolute right-3 top-1/2 z-10 -translate-y-1/2 text-[#8B6042] dark:text-[#D0A77F]"
+          />
+
+          <select
+            value={period}
+            onChange={(event) =>
+              onPeriodChange(event.target.value as RevenuePeriod)
+            }
+            className="
+              h-9 w-full cursor-pointer appearance-none rounded-xl
+              border border-[#E5ECE6] bg-white
+              pr-9 pl-8 text-[11px] font-bold text-[#76563F]
+              outline-none transition
+              hover:border-[#B99576]
+              focus:border-[#A87954]
+              focus:ring-4 focus:ring-[#A87954]/15
+              dark:border-[#3B2A20] dark:bg-[#24150E]
+              dark:text-[#E8D8C8]
+            "
+          >
+            {REVENUE_PERIODS.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+
+          <ChevronDown
+            size={13}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#99918A]"
+          />
+        </div>
+      </div>
+
       {chartPoints.length > 0 ? (
         <div className="w-full overflow-x-auto">
           <svg
@@ -124,23 +178,9 @@ export default function RevenueChart({
                 x2="0"
                 y2="1"
               >
-                <stop
-                  offset="0%"
-                  stopColor="#16A36A"
-                  stopOpacity="0.23"
-                />
-
-                <stop
-                  offset="70%"
-                  stopColor="#16A36A"
-                  stopOpacity="0.06"
-                />
-
-                <stop
-                  offset="100%"
-                  stopColor="#16A36A"
-                  stopOpacity="0"
-                />
+                <stop offset="0%" stopColor="#16A36A" stopOpacity="0.23" />
+                <stop offset="70%" stopColor="#16A36A" stopOpacity="0.06" />
+                <stop offset="100%" stopColor="#16A36A" stopOpacity="0" />
               </linearGradient>
 
               <filter
@@ -158,7 +198,6 @@ export default function RevenueChart({
               </filter>
             </defs>
 
-            {/* Horizontal dashed grid lines */}
             {[0, 1, 2, 3, 4].map((line) => {
               const y =
                 PADDING.top +
@@ -179,25 +218,12 @@ export default function RevenueChart({
               );
             })}
 
-            {/* Area - Fade In */}
             {areaPath && (
-              <path
-                d={areaPath}
-                fill="url(#revenue-area-gradient)"
-                opacity="0"
-              >
-                <animate
-                  attributeName="opacity"
-                  from="0"
-                  to="1"
-                  dur="0.85s"
-                  begin="0.15s"
-                  fill="freeze"
-                />
+              <path d={areaPath} fill="url(#revenue-area-gradient)" opacity="0">
+                <animate attributeName="opacity" from="0" to="1" dur="0.85s" begin="0.15s" fill="freeze" />
               </path>
             )}
 
-            {/* Revenue Line - Draw Animation */}
             {linePath && (
               <>
                 <path
@@ -212,13 +238,7 @@ export default function RevenueChart({
                   strokeDasharray="1"
                   strokeDashoffset="1"
                 >
-                  <animate
-                    attributeName="stroke-dashoffset"
-                    from="1"
-                    to="0"
-                    dur="1.1s"
-                    fill="freeze"
-                  />
+                  <animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.1s" fill="freeze" />
                 </path>
 
                 <path
@@ -232,29 +252,18 @@ export default function RevenueChart({
                   strokeDasharray="1"
                   strokeDashoffset="1"
                 >
-                  <animate
-                    attributeName="stroke-dashoffset"
-                    from="1"
-                    to="0"
-                    dur="1.1s"
-                    fill="freeze"
-                  />
+                  <animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.1s" fill="freeze" />
                 </path>
               </>
             )}
 
-            {/* Interactive points */}
             {chartPoints.map((point, index) => {
               const isPeak = index === peakIndex;
               const isSelected = index === selectedIndex;
               const isHovered = index === hoveredIndex;
 
               const pointRadius =
-                isSelected || isHovered
-                  ? 7
-                  : isPeak
-                    ? 6.5
-                    : 4;
+                isSelected || isHovered ? 7 : isPeak ? 6.5 : 4;
 
               const delay =
                 0.35 +
@@ -274,46 +283,22 @@ export default function RevenueChart({
                   onFocus={() => setHoveredIndex(index)}
                   onBlur={() => setHoveredIndex(null)}
                   onKeyDown={(event) => {
-                    if (
-                      event.key === "Enter" ||
-                      event.key === " "
-                    ) {
+                    if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
                       onSelect(index);
                     }
                   }}
                 >
-                  {/* Invisible hit area */}
-                  <circle
-                    cx={point.x}
-                    cy={point.y}
-                    r="18"
-                    fill="transparent"
-                  />
+                  <circle cx={point.x} cy={point.y} r="18" fill="transparent" />
 
-                  {/* Selected point background */}
                   {isSelected && (
-                    <circle
-                      cx={point.x}
-                      cy={point.y}
-                      r="14"
-                      fill="#16A36A"
-                      opacity="0.13"
-                    />
+                    <circle cx={point.x} cy={point.y} r="14" fill="#16A36A" opacity="0.13" />
                   )}
 
-                  {/* Peak point background */}
                   {isPeak && !isSelected && (
-                    <circle
-                      cx={point.x}
-                      cy={point.y}
-                      r="12"
-                      fill="#F0A83D"
-                      opacity="0.18"
-                    />
+                    <circle cx={point.x} cy={point.y} r="12" fill="#F0A83D" opacity="0.18" />
                   )}
 
-                  {/* Animated visible point */}
                   <circle
                     cx={point.x}
                     cy={point.y}
@@ -321,11 +306,7 @@ export default function RevenueChart({
                     fill={isPeak ? "#E9A23B" : "#16A36A"}
                     stroke="white"
                     strokeWidth={isSelected || isHovered ? 3 : 2}
-                    filter={
-                      isSelected || isHovered
-                        ? "url(#revenue-point-glow)"
-                        : undefined
-                    }
+                    filter={isSelected || isHovered ? "url(#revenue-point-glow)" : undefined}
                     className="transition-all duration-200"
                   >
                     <animate
@@ -341,22 +322,13 @@ export default function RevenueChart({
               );
             })}
 
-            {/* Smart tooltip */}
             {activePoint && (
               <g pointerEvents="none">
                 <line
                   x1={activePoint.x}
-                  y1={
-                    tooltipPlacement === "top"
-                      ? activePoint.y - 8
-                      : activePoint.y + 8
-                  }
+                  y1={tooltipPlacement === "top" ? activePoint.y - 8 : activePoint.y + 8}
                   x2={activePoint.x}
-                  y2={
-                    tooltipPlacement === "top"
-                      ? tooltipY + TOOLTIP_HEIGHT
-                      : tooltipY
-                  }
+                  y2={tooltipPlacement === "top" ? tooltipY + TOOLTIP_HEIGHT : tooltipY}
                   stroke="#16A36A"
                   strokeWidth="1"
                   strokeDasharray="3 4"
@@ -374,30 +346,16 @@ export default function RevenueChart({
                   strokeWidth="1"
                 />
 
-                <text
-                  x={tooltipX}
-                  y={tooltipY + 23}
-                  textAnchor="middle"
-                  fill="#BCEBD2"
-                  fontSize="12"
-                >
+                <text x={tooltipX} y={tooltipY + 23} textAnchor="middle" fill="#BCEBD2" fontSize="12">
                   {activePoint.date}
                 </text>
 
-                <text
-                  x={tooltipX}
-                  y={tooltipY + 49}
-                  textAnchor="middle"
-                  fill="white"
-                  fontSize="14"
-                  fontWeight="700"
-                >
+                <text x={tooltipX} y={tooltipY + 49} textAnchor="middle" fill="white" fontSize="14" fontWeight="700">
                   {formatCurrency(activePoint.amount)}
                 </text>
               </g>
             )}
 
-            {/* X-axis labels */}
             {chartPoints.map((point, index) => {
               const showLabel =
                 points.length <= 8 ||
@@ -428,7 +386,6 @@ export default function RevenueChart({
         </div>
       )}
 
-      {/* Chart footer */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5ECE6] py-4 dark:border-[#3B2A20]">
         <div className="flex items-center gap-2 text-[11px] text-[#929A94] dark:text-[#A99788]">
           <MousePointer2 size={14} />

@@ -24,11 +24,20 @@ export default function RevenueAnalytics() {
 
   const [selectedPointIndex, setSelectedPointIndex] = useState(0);
 
+  const [chartPeriod, setChartPeriod] =
+    useState<RevenuePeriod>("month");
+
+  const [categoryPeriod, setCategoryPeriod] =
+    useState<RevenuePeriod>("month");
+
   const currentData = REVENUE_MOCK_DATA[selectedPeriod];
   const points = currentData?.points ?? [];
 
+  const chartData = REVENUE_MOCK_DATA[chartPeriod];
+  const chartPoints = chartData?.points ?? [];
+
   const categoryData =
-    REVENUE_CATEGORY_MOCK_DATA[selectedPeriod];
+    REVENUE_CATEGORY_MOCK_DATA[categoryPeriod];
 
   const statistics = useMemo(() => {
     const total = points.reduce(
@@ -50,22 +59,30 @@ export default function RevenueAnalytics() {
     };
   }, [points]);
 
-  const selectedPoint = points[selectedPointIndex];
+  const chartStatistics = useMemo(() => {
+    const peakIndex = chartPoints.reduce(
+      (highestIndex, point, index) =>
+        point.amount > (chartPoints[highestIndex]?.amount ?? 0)
+          ? index
+          : highestIndex,
+      0
+    );
 
-  const handlePeriodChange = (period: RevenuePeriod) => {
+    return { peakIndex };
+  }, [chartPoints]);
+
+  const selectedPoint = chartPoints[selectedPointIndex];
+
+  const handleChartPeriodChange = (period: RevenuePeriod) => {
     const nextPoints = REVENUE_MOCK_DATA[period]?.points ?? [];
 
-    setSelectedPeriod(period);
+    setChartPeriod(period);
     setSelectedPointIndex(Math.max(0, nextPoints.length - 1));
   };
 
   return (
     <section className="space-y-5">
-      <RevenueHeader
-        period={selectedPeriod}
-        onPeriodChange={handlePeriodChange}
-        description={currentData?.description}
-      />
+      <RevenueHeader />
 
       <RevenueSummary
         total={statistics.total}
@@ -83,7 +100,7 @@ export default function RevenueAnalytics() {
             </h3>
 
             <p className="mt-1.5 text-[11px] text-[#929A94] dark:text-[#A99788]">
-              {currentData?.description ??
+              {chartData?.description ??
                 "بررسی روند درآمد در بازه انتخاب‌شده"}
             </p>
           </div>
@@ -93,7 +110,7 @@ export default function RevenueAnalytics() {
             <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(22,163,106,0.5)]" />
 
             <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-              {new Intl.NumberFormat("fa-IR").format(points.length)} نقطه اطلاعاتی
+              {new Intl.NumberFormat("fa-IR").format(chartPoints.length)} نقطه اطلاعاتی
             </span>
           </div>
         </div>
@@ -117,19 +134,28 @@ export default function RevenueAnalytics() {
             "
           >
             <RevenueChart
-              points={points}
-              peakIndex={statistics.peakIndex}
+              points={chartPoints}
+              peakIndex={chartStatistics.peakIndex}
               selectedIndex={selectedPointIndex}
               onSelect={setSelectedPointIndex}
+              period={chartPeriod}
+              onPeriodChange={handleChartPeriodChange}
             />
 
             {selectedPoint && (
               <RevenueDetails
                 point={selectedPoint}
                 index={selectedPointIndex}
-                totalPoints={points.length}
-                peakIndex={statistics.peakIndex}
-                average={statistics.average}
+                totalPoints={chartPoints.length}
+                peakIndex={chartStatistics.peakIndex}
+                average={
+                  chartPoints.length
+                    ? chartPoints.reduce(
+                        (sum, point) => sum + point.amount,
+                        0
+                      ) / chartPoints.length
+                    : 0
+                }
               />
             )}
           </div>
@@ -139,6 +165,8 @@ export default function RevenueAnalytics() {
             <RevenueCategoryChart
               data={categoryData}
               totalRevenue={statistics.total}
+              period={categoryPeriod}
+              onPeriodChange={setCategoryPeriod}
             />
           </div>
         </div>
@@ -154,12 +182,10 @@ export default function RevenueAnalytics() {
             sm:p-5
           "
         >
-          {/* Daily Revenue - Left */}
           <div dir="rtl" className="min-w-0">
             <RevenueDailyChart period={selectedPeriod} />
           </div>
 
-          {/* Heatmap - Right */}
           <div dir="rtl" className="min-w-0">
             <RevenueHeatmap period={selectedPeriod} />
           </div>
