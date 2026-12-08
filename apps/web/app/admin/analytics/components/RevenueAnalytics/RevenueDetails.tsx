@@ -61,7 +61,7 @@ export default function RevenueDetails({
     "rounded-xl border border-[#E8D8C3] bg-white p-4 shadow-[0_3px_12px_rgba(101,65,35,0.035)] dark:border-[#493023] dark:bg-[#24150E]";
 
   return (
-    <div className="border-t border-[#E8D8C3] bg-[#FFF0D5] p-4 dark:border-[#493023] dark:bg-[#21150F] sm:p-6">
+    <div className="border-t border-[#E8D8C3] bg-[#FFF9F2] p-4 dark:border-[#493023] dark:bg-[#21150F] sm:p-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {/* Revenue */}
         <div className={cardClass}>
