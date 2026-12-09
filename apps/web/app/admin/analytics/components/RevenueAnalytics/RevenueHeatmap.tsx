@@ -201,6 +201,13 @@ export default function RevenueHeatmap({ period }: Props) {
 
                     const isPeak = isPeakCell(cell);
 
+                    // Vertical tooltip position
+                    const showTooltipAbove = cell.dayIndex >= 4;
+
+                    // Horizontal tooltip position
+                    const isNearLeftEdge = cell.hour <= 5;
+                    const isNearRightEdge = cell.hour >= 18;
+
                     return (
                       <button
                         key={`${cell.dayIndex}-${cell.hour}`}
@@ -233,9 +240,7 @@ export default function RevenueHeatmap({ period }: Props) {
                         {/* Custom Tooltip */}
                         <span
                           className={`
-                            pointer-events-none absolute
-                            left-1/2 top-full z-[100]
-                            mt-2 -translate-x-1/2
+                            pointer-events-none absolute z-[100]
                             whitespace-nowrap
                             rounded-xl border
                             border-[#E8D8C3]
@@ -245,10 +250,27 @@ export default function RevenueHeatmap({ period }: Props) {
                             dark:bg-[#302016]
                             dark:shadow-[0_5px_18px_rgba(0,0,0,0.3)]
                             transition-all duration-150
+
+                            ${
+                              isNearLeftEdge
+                                ? "left-0"
+                                : isNearRightEdge
+                                  ? "right-0"
+                                  : "left-1/2 -translate-x-1/2"
+                            }
+
+                            ${
+                              showTooltipAbove
+                                ? "bottom-full mb-2"
+                                : "top-full mt-2"
+                            }
+
                             ${
                               isActive
                                 ? "visible translate-y-0 opacity-100"
-                                : "invisible -translate-y-1 opacity-0"
+                                : showTooltipAbove
+                                  ? "invisible translate-y-1 opacity-0"
+                                  : "invisible -translate-y-1 opacity-0"
                             }
                           `}
                         >
