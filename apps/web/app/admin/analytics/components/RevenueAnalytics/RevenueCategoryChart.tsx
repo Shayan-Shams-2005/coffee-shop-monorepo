@@ -1,14 +1,10 @@
+
 "use client";
 
-import { useMemo, useState } from "react";
-import {
-  ChartPie,
-  CalendarDays,
-  ChevronDown,
-} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ChartPie } from "lucide-react";
 
 import type {
-  RevenueBreakdownData,
   RevenueBreakdownType,
   RevenueBreakdownItem,
 } from "../../data/revenueCategoryMockData";
@@ -17,17 +13,11 @@ import {
   REVENUE_CATEGORY_MOCK_DATA,
 } from "../../data/revenueCategoryMockData";
 
-import {
-  REVENUE_MOCK_DATA,
-  REVENUE_PERIODS,
-  type RevenuePeriod,
-} from "../../data/revenueMockData";
+import type { RevenuePeriod } from "../../data/revenueMockData";
 
 interface Props {
-  data: RevenueBreakdownData;
   totalRevenue: number;
   period: RevenuePeriod;
-  onPeriodChange: (period: RevenuePeriod) => void;
 }
 
 const formatNumber = (value: number) =>
@@ -35,7 +25,7 @@ const formatNumber = (value: number) =>
 
 const RADIUS = 43;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-const SEGMENT_GAP = 3;
+const SEGMENT_GAP = 0;
 
 const BREAKDOWN_OPTIONS: {
   id: RevenueBreakdownType;
@@ -48,24 +38,21 @@ const BREAKDOWN_OPTIONS: {
 
 export default function RevenueCategoryChart({
   period,
-  onPeriodChange,
+  totalRevenue,
 }: Props) {
   const [selectedType, setSelectedType] =
     useState<RevenueBreakdownType>("categories");
 
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
+  // Reset chart interaction when the selected period changes.
+  useEffect(() => {
+    setSelectedType("categories");
+    setActiveIndex(null);
+  }, [period]);
+
   const data = REVENUE_CATEGORY_MOCK_DATA[period];
   const items = data[selectedType] ?? [];
-
-  const totalRevenue = useMemo(() => {
-    const points = REVENUE_MOCK_DATA[period]?.points ?? [];
-
-    return points.reduce(
-      (sum, point) => sum + point.amount,
-      0
-    );
-  }, [period]);
 
   const categories = useMemo(() => {
     const totalPercentage = items.reduce(
@@ -153,51 +140,8 @@ export default function RevenueCategoryChart({
         </div>
       </div>
 
-      {/* Period Selector */}
-      <div className="mt-4 flex shrink-0 items-center justify-between gap-2">
-        <span className="text-[10px] font-bold text-[#92765D] dark:text-[#B99C82]">
-          بازه نمودار
-        </span>
-
-        <div className="relative w-36">
-          <CalendarDays
-            size={13}
-            className="pointer-events-none absolute right-2.5 top-1/2 z-10 -translate-y-1/2 text-[#8B6042] dark:text-[#D0A77F]"
-          />
-
-          <select
-            value={period}
-            onChange={(event) =>
-              onPeriodChange(event.target.value as RevenuePeriod)
-            }
-            className="
-              h-8 w-full cursor-pointer appearance-none rounded-lg
-              border border-[#E5ECE6] bg-white
-              pr-8 pl-7 text-[10px] font-bold text-[#76563F]
-              outline-none transition
-              hover:border-[#B99576]
-              focus:border-[#A87954]
-              focus:ring-4 focus:ring-[#A87954]/15
-              dark:border-[#3B2A20] dark:bg-[#24150E]
-              dark:text-[#E8D8C8]
-            "
-          >
-            {REVENUE_PERIODS.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-
-          <ChevronDown
-            size={12}
-            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#99918A]"
-          />
-        </div>
-      </div>
-
       {/* Breakdown Selector */}
-      <div className="mt-3 grid shrink-0 grid-cols-3 gap-1 rounded-xl bg-[#F7F3ED] p-1 dark:bg-[#302219]">
+      <div className="mt-4 grid shrink-0 grid-cols-3 gap-1 rounded-xl bg-[#F7F3ED] p-1 dark:bg-[#302219]">
         {BREAKDOWN_OPTIONS.map((option) => {
           const isActive = selectedType === option.id;
 
@@ -208,12 +152,15 @@ export default function RevenueCategoryChart({
               onClick={() => handleTypeChange(option.id)}
               aria-pressed={isActive}
               className={`
-                min-w-0 rounded-lg px-1.5 py-2
+                min-w-0 cursor-pointer rounded-lg px-1.5 py-2
                 text-[10px] font-bold transition-all duration-200
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-[#A87954]/40
                 ${
                   isActive
                     ? "bg-white text-[#76563F] shadow-sm dark:bg-[#493326] dark:text-[#F0D8BF]"
-                    : "text-[#99918A] hover:text-[#76563F] dark:text-[#A99788] dark:hover:text-[#E2C3A4]"
+                    : "text-[#99918A] hover:bg-[#EFE4D7] hover:text-[#76563F] dark:text-[#A99788] dark:hover:bg-[#493326] dark:hover:text-[#F0D8BF]"
                 }
               `}
             >
@@ -312,7 +259,7 @@ export default function RevenueCategoryChart({
       </div>
 
       {/* Legend */}
-      <div className="shrink-0 space-y-2 border-t border-[#E8D8C3] pt-3 dark:border-[#493023]">
+      <div className="shrink-0 space-y-0 border-t border-[#E8D8C3] pt-3 dark:border-[#493023]">
         {chartData.map((category, index) => {
           const isActive = activeIndex === index;
 
@@ -326,7 +273,7 @@ export default function RevenueCategoryChart({
               onBlur={() => setActiveIndex(null)}
               className={`
                 flex w-full items-center justify-between gap-2
-                rounded-lg px-2 py-1.5 text-right
+                rounded-lg px-2 py-2.5 text-right
                 transition-all duration-200
                 focus-visible:outline-none
                 focus-visible:ring-2
