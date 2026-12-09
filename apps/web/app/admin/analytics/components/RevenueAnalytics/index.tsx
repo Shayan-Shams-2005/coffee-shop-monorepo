@@ -316,8 +316,7 @@ export default function RevenueAnalytics() {
             </h3>
 
             <p className="mt-1.5 text-[11px] text-[#929A94] dark:text-[#A99788]">
-              بررسی توزیع درآمد در روزهای هفته و ساعات مختلف؛ این تحلیل مستقل از بازه انتخابی بخش عملکرد درآمد است.
-            </p>
+بررسی الگوی درآمد در روزها و ساعات هفته اخیر            </p>
           </div>
 
           {/* Daily Revenue Chart + Heatmap */}
