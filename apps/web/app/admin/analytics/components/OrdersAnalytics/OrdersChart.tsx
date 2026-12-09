@@ -4,16 +4,20 @@
 import { useMemo, useState } from "react";
 import { MousePointer2 } from "lucide-react";
 
-import { ORDER_STATUS_STYLES } from "../../data/ordersMockData";
+import {
+  ORDER_STATUS_STYLES,
+  ORDER_ALL_STYLE,
+  getOrderCount,
+} from "../../data/ordersMockData";
 
 import type {
   OrderPoint,
-  OrderStatus,
+  OrderChartStatus,
 } from "../../data/ordersMockData";
 
 interface Props {
   points: OrderPoint[];
-  status: OrderStatus;
+  status: OrderChartStatus;
   selectedIndex: number | null;
   onSelect: (index: number) => void;
 }
@@ -44,32 +48,42 @@ export default function OrdersChart({
 }: Props) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  const style = ORDER_STATUS_STYLES[status];
+  const style =
+    status === "all"
+      ? ORDER_ALL_STYLE
+      : ORDER_STATUS_STYLES[status];
 
   const chartPoints = useMemo(() => {
     if (!points.length) return [];
 
-    const maxValue = Math.max(
-      ...points.map((point) => point.counts[status]),
-      1
+    const values = points.map((point) =>
+      getOrderCount(point, status)
     );
 
-    const chartWidth = WIDTH - PADDING.left - PADDING.right;
-    const chartHeight = HEIGHT - PADDING.top - PADDING.bottom;
+    const max = Math.max(...values, 1);
+    const min = 0;
+    const range = max - min || 1;
 
-    return points.map((point, index) => ({
-      ...point,
-      value: point.counts[status],
-      x:
-        points.length === 1
-          ? WIDTH / 2
-          : PADDING.left +
-            (index / (points.length - 1)) * chartWidth,
-      y:
-        PADDING.top +
-        chartHeight -
-        (point.counts[status] / (maxValue * 1.15)) * chartHeight,
-    }));
+    const drawableWidth = WIDTH - PADDING.left - PADDING.right;
+    const drawableHeight = HEIGHT - PADDING.top - PADDING.bottom;
+
+    return points.map((point, index) => {
+      const value = getOrderCount(point, status);
+
+      return {
+        ...point,
+        value,
+        x:
+          points.length === 1
+            ? WIDTH / 2
+            : PADDING.left +
+              (index / (points.length - 1)) * drawableWidth,
+        y:
+          PADDING.top +
+          drawableHeight -
+          ((value - min) / range) * drawableHeight,
+      };
+    });
   }, [points, status]);
 
   const linePath = chartPoints
@@ -95,7 +109,6 @@ export default function OrdersChart({
     0
   );
 
-  // Tooltip is visible only while hovering or focusing a point.
   const activePoint =
     hoveredIndex !== null
       ? chartPoints[hoveredIndex]
@@ -126,19 +139,44 @@ export default function OrdersChart({
       : activePoint.y + TOOLTIP_GAP
     : 0;
 
-  const chartHeight = HEIGHT - PADDING.top - PADDING.bottom;
-
   const labelInterval = Math.max(
     1,
     Math.ceil(chartPoints.length / 7)
   );
 
   const animationKey = `${status}-${points
-    .map((point) => `${point.date}:${point.counts[status]}`)
+    .map((point) => `${point.date}-${getOrderCount(point, status)}`)
     .join("|")}`;
 
   return (
-    <div className="px-3 pb-2 pt-5 sm:px-6 sm:pt-7">
+    <div className="border-b border-[#E8D8C3] bg-[#FFF9F2] px-3 pb-2 pt-5 dark:border-[#493023] dark:bg-[#21150F] sm:px-6 sm:pt-7">
+      {/* Chart Information Count */}
+      <div className="mb-2 flex justify-start" dir="ltr">
+        <div
+          className="flex w-fit items-center gap-2 rounded-lg px-3 py-1.5"
+          style={{
+            backgroundColor: style.background,
+            border: `1px solid ${style.color}30`,
+          }}
+          dir="rtl"
+        >
+          <span
+            className="h-1.5 w-1.5 rounded-full"
+            style={{
+              backgroundColor: style.color,
+              boxShadow: `0 0 8px ${style.color}80`,
+            }}
+          />
+
+          <span
+            className="text-[10px] font-bold"
+            style={{ color: style.color }}
+          >
+            {numberFormatter.format(points.length)} نقطه اطلاعاتی
+          </span>
+        </div>
+      </div>
+
       {chartPoints.length > 0 ? (
         <div className="w-full overflow-x-auto">
           <svg
@@ -146,7 +184,7 @@ export default function OrdersChart({
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             className="h-auto min-w-[620px] w-full overflow-visible"
             role="group"
-            aria-label={`نمودار تعاملی سفارشات ${style.label}`}
+            aria-label={`نمودار تعاملی ${style.label}`}
           >
             <defs>
               <linearGradient
@@ -176,7 +214,7 @@ export default function OrdersChart({
               </linearGradient>
 
               <filter
-                id="orders-point-glow"
+                id={`orders-point-glow-${status}`}
                 x="-100%"
                 y="-100%"
                 width="300%"
@@ -190,10 +228,11 @@ export default function OrdersChart({
               </filter>
             </defs>
 
-            {/* Horizontal dashed grid lines */}
+            {/* Horizontal Grid Lines */}
             {[0, 1, 2, 3, 4].map((line) => {
               const y =
-                PADDING.top + (chartHeight / 4) * line;
+                PADDING.top +
+                ((HEIGHT - PADDING.top - PADDING.bottom) / 4) * line;
 
               return (
                 <line
@@ -205,12 +244,12 @@ export default function OrdersChart({
                   stroke="currentColor"
                   strokeOpacity="0.25"
                   strokeDasharray="4 7"
-                  className="text-[#8D7969] dark:text-[#8D7969] dark:[stroke-opacity:0.16]"
+                  className="dark:[stroke-opacity:0.16]"
                 />
               );
             })}
 
-            {/* Area - Fade In */}
+            {/* Area Animation */}
             {areaPath && (
               <path
                 d={areaPath}
@@ -228,7 +267,7 @@ export default function OrdersChart({
               </path>
             )}
 
-            {/* Line - Draw Animation */}
+            {/* Line Animation */}
             {linePath && (
               <>
                 <path
@@ -274,7 +313,7 @@ export default function OrdersChart({
               </>
             )}
 
-            {/* Interactive Points */}
+            {/* Interactive Chart Points */}
             {chartPoints.map((point, index) => {
               const isPeak = index === peakIndex;
               const isSelected = index === selectedIndex;
@@ -314,7 +353,6 @@ export default function OrdersChart({
                     }
                   }}
                 >
-                  {/* Invisible hit area */}
                   <circle
                     cx={point.x}
                     cy={point.y}
@@ -322,7 +360,6 @@ export default function OrdersChart({
                     fill="transparent"
                   />
 
-                  {/* Selected point background */}
                   {isSelected && (
                     <circle
                       cx={point.x}
@@ -333,7 +370,6 @@ export default function OrdersChart({
                     />
                   )}
 
-                  {/* Peak point background */}
                   {isPeak && !isSelected && (
                     <circle
                       cx={point.x}
@@ -344,7 +380,6 @@ export default function OrdersChart({
                     />
                   )}
 
-                  {/* Animated visible point */}
                   <circle
                     cx={point.x}
                     cy={point.y}
@@ -354,7 +389,7 @@ export default function OrdersChart({
                     strokeWidth={isActive ? 3 : 2}
                     filter={
                       isActive
-                        ? "url(#orders-point-glow)"
+                        ? `url(#orders-point-glow-${status})`
                         : undefined
                     }
                     className="transition-all duration-200"
@@ -372,15 +407,15 @@ export default function OrdersChart({
               );
             })}
 
-            {/* Smart Hover Tooltip */}
+            {/* Tooltip */}
             {activePoint && (
               <g pointerEvents="none">
                 <line
                   x1={activePoint.x}
                   y1={
                     tooltipPlacement === "top"
-                      ? activePoint.y - 9
-                      : activePoint.y + 9
+                      ? activePoint.y - 8
+                      : activePoint.y + 8
                   }
                   x2={activePoint.x}
                   y2={
@@ -388,20 +423,10 @@ export default function OrdersChart({
                       ? tooltipY + TOOLTIP_HEIGHT
                       : tooltipY
                   }
-                  stroke={style.color}
-                  strokeWidth="1.2"
+                  stroke="#8B654B"
+                  strokeWidth="1"
                   strokeDasharray="3 4"
-                  opacity="0.75"
-                />
-
-                <rect
-                  x={tooltipX - TOOLTIP_WIDTH / 2}
-                  y={tooltipY + 3}
-                  width={TOOLTIP_WIDTH}
-                  height={TOOLTIP_HEIGHT}
-                  rx="13"
-                  fill="#000000"
-                  opacity="0.14"
+                  opacity="0.7"
                 />
 
                 <rect
@@ -409,18 +434,18 @@ export default function OrdersChart({
                   y={tooltipY}
                   width={TOOLTIP_WIDTH}
                   height={TOOLTIP_HEIGHT}
-                  rx="13"
-                  fill="#172B46"
-                  stroke={style.color}
+                  rx="15"
+                  fill="#382419"
+                  stroke="#634632"
                   strokeWidth="1.2"
                 />
 
                 <text
                   x={tooltipX}
-                  y={tooltipY + 24}
+                  y={tooltipY + 25}
                   textAnchor="middle"
-                  fill="#B8CBE0"
-                  fontSize="12"
+                  fill="#D6BFA6"
+                  fontSize="13"
                   fontWeight="500"
                 >
                   {activePoint.date}
@@ -428,18 +453,18 @@ export default function OrdersChart({
 
                 <text
                   x={tooltipX}
-                  y={tooltipY + 50}
+                  y={tooltipY + 51}
                   textAnchor="middle"
-                  fill="#FFFFFF"
+                  fill="#FFF2E2"
                   fontSize="15"
-                  fontWeight="700"
+                  fontWeight="800"
                 >
                   {numberFormatter.format(activePoint.value)} سفارش
                 </text>
               </g>
             )}
 
-            {/* X-axis Labels */}
+            {/* X Axis Labels */}
             {chartPoints.map((point, index) => {
               const showLabel =
                 chartPoints.length <= 8 ||
@@ -471,14 +496,14 @@ export default function OrdersChart({
       )}
 
       {/* Chart Footer */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#EDF0EC] py-4 dark:border-[#38271E]">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8D8C3] py-4 dark:border-[#493023]">
         <div className="flex items-center gap-2 text-[11px] text-[#929A94] dark:text-[#A99788]">
           <MousePointer2 size={14} />
-          برای مشاهده جزئیات، روی نقاط نمودار کلیک کنید
+          برای مشاهده جزئیات روی نقاط نمودار کلیک کنید
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5 text-[10px] text-[#929A94]">
+          <div className="flex items-center gap-1.5 text-[10px] text-[#929A94] dark:text-[#A99788]">
             <span
               className="h-2 w-2 rounded-full"
               style={{ backgroundColor: style.color }}
@@ -486,7 +511,7 @@ export default function OrdersChart({
             {style.label}
           </div>
 
-          <div className="flex items-center gap-1.5 text-[10px] text-[#929A94]">
+          <div className="flex items-center gap-1.5 text-[10px] text-[#929A94] dark:text-[#A99788]">
             <span className="h-2 w-2 rounded-full bg-amber-400" />
             بیشترین مقدار
           </div>

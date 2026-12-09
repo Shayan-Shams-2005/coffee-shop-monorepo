@@ -51,10 +51,10 @@ export const ORDER_STATUS_STYLES: Record<
 > = {
   current: {
     label: "جاری",
-    color: "#3B82F6",
-    lightColor: "#60A5FA",
-    background: "rgba(59,130,246,0.12)",
-    shadow: "rgba(59,130,246,0.22)",
+    color: "#3988B8",
+    lightColor: "#70B5D9",
+    background: "rgba(57,136,184,0.12)",
+    shadow: "rgba(57,136,184,0.22)",
   },
   delivered: {
     label: "تحویل‌شده",
@@ -390,3 +390,29 @@ export const ORDERS_MOCK_DATA: Record<
     points: allPoints,
   },
 };
+
+export type OrderChartStatus = OrderStatus | "all";
+
+export const ORDER_ALL_STYLE = {
+  label: "همه سفارشات",
+  color: "#3B82F6",
+  lightColor: "#60A5FA",
+  background: "rgba(59,130,246,0.12)",
+  shadow: "rgba(59,130,246,0.22)",
+};
+
+export function getOrderCount(
+  point: OrderPoint,
+  status: OrderChartStatus
+): number {
+  if (status === "all") {
+    return (
+      point.counts.current +
+      point.counts.delivered +
+      point.counts.cancelled +
+      point.counts.returned
+    );
+  }
+
+  return point.counts[status];
+}
