@@ -24,11 +24,14 @@ export default function RevenueAnalytics() {
     useState<RevenuePeriod>("month");
 
   const [selectedPointIndex, setSelectedPointIndex] = useState(0);
+  const [isPeriodMenuOpen, setIsPeriodMenuOpen] = useState(false);
 
   // Independent period for the daily chart and heatmap
   const dailyPeriod: RevenuePeriod = "month";
 
   const leftColumnRef = useRef<HTMLDivElement>(null);
+  const periodSelectorRef = useRef<HTMLDivElement>(null);
+
   const [leftColumnHeight, setLeftColumnHeight] = useState(0);
 
   useEffect(() => {
@@ -47,6 +50,34 @@ export default function RevenueAnalytics() {
 
     return () => observer.disconnect();
   }, []);
+
+  // Close period menu when clicking outside or pressing Escape
+  useEffect(() => {
+    if (!isPeriodMenuOpen) return;
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        periodSelectorRef.current &&
+        !periodSelectorRef.current.contains(event.target as Node)
+      ) {
+        setIsPeriodMenuOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsPeriodMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isPeriodMenuOpen]);
 
   const currentData = REVENUE_MOCK_DATA[selectedPeriod];
   const chartPoints = currentData?.points ?? [];
@@ -89,12 +120,18 @@ export default function RevenueAnalytics() {
     setSelectedPointIndex(
       nextPoints.length > 0 ? nextPoints.length - 1 : 0
     );
+
+    setIsPeriodMenuOpen(false);
   };
 
   const categoryChartStyle: CSSProperties = {
     "--category-chart-height":
       leftColumnHeight > 0 ? `${leftColumnHeight}px` : "auto",
   } as CSSProperties;
+
+  const selectedPeriodLabel =
+    REVENUE_PERIODS.find((item) => item.id === selectedPeriod)?.label ??
+    "";
 
   return (
     <section className="space-y-5">
@@ -119,18 +156,22 @@ export default function RevenueAnalytics() {
               بازه تحلیل
             </span>
 
-            <div className="relative w-40">
+            <div
+              ref={periodSelectorRef}
+              className="relative w-40"
+            >
               <CalendarDays
                 size={14}
                 className="pointer-events-none absolute right-3 top-1/2 z-10 -translate-y-1/2 text-[#8B6042] dark:text-[#D0A77F]"
               />
 
-              <select
-                value={selectedPeriod}
-                onChange={(event) =>
-                  handlePeriodChange(
-                    event.target.value as RevenuePeriod
-                  )
+              {/* Selector Button */}
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={isPeriodMenuOpen}
+                onClick={() =>
+                  setIsPeriodMenuOpen((previous) => !previous)
                 }
                 className="
                   h-9 w-full cursor-pointer appearance-none rounded-xl
@@ -144,17 +185,59 @@ export default function RevenueAnalytics() {
                   dark:text-[#E8D8C8]
                 "
               >
-                {REVENUE_PERIODS.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
+                {selectedPeriodLabel}
+              </button>
 
               <ChevronDown
                 size={13}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#99918A]"
+                className={`
+                  pointer-events-none absolute left-3 top-1/2
+                  -translate-y-1/2 text-[#99918A]
+                  transition-transform duration-200
+                  ${isPeriodMenuOpen ? "rotate-180" : ""}
+                `}
               />
+
+              {/* Period Options */}
+              {isPeriodMenuOpen && (
+                <div
+                  role="listbox"
+                  aria-label="انتخاب بازه تحلیل"
+                  className="
+                    absolute left-0 top-full z-50
+                    w-full overflow-hidden
+                    rounded-b-xl border border-t-0
+                    border-[#D8C7B6] bg-white
+                    py-2 shadow-[0_5px_12px_rgba(60,40,25,0.08)]
+                    dark:border-[#493326] dark:bg-[#24150E]
+                    dark:shadow-[0_5px_12px_rgba(0,0,0,0.2)]
+                  "
+                >
+                  {REVENUE_PERIODS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="option"
+                      aria-selected={selectedPeriod === item.id}
+                      onClick={() => handlePeriodChange(item.id)}
+                      className="
+                        flex h-9 w-full cursor-pointer
+                        items-center justify-start
+                        px-3 text-right text-[11px] font-bold
+                        text-[#76563F]
+                        transition-colors duration-150
+                        hover:bg-[#F1E8DE]
+                        hover:text-[#5C3D29]
+                        dark:text-[#E8D8C8]
+                        dark:hover:bg-[#493326]
+                        dark:hover:text-[#FFF2E2]
+                      "
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
