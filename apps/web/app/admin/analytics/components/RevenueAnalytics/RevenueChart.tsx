@@ -1,14 +1,10 @@
+
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  MousePointer2,
-  CalendarDays,
-  ChevronDown,
-} from "lucide-react";
+import { MousePointer2 } from "lucide-react";
 
-import type { RevenuePoint, RevenuePeriod } from "../../data/revenueMockData";
-import { REVENUE_PERIODS } from "../../data/revenueMockData";
+import type { RevenuePoint } from "../../data/revenueMockData";
 
 const WIDTH = 1000;
 const HEIGHT = 350;
@@ -33,8 +29,6 @@ interface Props {
   peakIndex: number;
   selectedIndex: number;
   onSelect: (index: number) => void;
-  period: RevenuePeriod;
-  onPeriodChange: (period: RevenuePeriod) => void;
 }
 
 export default function RevenueChart({
@@ -42,8 +36,6 @@ export default function RevenueChart({
   peakIndex,
   selectedIndex,
   onSelect,
-  period,
-  onPeriodChange,
 }: Props) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
@@ -116,54 +108,32 @@ export default function RevenueChart({
 
   const labelInterval = Math.max(1, Math.ceil(points.length / 7));
 
+  // Restart SVG animations whenever chart data changes.
+  const animationKey = points
+    .map((point) => `${point.date}-${point.amount}`)
+    .join("|");
+
   return (
     <div className="border-b border-[#E8D8C3] bg-[#FFF9F2] px-3 pb-2 pt-5 dark:border-[#493023] dark:bg-[#21150F] sm:px-6 sm:pt-7">
-      {/* Period Selector */}
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <span className="text-[11px] font-bold text-[#92765D] dark:text-[#B99C82]">
-          بازه نمودار
-        </span>
 
-        <div className="relative w-40">
-          <CalendarDays
-            size={14}
-            className="pointer-events-none absolute right-3 top-1/2 z-10 -translate-y-1/2 text-[#8B6042] dark:text-[#D0A77F]"
-          />
+      {/* Chart Information Count */}
+      <div className="mb-2 flex justify-start" dir="ltr">
+        <div
+          className="flex w-fit items-center gap-2 rounded-lg border border-emerald-100 bg-emerald-50/80 px-3 py-1.5 dark:border-emerald-900/30 dark:bg-emerald-950/30"
+          dir="rtl"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(22,163,106,0.5)]" />
 
-          <select
-            value={period}
-            onChange={(event) =>
-              onPeriodChange(event.target.value as RevenuePeriod)
-            }
-            className="
-              h-9 w-full cursor-pointer appearance-none rounded-xl
-              border border-[#E5ECE6] bg-white
-              pr-9 pl-8 text-[11px] font-bold text-[#76563F]
-              outline-none transition
-              hover:border-[#B99576]
-              focus:border-[#A87954]
-              focus:ring-4 focus:ring-[#A87954]/15
-              dark:border-[#3B2A20] dark:bg-[#24150E]
-              dark:text-[#E8D8C8]
-            "
-          >
-            {REVENUE_PERIODS.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-
-          <ChevronDown
-            size={13}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#99918A]"
-          />
+          <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+            {new Intl.NumberFormat("fa-IR").format(points.length)} نقطه اطلاعاتی
+          </span>
         </div>
       </div>
 
       {chartPoints.length > 0 ? (
         <div className="w-full overflow-x-auto">
           <svg
+            key={animationKey}
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             className="h-auto min-w-[620px] w-full overflow-visible"
             role="group"
@@ -197,6 +167,7 @@ export default function RevenueChart({
               </filter>
             </defs>
 
+            {/* Horizontal Grid Lines */}
             {[0, 1, 2, 3, 4].map((line) => {
               const y =
                 PADDING.top +
@@ -217,12 +188,25 @@ export default function RevenueChart({
               );
             })}
 
+            {/* Area Animation */}
             {areaPath && (
-              <path d={areaPath} fill="url(#revenue-area-gradient)" opacity="0">
-                <animate attributeName="opacity" from="0" to="1" dur="0.85s" begin="0.15s" fill="freeze" />
+              <path
+                d={areaPath}
+                fill="url(#revenue-area-gradient)"
+                opacity="0"
+              >
+                <animate
+                  attributeName="opacity"
+                  from="0"
+                  to="1"
+                  dur="0.85s"
+                  begin="0.15s"
+                  fill="freeze"
+                />
               </path>
             )}
 
+            {/* Line Animation */}
             {linePath && (
               <>
                 <path
@@ -237,7 +221,13 @@ export default function RevenueChart({
                   strokeDasharray="1"
                   strokeDashoffset="1"
                 >
-                  <animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.1s" fill="freeze" />
+                  <animate
+                    attributeName="stroke-dashoffset"
+                    from="1"
+                    to="0"
+                    dur="1.1s"
+                    fill="freeze"
+                  />
                 </path>
 
                 <path
@@ -251,11 +241,18 @@ export default function RevenueChart({
                   strokeDasharray="1"
                   strokeDashoffset="1"
                 >
-                  <animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.1s" fill="freeze" />
+                  <animate
+                    attributeName="stroke-dashoffset"
+                    from="1"
+                    to="0"
+                    dur="1.1s"
+                    fill="freeze"
+                  />
                 </path>
               </>
             )}
 
+            {/* Chart Points */}
             {chartPoints.map((point, index) => {
               const isPeak = index === peakIndex;
               const isSelected = index === selectedIndex;
@@ -288,14 +285,31 @@ export default function RevenueChart({
                     }
                   }}
                 >
-                  <circle cx={point.x} cy={point.y} r="18" fill="transparent" />
+                  <circle
+                    cx={point.x}
+                    cy={point.y}
+                    r="18"
+                    fill="transparent"
+                  />
 
                   {isSelected && (
-                    <circle cx={point.x} cy={point.y} r="14" fill="#16A36A" opacity="0.13" />
+                    <circle
+                      cx={point.x}
+                      cy={point.y}
+                      r="14"
+                      fill="#16A36A"
+                      opacity="0.13"
+                    />
                   )}
 
                   {isPeak && !isSelected && (
-                    <circle cx={point.x} cy={point.y} r="12" fill="#F0A83D" opacity="0.18" />
+                    <circle
+                      cx={point.x}
+                      cy={point.y}
+                      r="12"
+                      fill="#F0A83D"
+                      opacity="0.18"
+                    />
                   )}
 
                   <circle
@@ -305,7 +319,11 @@ export default function RevenueChart({
                     fill={isPeak ? "#E9A23B" : "#16A36A"}
                     stroke="white"
                     strokeWidth={isSelected || isHovered ? 3 : 2}
-                    filter={isSelected || isHovered ? "url(#revenue-point-glow)" : undefined}
+                    filter={
+                      isSelected || isHovered
+                        ? "url(#revenue-point-glow)"
+                        : undefined
+                    }
                     className="transition-all duration-200"
                   >
                     <animate
@@ -321,40 +339,68 @@ export default function RevenueChart({
               );
             })}
 
-            {activePoint && (
-              <g pointerEvents="none">
-                <line
-                  x1={activePoint.x}
-                  y1={tooltipPlacement === "top" ? activePoint.y - 8 : activePoint.y + 8}
-                  x2={activePoint.x}
-                  y2={tooltipPlacement === "top" ? tooltipY + TOOLTIP_HEIGHT : tooltipY}
-                  stroke="#16A36A"
-                  strokeWidth="1"
-                  strokeDasharray="3 4"
-                  opacity="0.7"
-                />
+{/* Tooltip */}
+{activePoint && (
+  <g pointerEvents="none">
+    <line
+      x1={activePoint.x}
+      y1={
+        tooltipPlacement === "top"
+          ? activePoint.y - 8
+          : activePoint.y + 8
+      }
+      x2={activePoint.x}
+      y2={
+        tooltipPlacement === "top"
+          ? tooltipY + TOOLTIP_HEIGHT
+          : tooltipY
+      }
+      stroke="#8B654B"
+      strokeWidth="1"
+      strokeDasharray="3 4"
+      opacity="0.7"
+    />
 
-                <rect
-                  x={tooltipX - TOOLTIP_WIDTH / 2}
-                  y={tooltipY}
-                  width={TOOLTIP_WIDTH}
-                  height={TOOLTIP_HEIGHT}
-                  rx="13"
-                  fill="#173D2C"
-                  stroke="#2DAE73"
-                  strokeWidth="1"
-                />
+    {/* Tooltip Background */}
+    <rect
+      x={tooltipX - TOOLTIP_WIDTH / 2}
+      y={tooltipY}
+      width={TOOLTIP_WIDTH}
+      height={TOOLTIP_HEIGHT}
+      rx="15"
+      fill="#382419"
+      stroke="#634632"
+      strokeWidth="1.2"
+    />
 
-                <text x={tooltipX} y={tooltipY + 23} textAnchor="middle" fill="#BCEBD2" fontSize="12">
-                  {activePoint.date}
-                </text>
+    {/* Date */}
+    <text
+      x={tooltipX}
+      y={tooltipY + 25}
+      textAnchor="middle"
+      fill="#D6BFA6"
+      fontSize="13"
+      fontWeight="500"
+    >
+      {activePoint.date}
+    </text>
 
-                <text x={tooltipX} y={tooltipY + 49} textAnchor="middle" fill="white" fontSize="14" fontWeight="700">
-                  {formatCurrency(activePoint.amount)}
-                </text>
-              </g>
-            )}
+    {/* Revenue */}
+    <text
+      x={tooltipX}
+      y={tooltipY + 51}
+      textAnchor="middle"
+      fill="#FFF2E2"
+      fontSize="15"
+      fontWeight="800"
+    >
+      {formatCurrency(activePoint.amount)}
+    </text>
+  </g>
+)}
 
+
+            {/* X Axis Labels */}
             {chartPoints.map((point, index) => {
               const showLabel =
                 points.length <= 8 ||
@@ -385,6 +431,7 @@ export default function RevenueChart({
         </div>
       )}
 
+      {/* Chart Footer */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8D8C3] py-4 dark:border-[#493023]">
         <div className="flex items-center gap-2 text-[11px] text-[#929A94] dark:text-[#A99788]">
           <MousePointer2 size={14} />
