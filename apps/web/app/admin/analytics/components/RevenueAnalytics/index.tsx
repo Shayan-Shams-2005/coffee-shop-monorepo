@@ -1,14 +1,15 @@
+
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { CalendarDays, ChevronDown } from "lucide-react";
 
 import {
   REVENUE_MOCK_DATA,
+  REVENUE_PERIODS,
   type RevenuePeriod,
 } from "../../data/revenueMockData";
-
-import { REVENUE_CATEGORY_MOCK_DATA } from "../../data/revenueCategoryMockData";
 
 import RevenueHeader from "./RevenueHeader";
 import RevenueSummary from "./RevenueSummary";
@@ -24,11 +25,8 @@ export default function RevenueAnalytics() {
 
   const [selectedPointIndex, setSelectedPointIndex] = useState(0);
 
-  const [chartPeriod, setChartPeriod] =
-    useState<RevenuePeriod>("month");
-
-  const [categoryPeriod, setCategoryPeriod] =
-    useState<RevenuePeriod>("month");
+  // Independent period for the daily chart and heatmap
+  const dailyPeriod: RevenuePeriod = "month";
 
   const leftColumnRef = useRef<HTMLDivElement>(null);
   const [leftColumnHeight, setLeftColumnHeight] = useState(0);
@@ -51,35 +49,14 @@ export default function RevenueAnalytics() {
   }, []);
 
   const currentData = REVENUE_MOCK_DATA[selectedPeriod];
-  const points = currentData?.points ?? [];
-
-  const chartData = REVENUE_MOCK_DATA[chartPeriod];
-  const chartPoints = chartData?.points ?? [];
-
-  const categoryData =
-    REVENUE_CATEGORY_MOCK_DATA[categoryPeriod];
+  const chartPoints = currentData?.points ?? [];
 
   const statistics = useMemo(() => {
-    const total = points.reduce(
+    const total = chartPoints.reduce(
       (sum, point) => sum + point.amount,
       0
     );
 
-    const peak = points.reduce(
-      (highest, point) =>
-        point.amount > highest.amount ? point : highest,
-      points[0] ?? { label: "-", date: "-", amount: 0 }
-    );
-
-    return {
-      total,
-      peak,
-      average: points.length ? total / points.length : 0,
-      peakIndex: points.findIndex((point) => point === peak),
-    };
-  }, [points]);
-
-  const chartStatistics = useMemo(() => {
     const peakIndex = chartPoints.reduce(
       (highestIndex, point, index) =>
         point.amount > (chartPoints[highestIndex]?.amount ?? 0)
@@ -88,16 +65,30 @@ export default function RevenueAnalytics() {
       0
     );
 
-    return { peakIndex };
+    const peak = chartPoints[peakIndex] ?? {
+      label: "-",
+      date: "-",
+      amount: 0,
+    };
+
+    return {
+      total,
+      peak,
+      peakIndex: chartPoints.length ? peakIndex : -1,
+      average: chartPoints.length ? total / chartPoints.length : 0,
+      pointCount: chartPoints.length,
+    };
   }, [chartPoints]);
 
   const selectedPoint = chartPoints[selectedPointIndex];
 
-  const handleChartPeriodChange = (period: RevenuePeriod) => {
+  const handlePeriodChange = (period: RevenuePeriod) => {
     const nextPoints = REVENUE_MOCK_DATA[period]?.points ?? [];
 
-    setChartPeriod(period);
-    setSelectedPointIndex(Math.max(0, nextPoints.length - 1));
+    setSelectedPeriod(period);
+    setSelectedPointIndex(
+      nextPoints.length > 0 ? nextPoints.length - 1 : 0
+    );
   };
 
   const categoryChartStyle: CSSProperties = {
@@ -109,34 +100,74 @@ export default function RevenueAnalytics() {
     <section className="space-y-5">
       <RevenueHeader />
 
-      <RevenueSummary
-        total={statistics.total}
-        peak={statistics.peak}
-        average={statistics.average}
-        pointCount={points.length}
-      />
-
       <section className="overflow-hidden rounded-[24px] border border-[#E5ECE6] bg-white shadow-[0_8px_35px_rgba(30,40,30,0.045)] dark:border-[#3B2A20] dark:bg-[#24150E]">
-        {/* Chart Header */}
-        <div className="flex flex-col justify-between gap-3 border-b border-[#E5ECE6] px-5 py-5 dark:border-[#3B2A20] sm:flex-row sm:items-center sm:px-6">
+        {/* Revenue Analysis Header */}
+        <div className="flex flex-col justify-between gap-4 border-b border-[#E5ECE6] px-5 py-5 dark:border-[#3B2A20] sm:flex-row sm:items-center sm:px-6">
           <div>
             <h3 className="text-base font-extrabold text-[#344239] dark:text-[#F1E5D8]">
-              روند تغییرات درآمد
+              تحلیل عملکرد درآمد
             </h3>
 
             <p className="mt-1.5 text-[11px] text-[#929A94] dark:text-[#A99788]">
-              {chartData?.description ??
-                "بررسی روند درآمد در بازه انتخاب‌شده"}
+              بررسی درآمد، روند تغییرات و ترکیب فروش در بازه انتخاب‌شده
             </p>
           </div>
 
-          <div className="flex w-fit items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/80 px-3 py-2 dark:border-emerald-900/30 dark:bg-emerald-950/30">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(22,163,106,0.5)]" />
-
-            <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-              {new Intl.NumberFormat("fa-IR").format(chartPoints.length)} نقطه اطلاعاتی
+          {/* Shared Period Selector */}
+          <div className="flex items-center gap-2">
+            <span className="whitespace-nowrap text-[11px] font-bold text-[#92765D] dark:text-[#B99C82]">
+              بازه تحلیل
             </span>
+
+            <div className="relative w-40">
+              <CalendarDays
+                size={14}
+                className="pointer-events-none absolute right-3 top-1/2 z-10 -translate-y-1/2 text-[#8B6042] dark:text-[#D0A77F]"
+              />
+
+              <select
+                value={selectedPeriod}
+                onChange={(event) =>
+                  handlePeriodChange(
+                    event.target.value as RevenuePeriod
+                  )
+                }
+                className="
+                  h-9 w-full cursor-pointer appearance-none rounded-xl
+                  border border-[#E5ECE6] bg-white
+                  pr-9 pl-8 text-[11px] font-bold text-[#76563F]
+                  outline-none transition
+                  hover:border-[#B99576]
+                  focus:border-[#A87954]
+                  focus:ring-4 focus:ring-[#A87954]/15
+                  dark:border-[#3B2A20] dark:bg-[#24150E]
+                  dark:text-[#E8D8C8]
+                "
+              >
+                {REVENUE_PERIODS.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+
+              <ChevronDown
+                size={13}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#99918A]"
+              />
+            </div>
           </div>
+        </div>
+
+        {/* Revenue Summary */}
+        <div className="px-4 pt-4 sm:px-5">
+          <RevenueSummary
+            key={selectedPeriod}
+            total={statistics.total}
+            peak={statistics.peak}
+            average={statistics.average}
+            pointCount={statistics.pointCount}
+          />
         </div>
 
         {/* Revenue Charts */}
@@ -159,12 +190,11 @@ export default function RevenueAnalytics() {
             "
           >
             <RevenueChart
+              key={selectedPeriod}
               points={chartPoints}
-              peakIndex={chartStatistics.peakIndex}
+              peakIndex={statistics.peakIndex}
               selectedIndex={selectedPointIndex}
               onSelect={setSelectedPointIndex}
-              period={chartPeriod}
-              onPeriodChange={handleChartPeriodChange}
             />
 
             {selectedPoint && (
@@ -172,15 +202,8 @@ export default function RevenueAnalytics() {
                 point={selectedPoint}
                 index={selectedPointIndex}
                 totalPoints={chartPoints.length}
-                peakIndex={chartStatistics.peakIndex}
-                average={
-                  chartPoints.length
-                    ? chartPoints.reduce(
-                        (sum, point) => sum + point.amount,
-                        0
-                      ) / chartPoints.length
-                    : 0
-                }
+                peakIndex={statistics.peakIndex}
+                average={statistics.average}
               />
             )}
           </div>
@@ -196,31 +219,40 @@ export default function RevenueAnalytics() {
             "
           >
             <RevenueCategoryChart
-              data={categoryData}
               totalRevenue={statistics.total}
-              period={categoryPeriod}
-              onPeriodChange={setCategoryPeriod}
+              period={selectedPeriod}
             />
           </div>
         </div>
 
-        {/* Daily Revenue Chart + Heatmap */}
-        <div
-          dir="ltr"
-          className="
-            grid grid-cols-1 gap-4
-            border-t border-[#E5ECE6]
-            p-4 dark:border-[#3B2A20]
-            xl:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)]
-            sm:p-5
-          "
-        >
-          <div dir="rtl" className="min-w-0">
-            <RevenueDailyChart period={selectedPeriod} />
+        {/* Independent Time Pattern Analysis */}
+        <div className="border-t border-[#E5ECE6] dark:border-[#3B2A20]">
+          <div className="px-5 pb-1 pt-5 sm:px-6">
+            <h3 className="text-base font-extrabold text-[#344239] dark:text-[#F1E5D8]">
+              الگوی زمانی درآمد
+            </h3>
+
+            <p className="mt-1.5 text-[11px] text-[#929A94] dark:text-[#A99788]">
+              بررسی توزیع درآمد در روزهای هفته و ساعات مختلف؛ این تحلیل مستقل از بازه انتخابی بخش عملکرد درآمد است.
+            </p>
           </div>
 
-          <div dir="rtl" className="min-w-0">
-            <RevenueHeatmap period={selectedPeriod} />
+          {/* Daily Revenue Chart + Heatmap */}
+          <div
+            dir="ltr"
+            className="
+              grid grid-cols-1 gap-4 p-4
+              xl:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)]
+              sm:p-5
+            "
+          >
+            <div dir="rtl" className="min-w-0">
+              <RevenueDailyChart period={dailyPeriod} />
+            </div>
+
+            <div dir="rtl" className="min-w-0">
+              <RevenueHeatmap period={dailyPeriod} />
+            </div>
           </div>
         </div>
       </section>
