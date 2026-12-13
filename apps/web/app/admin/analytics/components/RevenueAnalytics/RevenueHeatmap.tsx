@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CalendarClock,
   TrendingUp,
@@ -42,6 +42,8 @@ export default function RevenueHeatmap({ period }: Props) {
   const [activeCell, setActiveCell] =
     useState<RevenueHeatmapCell | null>(null);
 
+  const [isAnimated, setIsAnimated] = useState(false);
+
   const heatmapData = useMemo(
     () => getRevenueHeatmapData(period),
     [period]
@@ -63,6 +65,18 @@ export default function RevenueHeatmap({ period }: Props) {
       cell.revenue > highest.revenue ? cell : highest
     );
   }, [heatmapData]);
+
+  // اجرای مجدد انیمیشن هنگام تغییر بازه زمانی
+  useEffect(() => {
+    setIsAnimated(false);
+    setActiveCell(null);
+
+    const frame = window.requestAnimationFrame(() => {
+      setIsAnimated(true);
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [period]);
 
   const getIntensity = (revenue: number) => {
     if (revenue <= 0 || maxRevenue <= 0) return 0;
@@ -147,7 +161,7 @@ export default function RevenueHeatmap({ period }: Props) {
         {/* Heatmap - LTR */}
         <div dir="ltr" className="w-full">
           <div
-            className="grid w-full min-w-0 gap-x-1 gap-y-1.5"
+            className="relative isolate grid w-full min-w-0 gap-x-1 gap-y-1.5"
             style={{
               gridTemplateColumns:
                 "46px repeat(24, minmax(0, 1fr))",
@@ -201,10 +215,8 @@ export default function RevenueHeatmap({ period }: Props) {
 
                     const isPeak = isPeakCell(cell);
 
-                    // Vertical tooltip position
                     const showTooltipAbove = cell.dayIndex >= 4;
 
-                    // Horizontal tooltip position
                     const isNearLeftEdge = cell.hour <= 5;
                     const isNearRightEdge = cell.hour >= 18;
 
@@ -220,8 +232,7 @@ export default function RevenueHeatmap({ period }: Props) {
                         onFocus={() => setActiveCell(cell)}
                         onBlur={() => setActiveCell(null)}
                         className={`
-                          relative z-0
-                          h-5 min-w-0 rounded-[3px]
+                          relative h-5 min-w-0 rounded-[3px]
                           ${getCellClass(cell)}
                           transition-all duration-150
                           hover:z-50 hover:scale-125
@@ -236,6 +247,15 @@ export default function RevenueHeatmap({ period }: Props) {
                               : ""
                           }
                         `}
+                        style={{
+                          opacity: isAnimated ? 1 : 0.25,
+                          transform: isAnimated
+                            ? undefined
+                            : "scaleY(0.35)",
+                          transitionDelay: `${
+                            (cell.dayIndex * 24 + cell.hour) * 5
+                          }ms`,
+                        }}
                       >
                         {/* Custom Tooltip */}
                         <span
