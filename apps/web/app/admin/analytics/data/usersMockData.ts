@@ -1,4 +1,3 @@
-
 export type UsersPeriod = "week" | "month" | "year" | "all";
 
 export type UserMetric = "registered" | "online";
@@ -125,3 +124,17 @@ export const USERS_MOCK_DATA: Record<
     ],
   },
 };
+
+export const getUserCount = (
+  point: UserPoint,
+  metric: UserMetric
+) => point[metric];
+
+export const getUsersTotal = (
+  points: UserPoint[],
+  metric: UserMetric
+) =>
+  points.reduce(
+    (total, point) => total + getUserCount(point, metric),
+    0
+  );

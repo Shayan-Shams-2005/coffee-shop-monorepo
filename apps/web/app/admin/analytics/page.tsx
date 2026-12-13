@@ -6,9 +6,11 @@ import { useState } from "react";
 import AnalyticsHeader from "./components/AnalyticsHeader";
 import MetricSelector from "./components/MetricSelector";
 import MetricChart from "./components/MetricChart";
+
 import RevenueAnalytics from "./components/RevenueAnalytics";
 import OrdersAnalytics from "./components/OrdersAnalytics";
 import ProductsAnalytics from "./components/ProductsAnalytics";
+import UsersAnalytics from "./components/UsersAnalytics";
 
 import { METRICS } from "./constants";
 import type { MetricId, PeriodId } from "./types";
@@ -52,10 +54,16 @@ export default function AnalyticsPage() {
           <ProductsAnalytics />
         )}
 
+        {/* Users Analytics */}
+        {selectedMetric === "users" && (
+          <UsersAnalytics />
+        )}
+
         {/* Other Metrics */}
         {selectedMetric !== "revenue" &&
           selectedMetric !== "orders" &&
           selectedMetric !== "products" &&
+          selectedMetric !== "users" &&
           activeMetric && (
             <MetricChart
               metric={activeMetric}
