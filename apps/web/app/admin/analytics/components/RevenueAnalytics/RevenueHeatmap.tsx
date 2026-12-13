@@ -21,6 +21,13 @@ interface Props {
 
 const HOURS = Array.from({ length: 24 }, (_, index) => index);
 
+const PEAK_COLOR = "#FFB900";
+
+// رنگ اصلی طیف سبز درآمد
+const REVENUE_COLOR = "#369B4E";
+
+const INTENSITY_LEVELS = [18, 34, 50, 66, 82];
+
 const formatNumber = (value: number) =>
   new Intl.NumberFormat("fa-IR").format(Math.round(value));
 
@@ -28,15 +35,6 @@ const formatHour = (hour: number) =>
   `${new Intl.NumberFormat("fa-IR", {
     minimumIntegerDigits: 2,
   }).format(hour)}:00`;
-
-const INTENSITY_CLASSES = [
-  "bg-[#E8EEDB] dark:bg-[#292719]",
-  "bg-[#DCEBD9] dark:bg-[#023A15]",
-  "bg-[#A9D6A5] dark:bg-[#166B2C]",
-  "bg-[#70BC72] dark:bg-[#30A144]",
-  "bg-[#369B4E] dark:bg-[#55D163]",
-  "bg-[#FFB900] dark:bg-[#FFB900]",
-];
 
 export default function RevenueHeatmap({ period }: Props) {
   const [activeCell, setActiveCell] =
@@ -50,21 +48,17 @@ export default function RevenueHeatmap({ period }: Props) {
   );
 
   const maxRevenue = useMemo(
-    () =>
-      Math.max(
-        ...heatmapData.map((cell) => cell.revenue),
-        0
-      ),
+    () => Math.max(...heatmapData.map((cell) => cell.revenue), 0),
     [heatmapData]
   );
 
   const peakCell = useMemo(() => {
-    if (heatmapData.length === 0) return null;
+    if (heatmapData.length === 0 || maxRevenue === 0) return null;
 
     return heatmapData.reduce((highest, cell) =>
       cell.revenue > highest.revenue ? cell : highest
     );
-  }, [heatmapData]);
+  }, [heatmapData, maxRevenue]);
 
   // اجرای مجدد انیمیشن هنگام تغییر بازه زمانی
   useEffect(() => {
@@ -78,6 +72,7 @@ export default function RevenueHeatmap({ period }: Props) {
     return () => window.cancelAnimationFrame(frame);
   }, [period]);
 
+  // تعیین شدت رنگ بر اساس نسبت درآمد
   const getIntensity = (revenue: number) => {
     if (revenue <= 0 || maxRevenue <= 0) return 0;
 
@@ -95,21 +90,19 @@ export default function RevenueHeatmap({ period }: Props) {
     peakCell?.dayIndex === cell.dayIndex &&
     peakCell?.hour === cell.hour;
 
-  const getCellClass = (cell: RevenueHeatmapCell) => {
-    if (isPeakCell(cell)) {
-      return INTENSITY_CLASSES[5];
-    }
+  // رنگ سلول‌ها؛ دقیقاً مشابه منطق OrdersHeatmap
+  const getCellBackground = (cell: RevenueHeatmapCell) => {
+    if (isPeakCell(cell)) return PEAK_COLOR;
 
     const intensity = getIntensity(cell.revenue);
 
     if (intensity === 0) {
-      return "bg-[#F3EBDD] dark:bg-[#302219]";
+      return "color-mix(in srgb, #E8D8C3 35%, #FFF9F2)";
     }
 
-    return (
-      INTENSITY_CLASSES[intensity - 1] ??
-      INTENSITY_CLASSES[0]
-    );
+    const percentage = INTENSITY_LEVELS[intensity - 1];
+
+    return `color-mix(in srgb, ${REVENUE_COLOR} ${percentage}%, #FFF9F2)`;
   };
 
   return (
@@ -137,9 +130,11 @@ export default function RevenueHeatmap({ period }: Props) {
           <div
             className="
               flex h-9 w-9 shrink-0 items-center justify-center
-              rounded-xl bg-[#F0DFC8]
-              text-[#A87954]
-              dark:bg-[#38271D] dark:text-[#D0A77F]
+              rounded-xl
+              bg-[#E3F0DF]
+              text-[#369B4E]
+              dark:bg-[#193522]
+              dark:text-[#70BC72]
             "
           >
             <CalendarClock size={18} />
@@ -161,10 +156,12 @@ export default function RevenueHeatmap({ period }: Props) {
         {/* Heatmap - LTR */}
         <div dir="ltr" className="w-full">
           <div
-            className="relative isolate grid w-full min-w-0 gap-x-1 gap-y-1.5"
+            className="
+              relative isolate grid w-full min-w-0
+              gap-x-1 gap-y-1.5
+            "
             style={{
-              gridTemplateColumns:
-                "46px repeat(24, minmax(0, 1fr))",
+              gridTemplateColumns: "46px repeat(24, minmax(0, 1fr))",
             }}
           >
             {/* Hour Labels */}
@@ -190,10 +187,7 @@ export default function RevenueHeatmap({ period }: Props) {
               );
 
               return (
-                <div
-                  key={`day-${dayIndex}`}
-                  className="contents"
-                >
+                <div key={`day-${dayIndex}`} className="contents">
                   {/* Day Label */}
                   <div
                     dir="rtl"
@@ -231,26 +225,23 @@ export default function RevenueHeatmap({ period }: Props) {
                         onMouseLeave={() => setActiveCell(null)}
                         onFocus={() => setActiveCell(cell)}
                         onBlur={() => setActiveCell(null)}
-                        className={`
+                        className="
                           relative h-5 min-w-0 rounded-[3px]
-                          ${getCellClass(cell)}
                           transition-all duration-150
-                          hover:z-50 hover:scale-125
-                          hover:shadow-[0_0_9px_rgba(214,167,95,0.4)]
-                          focus-visible:z-50
+                          hover:scale-125
+                          hover:shadow-[0_0_9px_rgba(54,155,78,0.4)]
                           focus-visible:outline-none
                           focus-visible:ring-2
-                          focus-visible:ring-[#D6A75F]
-                          ${
-                            isActive
-                              ? "z-50 scale-110 ring-2 ring-[#D6A75F] ring-offset-1 ring-offset-[#FFF9F2] dark:ring-offset-[#21150F]"
-                              : ""
-                          }
-                        `}
+                          focus-visible:ring-[#369B4E]
+                        "
                         style={{
+                          zIndex: isActive ? 100 : 1,
+                          backgroundColor: getCellBackground(cell),
                           opacity: isAnimated ? 1 : 0.25,
                           transform: isAnimated
-                            ? undefined
+                            ? isActive
+                              ? "scale(1.1)"
+                              : undefined
                             : "scaleY(0.35)",
                           transitionDelay: `${
                             (cell.dayIndex * 24 + cell.hour) * 5
@@ -310,13 +301,12 @@ export default function RevenueHeatmap({ period }: Props) {
                             </span>
 
                             <span
-                              dir="ltr"
                               className={`
-                                flex items-center justify-start gap-1
+                                flex items-center gap-1.5
                                 text-[12px] font-black tabular-nums
                                 ${
                                   isPeak
-                                    ? "text-[#FFB900]"
+                                    ? "text-[#D99A00]"
                                     : "text-[#513722] dark:text-[#F1E5D8]"
                                 }
                               `}
@@ -326,7 +316,7 @@ export default function RevenueHeatmap({ period }: Props) {
                                   text-[9px] font-bold
                                   ${
                                     isPeak
-                                      ? "text-[#FFB900]"
+                                      ? "text-[#D99A00]"
                                       : "text-[#A87954] dark:text-[#D0A77F]"
                                   }
                                 `}
@@ -334,9 +324,7 @@ export default function RevenueHeatmap({ period }: Props) {
                                 تومان
                               </span>
 
-                              <span>
-                                {formatNumber(cell.revenue)}
-                              </span>
+                              <span>{formatNumber(cell.revenue)}</span>
                             </span>
                           </span>
                         </span>
@@ -361,7 +349,7 @@ export default function RevenueHeatmap({ period }: Props) {
           <div className="flex items-center gap-1.5">
             <TrendingUp
               size={13}
-              className="text-[#A87954] dark:text-[#D0A77F]"
+              className="text-[#369B4E] dark:text-[#70BC72]"
             />
 
             <span className="text-[9px] font-bold text-[#76563F] dark:text-[#C7AA8F]">
@@ -374,12 +362,20 @@ export default function RevenueHeatmap({ period }: Props) {
               کم
             </span>
 
-            {INTENSITY_CLASSES.map((colorClass) => (
+            {INTENSITY_LEVELS.map((percentage) => (
               <span
-                key={colorClass}
-                className={`h-2.5 w-3 rounded-[2px] ${colorClass}`}
+                key={percentage}
+                className="h-2.5 w-3 rounded-[2px]"
+                style={{
+                  backgroundColor: `color-mix(in srgb, ${REVENUE_COLOR} ${percentage}%, #FFF9F2)`,
+                }}
               />
             ))}
+
+            <span
+              className="h-2.5 w-3 rounded-[2px]"
+              style={{ backgroundColor: PEAK_COLOR }}
+            />
 
             <span className="mr-1 text-[8px] text-[#A18B76] dark:text-[#9D8774]">
               زیاد
