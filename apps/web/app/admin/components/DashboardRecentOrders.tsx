@@ -1,9 +1,16 @@
-// app/admin/components/DashboardRecentOrders.tsx
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, Eye } from "lucide-react";
+import {
+  ChevronLeft,
+  Eye,
+  ShoppingBag,
+  CalendarDays,
+  UserRound,
+  Wallet,
+} from "lucide-react";
 
 import { RECENT_ORDERS_DATA } from "../constants";
 import { OrderDetailsModal } from "../orders/components/OrderDetailsModal";
@@ -15,7 +22,6 @@ export function DashboardRecentOrders() {
   const handleViewDetails = (
     recentOrder: (typeof RECENT_ORDERS_DATA)[number]
   ) => {
-    // تبدیل وضعیت فارسی به وضعیت داخلی سفارش
     let status: OrderStatus = "pending";
 
     if (recentOrder.status.includes("پردازش")) {
@@ -29,7 +35,6 @@ export function DashboardRecentOrders() {
       status = "cancelled";
     }
 
-    // تبدیل اعداد فارسی به انگلیسی
     const persianToEn = (value: string) =>
       value.replace(/[۰-۹]/g, (digit) =>
         "۰۱۲۳۴۵۶۷۸۹".indexOf(digit).toString()
@@ -38,11 +43,9 @@ export function DashboardRecentOrders() {
     const numericTotal =
       parseInt(persianToEn(recentOrder.total).replace(/\D/g, ""), 10) || 0;
 
-    // استخراج شناسه عددی از شماره سفارش
     const numericId =
       parseInt(recentOrder.id.replace(/\D/g, ""), 10) || 0;
 
-    // ساخت سفارش آزمایشی برای نمایش جزئیات
     const fullOrder: Order = {
       id: recentOrder.id,
       numericId,
@@ -66,100 +69,224 @@ export function DashboardRecentOrders() {
   };
 
   return (
-    <div dir="rtl">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-black text-[#4A3022] dark:text-[#EAE0D5] flex items-center gap-3">
-          <div className="w-1.5 h-6 bg-[#C68E58] rounded-full" />
-          آخرین سفارشات
-        </h2>
+    <section dir="rtl" className="space-y-5">
+      {/* Section Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="w-1.5 h-7 rounded-full bg-[#C68E58]" />
+
+          <div>
+            <h2 className="text-xl font-black text-[#4A3022] dark:text-[#EAE0D5]">
+              آخرین سفارشات
+            </h2>
+
+            <p className="text-xs font-medium text-[#9A8878] dark:text-[#A99585] mt-1">
+              جدیدترین سفارش‌های ثبت‌شده در فروشگاه
+            </p>
+          </div>
+        </div>
 
         <Link
           href="/admin/orders"
-          className="text-sm font-bold text-[#C68E58] hover:text-[#D4A373] dark:hover:text-[#EAE0D5] flex items-center gap-1 transition-colors group"
+          className="
+            inline-flex items-center gap-1.5
+            px-3.5 py-2
+            rounded-xl
+            text-sm font-bold
+            text-[#A96F43] dark:text-[#D9A477]
+            bg-[#F5EBDD] dark:bg-[#352116]
+            hover:bg-[#EEDCC6] dark:hover:bg-[#442B1B]
+            transition-all duration-300
+            group
+          "
         >
           مشاهده همه
-          <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+          <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-300" />
         </Link>
       </div>
 
-      <div className="bg-[#FCF9F5] dark:bg-[#1A0F0C] rounded-[1.5rem] border border-[#E3C3A4]/60 dark:border-[#3c2317] overflow-hidden shadow-[0_4px_20px_rgba(198,142,88,0.03)] dark:shadow-none">
+      {/* Orders Table */}
+      <div
+        className="
+          overflow-hidden
+          rounded-[1.5rem]
+          bg-[#FCF9F5] dark:bg-[#1A0F0C]
+          border border-[#E3C3A4]/60 dark:border-[#3C2317]
+          shadow-[0_4px_20px_rgba(198,142,88,0.04)]
+          dark:shadow-[0_4px_20px_rgba(0,0,0,0.12)]
+        "
+      >
         <div className="overflow-x-auto">
-          <table className="w-full text-right text-sm">
-            <thead className="bg-[#E3C3A4]/15 dark:bg-[#231511] text-[#8C7A6B] dark:text-[#A1A1A1] font-bold border-b border-[#E3C3A4]/60 dark:border-[#3c2317]">
-              <tr>
-                <th className="p-5 whitespace-nowrap">شماره سفارش</th>
-                <th className="p-5 whitespace-nowrap">مشتری</th>
-                <th className="p-5 whitespace-nowrap">زمان ثبت</th>
-                <th className="p-5 whitespace-nowrap">مبلغ (تومان)</th>
-                <th className="p-5 whitespace-nowrap">وضعیت</th>
-                <th className="p-5 whitespace-nowrap text-center">
+          <table className="w-full min-w-[760px] text-right text-sm">
+            <thead>
+              <tr className="bg-[#F7F0E7] dark:bg-[#231511] text-[#8C7A6B] dark:text-[#B9A18F] border-b border-[#E3C3A4]/50 dark:border-[#3C2317]">
+                <th className="px-5 py-4 font-extrabold whitespace-nowrap">
+                  <div className="flex items-center gap-2">
+                    <ShoppingBag className="w-4 h-4 text-[#C68E58]" />
+                    شماره سفارش
+                  </div>
+                </th>
+
+                <th className="px-5 py-4 font-extrabold whitespace-nowrap">
+                  <div className="flex items-center gap-2">
+                    <UserRound className="w-4 h-4 text-[#C68E58]" />
+                    مشتری
+                  </div>
+                </th>
+
+                <th className="px-5 py-4 font-extrabold whitespace-nowrap">
+                  <div className="flex items-center gap-2">
+                    <CalendarDays className="w-4 h-4 text-[#C68E58]" />
+                    زمان ثبت
+                  </div>
+                </th>
+
+                <th className="px-5 py-4 font-extrabold whitespace-nowrap">
+                  <div className="flex items-center gap-2">
+                    <Wallet className="w-4 h-4 text-[#C68E58]" />
+                    مبلغ (تومان)
+                  </div>
+                </th>
+
+                <th className="px-5 py-4 font-extrabold whitespace-nowrap">
+                  وضعیت
+                </th>
+
+                <th className="px-5 py-4 font-extrabold whitespace-nowrap text-center">
                   عملیات
                 </th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-[#E3C3A4]/40 dark:divide-[#3c2317]">
-              {RECENT_ORDERS_DATA.map((order) => {
-                const IconComponent = order.icon;
+            <tbody className="divide-y divide-[#E3C3A4]/35 dark:divide-[#3C2317]/80">
+              {RECENT_ORDERS_DATA.length > 0 ? (
+                RECENT_ORDERS_DATA.map((order) => {
+                  const IconComponent = order.icon;
 
-                return (
-                  <tr
-                    key={order.id}
-                    className="hover:bg-[#C68E58]/5 dark:hover:bg-[#2A1B16]/50 transition-colors group"
-                  >
-                    <td className="p-5">
-                      <span className="font-black text-lg text-[#4A3022] dark:text-white dir-ltr tracking-wider inline-block">
-                        {order.id}
-                      </span>
-                    </td>
+                  return (
+                    <tr
+                      key={order.id}
+                      className="
+                        group
+                        hover:bg-[#F8F0E6]/70
+                        dark:hover:bg-[#2A1B16]/70
+                        transition-colors duration-200
+                      "
+                    >
+                      {/* Order ID */}
+                      <td className="px-5 py-4">
+                        <span
+                          className="
+                            inline-flex items-center
+                            px-3 py-1.5
+                            rounded-lg
+                            bg-[#F2E6D8] dark:bg-[#352116]
+                            text-[#805536] dark:text-[#E5B98F]
+                            font-black text-sm
+                            tracking-wide
+                            dir-ltr
+                          "
+                        >
+                          {order.id}
+                        </span>
+                      </td>
 
-                    <td className="p-5 font-bold text-[#4A3022] dark:text-white">
-                      {order.customer}
-                    </td>
+                      {/* Customer */}
+                      <td className="px-5 py-4">
+                        <span className="font-bold text-[#4A3022] dark:text-[#F0E3D8]">
+                          {order.customer}
+                        </span>
+                      </td>
 
-                    <td className="p-5 text-[#8C7A6B] dark:text-[#A1A1A1] text-sm font-bold">
-                      {order.time}
-                    </td>
+                      {/* Time */}
+                      <td className="px-5 py-4">
+                        <span className="text-[#8C7A6B] dark:text-[#B5A091] text-xs font-bold whitespace-nowrap">
+                          {order.time}
+                        </span>
+                      </td>
 
-                    <td className="p-5 font-black text-[#C68E58]">
-                      {order.total}
-                    </td>
+                      {/* Total */}
+                      <td className="px-5 py-4">
+                        <span className="font-black text-[#A96F43] dark:text-[#D9A477] whitespace-nowrap">
+                          {order.total}
+                        </span>
+                      </td>
 
-                    <td className="p-5">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${order.color}`}
-                      >
-                        <IconComponent className="w-3.5 h-3.5" />
-                        {order.status}
-                      </span>
-                    </td>
+                      {/* Status */}
+                      <td className="px-5 py-4">
+                        <span
+                          className={`
+                            inline-flex items-center gap-2
+                            px-3 py-1.5
+                            rounded-xl
+                            text-xs font-extrabold
+                            border
+                            whitespace-nowrap
+                            ${order.color}
+                          `}
+                        >
+                          <IconComponent className="w-3.5 h-3.5" />
+                          {order.status}
+                        </span>
+                      </td>
 
-                    <td className="p-5 text-center">
-                      <button
-                        type="button"
-                        onClick={() => handleViewDetails(order)}
-                        className="inline-flex items-center justify-center gap-2 p-2.5 bg-white dark:bg-[#231511] border border-[#E3C3A4]/60 dark:border-[#3c2317] hover:bg-[#F5EFE6] dark:hover:bg-[#3A221C] text-[#C68E58] rounded-xl text-sm font-bold transition-colors"
-                      >
-                        <Eye className="w-4 h-4" />
-                        جزئیات
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
+                      {/* Action */}
+                      <td className="px-5 py-4 text-center">
+                        <button
+                          type="button"
+                          onClick={() => handleViewDetails(order)}
+                          className="
+                            inline-flex items-center justify-center gap-2
+                            px-3.5 py-2
+                            rounded-xl
+                            bg-white dark:bg-[#2A1B16]
+                            border border-[#E3C3A4]/60 dark:border-[#493024]
+                            text-[#A96F43] dark:text-[#D9A477]
+                            text-xs font-extrabold
+                            hover:bg-[#C68E58] hover:border-[#C68E58]
+                            hover:text-white
+                            dark:hover:bg-[#A96F43] dark:hover:border-[#A96F43]
+                            dark:hover:text-white
+                            hover:shadow-[0_4px_12px_rgba(198,142,88,0.18)]
+                            transition-all duration-300
+                            active:scale-95
+                          "
+                        >
+                          <Eye className="w-4 h-4" />
+                          جزئیات
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={6} className="py-16 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-[#F2E6D8] dark:bg-[#352116]">
+                        <ShoppingBag className="w-7 h-7 text-[#C68E58]" />
+                      </div>
+
+                      <p className="font-bold text-[#8C7A6B] dark:text-[#B9A18F]">
+                        هنوز سفارشی ثبت نشده است.
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
       </div>
 
-     {/* Modal جزئیات سفارش */}
-<OrderDetailsModal
-  order={selectedOrder}
-  onClose={() => setSelectedOrder(null)}
-  onSuccess={() => {
-    setSelectedOrder(null);
-  }}
-/>
-    </div>
+      {/* Order Details Modal */}
+      <OrderDetailsModal
+        order={selectedOrder}
+        onClose={() => setSelectedOrder(null)}
+        onSuccess={() => {
+          setSelectedOrder(null);
+        }}
+      />
+    </section>
   );
 }
