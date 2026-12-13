@@ -303,6 +303,51 @@ export function AdminSidebar({
         `}
       >
         {/* ====================================== */}
+        {/* Sidebar Toggle Tab - Desktop */}
+        {/* ====================================== */}
+
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          aria-label={
+            collapsed ? "باز کردن سایدبار" : "جمع کردن سایدبار"
+          }
+          title={
+            collapsed ? "باز کردن سایدبار" : "جمع کردن سایدبار"
+          }
+          className="
+            hidden lg:flex
+            absolute
+            left-[-28px]
+            top-[38px]
+            -translate-y-1/2
+            z-20
+            w-7 h-10
+            items-center justify-center
+            rounded-l-lg
+            border
+            border-r-0
+            border-[#E3C3A4]
+            bg-[#FFFCF8]
+            shadow-md
+            text-[#8C7A6B]
+            hover:bg-[#C68E58]/15
+            hover:text-[#C68E58]
+            dark:border-[#493023]
+            dark:bg-[#2B1D18]
+            dark:text-[#C7B5A5]
+            dark:hover:bg-white/10
+            transition-all duration-200
+          "
+        >
+          {collapsed ? (
+            <PanelRightOpen className="w-4 h-4" />
+          ) : (
+            <PanelRightClose className="w-4 h-4" />
+          )}
+        </button>
+
+        {/* ====================================== */}
         {/* Sidebar Brand Header */}
         {/* ====================================== */}
 
@@ -314,7 +359,6 @@ export function AdminSidebar({
             border-b
             border-[#E3C3A4]/50
             dark:border-[#3c2317]
-            overflow-visible
           "
         >
           {/* Expanded Header */}
@@ -397,30 +441,6 @@ export function AdminSidebar({
               </div>
             </Link>
 
-            {/* Collapse Button */}
-
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              aria-label="جمع کردن سایدبار"
-              title="جمع کردن سایدبار"
-              className="
-                hidden lg:flex
-                w-9 h-9
-                shrink-0
-                items-center justify-center
-                rounded-lg
-                text-[#8C7A6B]
-                hover:bg-[#C68E58]/10
-                hover:text-[#C68E58]
-                dark:text-[#C7B5A5]
-                dark:hover:bg-white/5
-                transition-colors
-              "
-            >
-              <PanelRightClose className="w-5 h-5" />
-            </button>
-
             {/* Mobile Close Button */}
 
             <button
@@ -447,7 +467,7 @@ export function AdminSidebar({
           {/* ====================================== */}
 
           {collapsed && (
-            <div className="hidden lg:block relative h-full w-full overflow-visible">
+            <div className="hidden lg:block relative h-full w-full">
 
               {/* Coffee Icon - Exact Center */}
 
@@ -472,40 +492,6 @@ export function AdminSidebar({
                   strokeWidth={2}
                 />
               </Link>
-
-              {/* Expand Button - Aligned With Sidebar Left Border */}
-
-              <button
-                type="button"
-                onClick={onToggleCollapse}
-                aria-label="باز کردن سایدبار"
-                title="باز کردن سایدبار"
-                className="
-                  absolute
-                  left-[-28px]
-                  top-1/2
-                  -translate-y-1/2
-                  z-20
-                  w-7 h-9
-                  flex items-center justify-center
-                  rounded-l-lg
-                  border
-                  border-r-0
-                  border-[#E3C3A4]
-                  bg-[#FFFCF8]
-                  shadow-md
-                  text-[#8C7A6B]
-                  hover:bg-[#C68E58]/15
-                  hover:text-[#C68E58]
-                  dark:border-[#493023]
-                  dark:bg-[#2B1D18]
-                  dark:text-[#C7B5A5]
-                  dark:hover:bg-white/10
-                  transition-colors
-                "
-              >
-                <PanelRightOpen className="w-4 h-4" />
-              </button>
             </div>
           )}
         </div>
