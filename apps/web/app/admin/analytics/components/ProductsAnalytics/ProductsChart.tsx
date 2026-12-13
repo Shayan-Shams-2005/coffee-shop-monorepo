@@ -28,13 +28,15 @@ const PADDING = {
   left: 35,
 };
 
-const TOOLTIP_WIDTH = 250;
+const TOOLTIP_WIDTH = 230;
 const TOOLTIP_HEIGHT = 69;
 const TOOLTIP_GAP = 16;
 const TOOLTIP_EDGE_PADDING = 10;
 
 const numberFormatter = new Intl.NumberFormat("fa-IR");
+
 const PEAK_COLOR = "#E9A23B";
+const ALL_PRODUCTS_COLOR = "#F4B91E";
 
 export default function ProductsChart({
   points,
@@ -46,30 +48,41 @@ export default function ProductsChart({
 
   const style = PRODUCT_STATUS_STYLES[status];
 
+  // رنگ اختصاصی کل محصولات
+  const statusColor =
+    status === "all" ? ALL_PRODUCTS_COLOR : style.color;
+
   const chartPoints = useMemo(() => {
     if (!points.length) return [];
 
-    const maxValue = Math.max(
-      ...points.map((point) => point.counts[status]),
-      1
+    const values = points.map(
+      (point) => point.counts[status] ?? 0
     );
 
-    const chartWidth = WIDTH - PADDING.left - PADDING.right;
-    const chartHeight = HEIGHT - PADDING.top - PADDING.bottom;
+    const max = Math.max(...values, 1);
+    const min = 0;
+    const range = max - min || 1;
 
-    return points.map((point, index) => ({
-      ...point,
-      value: point.counts[status],
-      x:
-        points.length === 1
-          ? WIDTH / 2
-          : PADDING.left +
-            (index / (points.length - 1)) * chartWidth,
-      y:
-        PADDING.top +
-        chartHeight -
-        (point.counts[status] / (maxValue * 1.15)) * chartHeight,
-    }));
+    const drawableWidth = WIDTH - PADDING.left - PADDING.right;
+    const drawableHeight = HEIGHT - PADDING.top - PADDING.bottom;
+
+    return points.map((point, index) => {
+      const value = point.counts[status] ?? 0;
+
+      return {
+        ...point,
+        value,
+        x:
+          points.length === 1
+            ? WIDTH / 2
+            : PADDING.left +
+              (index / (points.length - 1)) * drawableWidth,
+        y:
+          PADDING.top +
+          drawableHeight -
+          ((value - min) / range) * drawableHeight,
+      };
+    });
   }, [points, status]);
 
   const linePath = chartPoints
@@ -126,19 +139,56 @@ export default function ProductsChart({
       : activePoint.y + TOOLTIP_GAP
     : 0;
 
-  const chartHeight = HEIGHT - PADDING.top - PADDING.bottom;
-
   const labelInterval = Math.max(
     1,
     Math.ceil(chartPoints.length / 7)
   );
 
   const animationKey = `${status}-${points
-    .map((point) => `${point.date}:${point.counts[status]}`)
+    .map((point) => `${point.date}-${point.counts[status]}`)
     .join("|")}`;
 
   return (
-    <div className="px-3 pb-2 pt-5 sm:px-6 sm:pt-7">
+    <div className="border-b border-[#E8D8C3] bg-[#FFF9F2] px-3 pb-2 pt-5 dark:border-[#493023] dark:bg-[#21150F] sm:px-6 sm:pt-7">
+      {/* Chart Information Count */}
+      <div className="mb-2 flex justify-start" dir="ltr">
+        <div
+          className={`
+            flex w-fit items-center gap-2 rounded-lg
+            px-3 py-1.5
+            ${
+              status === "all"
+                ? "border border-[#F4B91E]/35 bg-[#FFF3CC] dark:border-[#F4B91E]/30 dark:bg-[#3A2D18]"
+                : ""
+            }
+          `}
+          style={
+            status !== "all"
+              ? {
+                  backgroundColor: style.background,
+                  border: `1px solid ${statusColor}30`,
+                }
+              : undefined
+          }
+          dir="rtl"
+        >
+          <span
+            className="h-1.5 w-1.5 rounded-full"
+            style={{
+              backgroundColor: statusColor,
+              boxShadow: `0 0 8px ${statusColor}80`,
+            }}
+          />
+
+          <span
+            className="text-[10px] font-bold"
+            style={{ color: statusColor }}
+          >
+            {numberFormatter.format(points.length)} نقطه اطلاعاتی
+          </span>
+        </div>
+      </div>
+
       {chartPoints.length > 0 ? (
         <div className="w-full overflow-x-auto">
           <svg
@@ -158,25 +208,25 @@ export default function ProductsChart({
               >
                 <stop
                   offset="0%"
-                  stopColor={style.color}
+                  stopColor={statusColor}
                   stopOpacity="0.23"
                 />
 
                 <stop
                   offset="70%"
-                  stopColor={style.color}
+                  stopColor={statusColor}
                   stopOpacity="0.06"
                 />
 
                 <stop
                   offset="100%"
-                  stopColor={style.color}
+                  stopColor={statusColor}
                   stopOpacity="0"
                 />
               </linearGradient>
 
               <filter
-                id="products-point-glow"
+                id={`products-point-glow-${status}`}
                 x="-100%"
                 y="-100%"
                 width="300%"
@@ -190,9 +240,11 @@ export default function ProductsChart({
               </filter>
             </defs>
 
-            {/* Horizontal dashed grid lines */}
+            {/* Horizontal Grid Lines */}
             {[0, 1, 2, 3, 4].map((line) => {
-              const y = PADDING.top + (chartHeight / 4) * line;
+              const y =
+                PADDING.top +
+                ((HEIGHT - PADDING.top - PADDING.bottom) / 4) * line;
 
               return (
                 <line
@@ -204,12 +256,12 @@ export default function ProductsChart({
                   stroke="currentColor"
                   strokeOpacity="0.25"
                   strokeDasharray="4 7"
-                  className="text-[#8D7969] dark:text-[#8D7969] dark:[stroke-opacity:0.16]"
+                  className="dark:[stroke-opacity:0.16]"
                 />
               );
             })}
 
-            {/* Area - Fade In */}
+            {/* Area Animation */}
             {areaPath && (
               <path
                 d={areaPath}
@@ -227,13 +279,13 @@ export default function ProductsChart({
               </path>
             )}
 
-            {/* Line - Draw Animation */}
+            {/* Line Animation */}
             {linePath && (
               <>
                 <path
                   d={linePath}
                   fill="none"
-                  stroke={style.color}
+                  stroke={statusColor}
                   strokeWidth="10"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -254,7 +306,7 @@ export default function ProductsChart({
                 <path
                   d={linePath}
                   fill="none"
-                  stroke={style.color}
+                  stroke={statusColor}
                   strokeWidth="3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -273,7 +325,7 @@ export default function ProductsChart({
               </>
             )}
 
-            {/* Interactive Points */}
+            {/* Interactive Chart Points */}
             {chartPoints.map((point, index) => {
               const isPeak = index === peakIndex;
               const isSelected = index === selectedIndex;
@@ -325,7 +377,7 @@ export default function ProductsChart({
                       cx={point.x}
                       cy={point.y}
                       r="14"
-                      fill={style.color}
+                      fill={statusColor}
                       opacity="0.13"
                     />
                   )}
@@ -344,12 +396,12 @@ export default function ProductsChart({
                     cx={point.x}
                     cy={point.y}
                     r="0"
-                    fill={isPeak ? PEAK_COLOR : style.color}
+                    fill={isPeak ? PEAK_COLOR : statusColor}
                     stroke="white"
                     strokeWidth={isActive ? 3 : 2}
                     filter={
                       isActive
-                        ? "url(#products-point-glow)"
+                        ? `url(#products-point-glow-${status})`
                         : undefined
                     }
                     className="transition-all duration-200"
@@ -367,15 +419,15 @@ export default function ProductsChart({
               );
             })}
 
-            {/* Smart Hover Tooltip */}
+            {/* Tooltip */}
             {activePoint && (
               <g pointerEvents="none">
                 <line
                   x1={activePoint.x}
                   y1={
                     tooltipPlacement === "top"
-                      ? activePoint.y - 9
-                      : activePoint.y + 9
+                      ? activePoint.y - 8
+                      : activePoint.y + 8
                   }
                   x2={activePoint.x}
                   y2={
@@ -383,20 +435,10 @@ export default function ProductsChart({
                       ? tooltipY + TOOLTIP_HEIGHT
                       : tooltipY
                   }
-                  stroke={style.color}
-                  strokeWidth="1.2"
+                  stroke="#8B654B"
+                  strokeWidth="1"
                   strokeDasharray="3 4"
-                  opacity="0.75"
-                />
-
-                <rect
-                  x={tooltipX - TOOLTIP_WIDTH / 2}
-                  y={tooltipY + 3}
-                  width={TOOLTIP_WIDTH}
-                  height={TOOLTIP_HEIGHT}
-                  rx="13"
-                  fill="#000000"
-                  opacity="0.14"
+                  opacity="0.7"
                 />
 
                 <rect
@@ -404,18 +446,18 @@ export default function ProductsChart({
                   y={tooltipY}
                   width={TOOLTIP_WIDTH}
                   height={TOOLTIP_HEIGHT}
-                  rx="13"
-                  fill="#172B46"
-                  stroke={style.color}
+                  rx="15"
+                  fill="#382419"
+                  stroke="#634632"
                   strokeWidth="1.2"
                 />
 
                 <text
                   x={tooltipX}
-                  y={tooltipY + 24}
+                  y={tooltipY + 25}
                   textAnchor="middle"
-                  fill="#B8CBE0"
-                  fontSize="12"
+                  fill="#D6BFA6"
+                  fontSize="13"
                   fontWeight="500"
                 >
                   {activePoint.date}
@@ -423,18 +465,18 @@ export default function ProductsChart({
 
                 <text
                   x={tooltipX}
-                  y={tooltipY + 50}
+                  y={tooltipY + 51}
                   textAnchor="middle"
-                  fill="#FFFFFF"
+                  fill="#FFF2E2"
                   fontSize="15"
-                  fontWeight="700"
+                  fontWeight="800"
                 >
                   {numberFormatter.format(activePoint.value)} محصول
                 </text>
               </g>
             )}
 
-            {/* X-axis Labels */}
+            {/* X Axis Labels */}
             {chartPoints.map((point, index) => {
               const showLabel =
                 chartPoints.length <= 8 ||
@@ -466,22 +508,22 @@ export default function ProductsChart({
       )}
 
       {/* Chart Footer */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#EDF0EC] py-4 dark:border-[#38271E]">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8D8C3] py-4 dark:border-[#493023]">
         <div className="flex items-center gap-2 text-[11px] text-[#929A94] dark:text-[#A99788]">
           <MousePointer2 size={14} />
-          برای مشاهده جزئیات، روی نقاط نمودار کلیک کنید
+          برای مشاهده جزئیات روی نقاط نمودار کلیک کنید
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5 text-[10px] text-[#929A94]">
+          <div className="flex items-center gap-1.5 text-[10px] text-[#929A94] dark:text-[#A99788]">
             <span
               className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: style.color }}
+              style={{ backgroundColor: statusColor }}
             />
             {style.label}
           </div>
 
-          <div className="flex items-center gap-1.5 text-[10px] text-[#929A94]">
+          <div className="flex items-center gap-1.5 text-[10px] text-[#929A94] dark:text-[#A99788]">
             <span className="h-2 w-2 rounded-full bg-amber-400" />
             بیشترین مقدار
           </div>

@@ -51,13 +51,13 @@ export const PRODUCT_STATUS_STYLES: Record<
   ProductStatus,
   ProductStatusStyle
 > = {
-  all: {
-    label: "کل محصولات",
-    color: "#8B72CE",
-    lightColor: "#B09BE8",
-    background: "rgba(139, 114, 206, 0.12)",
-    shadow: "rgba(139, 114, 206, 0.25)",
-  },
+all: {
+  label: "کل محصولات",
+  color: "#F4B91E",
+  lightColor: "#F9D76A",
+  background: "#FFF5D6",
+  shadow: "rgba(244, 185, 30, 0.28)",
+},
   available: {
     label: "محصولات موجود",
     color: "#10B981",
