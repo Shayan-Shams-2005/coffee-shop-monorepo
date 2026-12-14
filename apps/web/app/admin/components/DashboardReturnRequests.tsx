@@ -88,7 +88,7 @@ export function DashboardReturnRequests() {
   };
 
   // ==========================================
-  // Update Status & Remove With FLIP Animation
+  // Update Status & Remove With Smooth FLIP Animation
   // ==========================================
 
   const updateRequestStatus = (
@@ -130,17 +130,17 @@ export function DashboardReturnRequests() {
     setSelectedRequest(null);
     closeDecisionModal();
 
-    // محو شدن درخواست با حرکت به سمت راست
+    // انیمیشن خروج نرم‌تر
     targetElements.forEach((element) => {
       element.style.transition =
-        "opacity 300ms ease, transform 300ms ease";
+        "opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1)";
 
       element.style.opacity = "0";
-      element.style.transform = "translateX(24px)";
+      element.style.transform = "translateX(18px) scale(0.985)";
       element.style.pointerEvents = "none";
     });
 
-    // بعد از محو شدن، درخواست را حذف می‌کنیم
+    // پس از پایان انیمیشن خروج
     window.setTimeout(() => {
       // ثبت موقعیت فعلی ردیف‌های باقی‌مانده
       const siblingPositions = new Map<HTMLElement, number>();
@@ -176,7 +176,7 @@ export function DashboardReturnRequests() {
         previous.filter((id) => id !== requestId)
       );
 
-      // محاسبه جابه‌جایی ردیف‌های باقی‌مانده
+      // محاسبه موقعیت جدید ردیف‌ها
       requestAnimationFrame(() => {
         siblingPositions.forEach((oldTop, element) => {
           const newTop = element.getBoundingClientRect().top;
@@ -184,28 +184,30 @@ export function DashboardReturnRequests() {
 
           if (Math.abs(difference) < 1) return;
 
-          // بازگرداندن ردیف به موقعیت قبلی به‌صورت موقت
+          // قرار دادن ردیف در موقعیت قبلی به‌صورت موقت
           element.style.transition = "none";
           element.style.transform = `translateY(${difference}px)`;
         });
 
-        // اجرای انیمیشن حرکت به موقعیت جدید
+        // اجرای حرکت نرم به موقعیت جدید
         requestAnimationFrame(() => {
           siblingPositions.forEach((_, element) => {
-            element.style.transition = "transform 350ms ease";
+            element.style.transition =
+              "transform 520ms cubic-bezier(0.22, 1, 0.36, 1)";
+
             element.style.transform = "translateY(0)";
           });
 
-          // پاک‌سازی استایل‌های موقت پس از پایان انیمیشن
+          // پاک‌سازی استایل‌های موقت
           window.setTimeout(() => {
             siblingPositions.forEach((_, element) => {
               element.style.transition = "";
               element.style.transform = "";
             });
-          }, 380);
+          }, 550);
         });
       });
-    }, 300);
+    }, 420);
   };
 
   // ==========================================
