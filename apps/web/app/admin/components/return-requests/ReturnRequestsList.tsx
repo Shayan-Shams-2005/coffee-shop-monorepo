@@ -9,11 +9,14 @@ import {
   Check,
   X,
   Coffee,
-  UserRound,
   CalendarDays,
 } from "lucide-react";
 
-import type { ReturnRequest, ReturnRequestStatus } from "./returnRequests.types";
+import type {
+  ReturnRequest,
+  ReturnRequestStatus,
+} from "./returnRequests.types";
+
 import { STATUS_CONFIG } from "./returnRequests.constants";
 
 interface ReturnRequestsListProps {
@@ -63,7 +66,7 @@ export function ReturnRequestsList({
 
         <Link
           href="/admin/returns"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold text-[#A96F43] dark:text-[#D9A477] bg-[#F5EBDD] dark:bg-[#352116] hover:bg-[#EEDCC6] dark:hover:bg-[#442B1B] transition-all duration-300 group shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold text-[#A96F43] dark:text-[#D9A477] bg-[#F5EBDD] dark:bg-[#352116] hover:bg-[#EEDCC6] dark:hover:bg-[#442B1B] transition-all duration-300 group shrink-0 cursor-pointer"
         >
           مشاهده همه
           <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-300" />
@@ -121,11 +124,14 @@ export function ReturnRequestsList({
                           </span>
                         </td>
 
+                        {/* Customer with Avatar */}
                         <td className="px-3 py-4">
                           <div className="flex items-center gap-2 min-w-0">
-                            <div className="w-8 h-8 rounded-xl shrink-0 bg-[#F2E6D8] dark:bg-[#352116] flex items-center justify-center text-[#B77A45] dark:text-[#D9A477]">
-                              <UserRound className="w-4 h-4" />
-                            </div>
+                            <img
+                              src={request.customerAvatar}
+                              alt={request.customer}
+                              className="w-8 h-8 rounded-xl shrink-0 object-cover border border-[#E3C3A4]/60 dark:border-[#493024]"
+                            />
 
                             <span className="text-xs font-bold text-[#4A3022] dark:text-[#EAE0D5] break-words">
                               {request.customer}
@@ -265,14 +271,23 @@ export function ReturnRequestsList({
                     </div>
 
                     <div className="grid grid-cols-2 gap-x-4 gap-y-4 mt-4">
+                      {/* Customer with Avatar */}
                       <div className="min-w-0">
                         <p className="text-[10px] font-bold text-[#A18B78] dark:text-[#A99585] mb-1">
                           مشتری
                         </p>
 
-                        <p className="text-xs font-bold text-[#725C4B] dark:text-[#D0BBA9] break-words">
-                          {request.customer}
-                        </p>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <img
+                            src={request.customerAvatar}
+                            alt={request.customer}
+                            className="w-7 h-7 rounded-lg shrink-0 object-cover border border-[#E3C3A4]/60 dark:border-[#493024]"
+                          />
+
+                          <p className="text-xs font-bold text-[#725C4B] dark:text-[#D0BBA9] break-words">
+                            {request.customer}
+                          </p>
+                        </div>
                       </div>
 
                       <div className="min-w-0">
