@@ -16,6 +16,15 @@ import { RECENT_ORDERS_DATA } from "../constants";
 import { OrderDetailsModal } from "../orders/components/OrderDetailsModal";
 import type { Order, OrderStatus } from "../orders/types";
 
+const CUSTOMER_AVATARS = [
+  "https://randomuser.me/api/portraits/men/32.jpg",
+  "https://randomuser.me/api/portraits/women/44.jpg",
+  "https://randomuser.me/api/portraits/men/52.jpg",
+  "https://randomuser.me/api/portraits/women/68.jpg",
+  "https://randomuser.me/api/portraits/men/15.jpg",
+  "https://randomuser.me/api/portraits/women/47.jpg",
+];
+
 export function DashboardRecentOrders() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
@@ -160,8 +169,10 @@ export function DashboardRecentOrders() {
 
             <tbody className="divide-y divide-[#E3C3A4]/35 dark:divide-[#3C2317]/80">
               {RECENT_ORDERS_DATA.length > 0 ? (
-                RECENT_ORDERS_DATA.map((order) => {
+                RECENT_ORDERS_DATA.map((order, index) => {
                   const IconComponent = order.icon;
+                  const avatar =
+                    CUSTOMER_AVATARS[index % CUSTOMER_AVATARS.length];
 
                   return (
                     <tr
@@ -193,9 +204,25 @@ export function DashboardRecentOrders() {
 
                       {/* Customer */}
                       <td className="px-5 py-4">
-                        <span className="font-bold text-[#4A3022] dark:text-[#F0E3D8]">
-                          {order.customer}
-                        </span>
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={avatar}
+                            alt={order.customer}
+                            className="
+                              w-9 h-9
+                              rounded-xl
+                              shrink-0
+                              object-cover
+                              border border-[#E3C3A4]/70
+                              dark:border-[#493024]
+                              shadow-sm
+                            "
+                          />
+
+                          <span className="font-bold text-[#4A3022] dark:text-[#F0E3D8] whitespace-nowrap">
+                            {order.customer}
+                          </span>
+                        </div>
                       </td>
 
                       {/* Time */}
