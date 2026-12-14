@@ -197,22 +197,30 @@ export function AdminSidebar({
     px-3
     rounded-xl
     text-sm font-bold
+    border
     transition-all duration-200
     ${
       active
         ? `
-          bg-[#C68E58]/15
-          text-[#9A633B]
-          dark:bg-[#C68E58]/20
-          dark:text-[#E2B58F]
+          bg-[#E8D4BD]
+          border-[#D8B995]
+          text-[#754625]
+          shadow-[0_2px_8px_rgba(115,75,40,0.07)]
+          dark:bg-[#493021]
+          dark:border-[#795239]
+          dark:text-[#F0C69F]
+          dark:shadow-[0_2px_10px_rgba(0,0,0,0.16)]
         `
         : `
+          border-transparent
           text-[#725C4B]
-          hover:bg-[#C68E58]/10
-          hover:text-[#9A633B]
-          dark:text-[#C7B5A5]
-          dark:hover:bg-white/5
-          dark:hover:text-[#E2B58F]
+          hover:bg-[#EBDDCA]
+          hover:border-[#E5D1B9]
+          hover:text-[#754625]
+          dark:text-[#C6B3A2]
+          dark:hover:bg-[#35241C]
+          dark:hover:border-[#4C3326]
+          dark:hover:text-[#F0C69F]
         `
     }
   `;
@@ -238,7 +246,7 @@ export function AdminSidebar({
         `}
       >
         {active && (
-          <span className="absolute right-0 top-2 bottom-2 w-[3px] rounded-l-full bg-[#C68E58]" />
+          <span className="absolute right-0 top-2 bottom-2 w-[3px] rounded-l-full bg-[#B77A45] dark:bg-[#D49A68]" />
         )}
 
         <Icon className="w-[19px] h-[19px] shrink-0" />
@@ -284,11 +292,17 @@ export function AdminSidebar({
         className={`
           fixed right-0 top-0 z-[70]
           h-dvh w-[270px]
-          bg-[#FFFCF8]
-          dark:bg-[#1A0F0C]
+
+          bg-[#F4EBDD]
+          dark:bg-[#241711]
+
           border-l
-          border-[#E3C3A4]/60
-          dark:border-[#3c2317]
+          border-[#E0C9AD]
+          dark:border-[#493023]
+
+          shadow-[4px_0_24px_rgba(105,72,42,0.06)]
+          dark:shadow-[4px_0_28px_rgba(0,0,0,0.24)]
+
           flex flex-col
           transition-all duration-300 ease-in-out
 
@@ -327,16 +341,17 @@ export function AdminSidebar({
             rounded-l-lg
             border
             border-r-0
-            border-[#E3C3A4]
-            bg-[#FFFCF8]
+            border-[#DCC2A4]
+            bg-[#F4EBDD]
             shadow-md
-            text-[#8C7A6B]
-            hover:bg-[#C68E58]/15
-            hover:text-[#C68E58]
+            text-[#896A4F]
+            hover:bg-[#EBDDCA]
+            hover:text-[#A66E3F]
             dark:border-[#493023]
-            dark:bg-[#2B1D18]
-            dark:text-[#C7B5A5]
-            dark:hover:bg-white/10
+            dark:bg-[#352219]
+            dark:text-[#C6B3A2]
+            dark:hover:bg-[#493021]
+            dark:hover:text-[#E9BC91]
             transition-all duration-200
           "
         >
@@ -357,8 +372,10 @@ export function AdminSidebar({
             h-[76px]
             shrink-0
             border-b
-            border-[#E3C3A4]/50
-            dark:border-[#3c2317]
+            border-[#DFC7A9]
+            bg-[#EFE1CE]
+            dark:border-[#493023]
+            dark:bg-[#2B1D16]
           "
         >
           {/* Expanded Header */}
@@ -383,7 +400,8 @@ export function AdminSidebar({
                 flex items-center gap-3
                 rounded-xl
                 p-1
-                hover:bg-[#C68E58]/10
+                hover:bg-[#E5D2BB]
+                dark:hover:bg-[#3B291F]
                 transition-colors
               "
             >
@@ -392,17 +410,20 @@ export function AdminSidebar({
                   w-11 h-11
                   shrink-0
                   rounded-xl
-                  bg-[#C68E58]/15
+                  bg-gradient-to-br
+                  from-[#D9AD7F]
+                  to-[#B77A45]
                   flex items-center justify-center
-                  group-hover:bg-[#C68E58]/25
-                  transition-colors
+                  shadow-[0_3px_8px_rgba(133,83,43,0.18)]
+                  group-hover:from-[#E1B98F]
+                  group-hover:to-[#C68E58]
+                  transition-all duration-200
                 "
               >
                 <Coffee
                   className="
                     w-7 h-7
-                    text-[#C68E58]
-                    group-hover:text-[#A96F43]
+                    text-white
                     transition-colors
                   "
                   strokeWidth={2}
@@ -416,10 +437,10 @@ export function AdminSidebar({
                     text-[15px]
                     font-black
                     text-[#3D2616]
-                    dark:text-white
+                    dark:text-[#F4E6D8]
                     whitespace-nowrap
                     group-hover:text-[#A96F43]
-                    dark:group-hover:text-[#D9A477]
+                    dark:group-hover:text-[#E3B58D]
                     transition-colors
                   "
                 >
@@ -431,8 +452,8 @@ export function AdminSidebar({
                     block
                     text-[10px]
                     font-medium
-                    text-[#A18B78]
-                    dark:text-[#9B8879]
+                    text-[#987B60]
+                    dark:text-[#A88D78]
                     mt-1
                   "
                 >
@@ -453,8 +474,10 @@ export function AdminSidebar({
                 shrink-0
                 flex items-center justify-center
                 rounded-lg
-                text-[#8C7A6B]
-                hover:bg-[#C68E58]/10
+                text-[#896A4F]
+                hover:bg-[#E5D2BB]
+                dark:text-[#C6B3A2]
+                dark:hover:bg-[#3B291F]
                 transition-colors
               "
             >
@@ -481,14 +504,18 @@ export function AdminSidebar({
                   -translate-x-1/2 -translate-y-1/2
                   w-10 h-10
                   rounded-xl
-                  bg-[#C68E58]/15
+                  bg-gradient-to-br
+                  from-[#D9AD7F]
+                  to-[#B77A45]
                   flex items-center justify-center
-                  hover:bg-[#C68E58]/25
-                  transition-colors
+                  shadow-[0_3px_8px_rgba(133,83,43,0.18)]
+                  hover:from-[#E1B98F]
+                  hover:to-[#C68E58]
+                  transition-all duration-200
                 "
               >
                 <Coffee
-                  className="w-6 h-6 text-[#C68E58]"
+                  className="w-6 h-6 text-white"
                   strokeWidth={2}
                 />
               </Link>
@@ -508,8 +535,8 @@ export function AdminSidebar({
             px-3 py-5
             space-y-6
             scrollbar-thin
-            scrollbar-thumb-[#E3C3A4]
-            dark:scrollbar-thumb-[#493023]
+            scrollbar-thumb-[#D6BDA0]
+            dark:scrollbar-thumb-[#60412D]
           "
         >
           {/* Main Menu Groups */}
@@ -534,8 +561,8 @@ export function AdminSidebar({
 
                     ${
                       groupActive
-                        ? "text-[#9A633B] dark:text-[#C68E58]"
-                        : "text-[#A18B78] dark:text-[#806B5D]"
+                        ? "text-[#95613B] dark:text-[#D29B6C]"
+                        : "text-[#A18A73] dark:text-[#927967]"
                     }
 
                     ${collapsed ? "lg:hidden" : ""}
@@ -557,8 +584,8 @@ export function AdminSidebar({
                     className="
                       hidden lg:block
                       h-px
-                      bg-[#E3C3A4]/50
-                      dark:bg-[#3c2317]
+                      bg-[#DDC6AA]
+                      dark:bg-[#493023]
                       mt-4
                     "
                   />
