@@ -56,12 +56,6 @@ export const DASHBOARD_METRICS: DashboardMetric[] = [
     bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
     options: [
       {
-        value: "today",
-        label: "امروز",
-        result: "۱,۸۵۰,۰۰۰ تومان",
-        description: "مجموع درآمد امروز",
-      },
-      {
         value: "week",
         label: "این هفته",
         result: "۱۲,۴۰۰,۰۰۰ تومان",
