@@ -5,6 +5,7 @@ import { DashboardStats } from "./components/DashboardStats";
 import { DashboardQuickLinks } from "./components/DashboardQuickLinks";
 import { DashboardRecentOrders } from "./components/DashboardRecentOrders";
 import { DashboardReturnRequests } from "./components/DashboardReturnRequests";
+import { DashboardUserComments } from "./components/DashboardUserComments";
 
 export default function AdminDashboard() {
   return (
@@ -19,6 +20,8 @@ export default function AdminDashboard() {
       <DashboardRecentOrders />
 
       <DashboardReturnRequests />
+
+      <DashboardUserComments />
     </div>
   );
 }
