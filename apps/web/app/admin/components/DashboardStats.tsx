@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 
 import {
@@ -9,7 +9,6 @@ import {
   BadgePercent,
   Package,
   PackageX,
-  ShoppingBag,
   UserRound,
   Users,
   Wallet,
@@ -28,6 +27,19 @@ import {
   type DashboardMetricOption,
 } from "../constants";
 
+import { REVENUE_MOCK_DATA } from "../analytics/data/revenueMockData";
+import {
+  ORDERS_MOCK_DATA,
+  getOrderCount,
+  type OrderChartStatus,
+} from "../analytics/data/ordersMockData";
+import { USERS_MOCK_DATA } from "../analytics/data/usersMockData";
+import { PRODUCTS_PERIOD_DATA } from "../analytics/data/productsMockData";
+
+// ==========================================
+// Initial Filters
+// ==========================================
+
 const INITIAL_FILTERS: Record<DashboardMetricId, string> = {
   revenue: "month",
   orders: "current",
@@ -41,6 +53,10 @@ const FALLBACK_OPTION: DashboardMetricOption = {
   result: "۰",
   description: "اطلاعاتی برای نمایش وجود ندارد",
 };
+
+// ==========================================
+// Metric Visuals
+// ==========================================
 
 interface MetricVisual {
   icon: LucideIcon;
@@ -231,6 +247,279 @@ function getMetricVisual(
   }
 }
 
+// ==========================================
+// Mini Chart Data
+// ==========================================
+
+interface MiniChartData {
+  values: number[];
+  color: string;
+}
+
+const ORDER_COLORS: Record<OrderChartStatus, string> = {
+  current: "#3988B8",
+  delivered: "#10B981",
+  cancelled: "#EF4444",
+  returned: "#F97316",
+  all: "#3B82F6",
+};
+
+type ProductChartStatus =
+  | "all"
+  | "available"
+  | "discounted"
+  | "unavailable";
+
+const PRODUCT_COLORS: Record<ProductChartStatus, string> = {
+  all: "#F4B91E",
+  available: "#10B981",
+  discounted: "#F97316",
+  unavailable: "#EF4444",
+};
+
+function getMiniChartData(
+  metricId: DashboardMetricId,
+  optionValue: string
+): MiniChartData {
+  switch (metricId) {
+    case "revenue": {
+      const period =
+        optionValue === "year"
+          ? "year"
+          : optionValue === "total"
+            ? "all"
+            : optionValue === "month"
+              ? "month"
+              : "week";
+
+      return {
+        values: REVENUE_MOCK_DATA[period].points.map(
+          (point) => point.amount
+        ),
+        color: "#16A36A",
+      };
+    }
+
+    case "orders": {
+      const status = (
+        Object.prototype.hasOwnProperty.call(ORDER_COLORS, optionValue)
+          ? optionValue
+          : "current"
+      ) as OrderChartStatus;
+
+      return {
+        values: ORDERS_MOCK_DATA.month.points.map((point) =>
+          getOrderCount(point, status)
+        ),
+        color: ORDER_COLORS[status],
+      };
+    }
+
+    case "users": {
+      const metric = optionValue === "online" ? "online" : "registered";
+
+      return {
+        values: USERS_MOCK_DATA.month.points.map(
+          (point) => point[metric]
+        ),
+        color: metric === "online" ? "#10B981" : "#8B72CE",
+      };
+    }
+
+    case "products": {
+      const statusMap: Record<string, ProductChartStatus> = {
+        all: "all",
+        discounted: "discounted",
+        outOfStock: "unavailable",
+        inStock: "available",
+      };
+
+      const status = statusMap[optionValue] ?? "all";
+
+      return {
+        values: PRODUCTS_PERIOD_DATA.month.points.map(
+          (point) => point.counts[status]
+        ),
+        color: PRODUCT_COLORS[status],
+      };
+    }
+
+    default:
+      return {
+        values: [],
+        color: "#B77B4B",
+      };
+  }
+}
+
+// ==========================================
+// Mini Sparkline
+// ==========================================
+
+interface MiniTrendChartProps {
+  values: number[];
+  color: string;
+}
+
+function MiniTrendChart({
+  values,
+  color,
+}: MiniTrendChartProps) {
+  const gradientId = useId().replace(/:/g, "");
+
+  if (values.length < 2) {
+    return null;
+  }
+
+  const width = 150;
+  const height = 64;
+  const padding = 5;
+
+  const minValue = Math.min(...values);
+  const maxValue = Math.max(...values);
+  const range = maxValue - minValue || 1;
+
+  const coordinates = values.map((value, index) => {
+    const x =
+      padding +
+      (index / (values.length - 1)) * (width - padding * 2);
+
+    const y =
+      height -
+      padding -
+      ((value - minValue) / range) * (height - padding * 2);
+
+    return { x, y };
+  });
+
+  const linePath = coordinates
+    .map(
+      (point, index) =>
+        `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
+    )
+    .join(" ");
+
+  const firstPoint = coordinates[0];
+  const lastPoint = coordinates[coordinates.length - 1];
+
+  if (!firstPoint || !lastPoint) {
+    return null;
+  }
+
+  const areaPath = [
+    linePath,
+    `L ${lastPoint.x} ${height - padding}`,
+    `L ${firstPoint.x} ${height - padding}`,
+    "Z",
+  ].join(" ");
+
+  // Restart animation whenever chart values change.
+  const animationKey = values.join("|");
+
+  return (
+    <div className="w-[82px] shrink-0">
+      <svg
+        key={animationKey}
+        viewBox={`0 0 ${width} ${height}`}
+        className="block w-full h-auto overflow-visible"
+        role="img"
+        aria-label="نمودار روند تغییرات"
+      >
+        <defs>
+          <linearGradient
+            id={gradientId}
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+          >
+            <stop
+              offset="0%"
+              stopColor={color}
+              stopOpacity="0.22"
+            />
+
+            <stop
+              offset="70%"
+              stopColor={color}
+              stopOpacity="0.06"
+            />
+
+            <stop
+              offset="100%"
+              stopColor={color}
+              stopOpacity="0"
+            />
+          </linearGradient>
+        </defs>
+
+        {/* Area Animation */}
+        <path
+          d={areaPath}
+          fill={`url(#${gradientId})`}
+          opacity="0"
+        >
+          <animate
+            attributeName="opacity"
+            from="0"
+            to="1"
+            dur="0.85s"
+            begin="0.15s"
+            fill="freeze"
+          />
+        </path>
+
+        {/* Line Glow Animation */}
+        <path
+          d={linePath}
+          fill="none"
+          stroke={color}
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          opacity="0.08"
+          pathLength="1"
+          strokeDasharray="1"
+          strokeDashoffset="1"
+        >
+          <animate
+            attributeName="stroke-dashoffset"
+            from="1"
+            to="0"
+            dur="1.1s"
+            fill="freeze"
+          />
+        </path>
+
+        {/* Main Line Animation */}
+        <path
+          d={linePath}
+          fill="none"
+          stroke={color}
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          pathLength="1"
+          strokeDasharray="1"
+          strokeDashoffset="1"
+        >
+          <animate
+            attributeName="stroke-dashoffset"
+            from="1"
+            to="0"
+            dur="1.1s"
+            fill="freeze"
+          />
+        </path>
+      </svg>
+    </div>
+  );
+}
+
+// ==========================================
+// Dashboard Stats
+// ==========================================
+
 export function DashboardStats() {
   const [filters, setFilters] =
     useState<Record<DashboardMetricId, string>>(INITIAL_FILTERS);
@@ -313,7 +602,13 @@ export function DashboardStats() {
             filters[metric.id]
           );
 
+          const chartData = getMiniChartData(
+            metric.id,
+            filters[metric.id]
+          );
+
           const Icon = visual.icon;
+          const isRevenue = metric.id === "revenue";
 
           return (
             <article
@@ -330,7 +625,7 @@ export function DashboardStats() {
                 transition-all duration-300
               "
             >
-              {/* Top Accent - Expands on Hover */}
+              {/* Top Accent */}
               <div className="absolute top-0 right-0 h-[3px] w-1/3 bg-[#B77B4B] dark:bg-[#C18A5C] group-hover:w-full transition-[width] duration-500 ease-out" />
 
               {/* Card Header + Filter */}
@@ -351,7 +646,6 @@ export function DashboardStats() {
                       strokeWidth={2}
                     />
 
-                    {/* Online Indicator */}
                     {visual.showOnlineIndicator && (
                       <span className="absolute -top-0.5 -right-0.5 z-10 flex w-3 h-3 items-center justify-center">
                         <span className="absolute inline-flex w-full h-full rounded-full bg-emerald-500 opacity-40 animate-ping" />
@@ -414,19 +708,41 @@ export function DashboardStats() {
               {/* Divider */}
               <div className="h-px bg-[#EEE3D8] dark:bg-[#493326] my-5" />
 
-              {/* Main Value */}
-              <div className="min-h-[76px]">
-                <p className="text-[11px] font-medium text-[#A48C76] dark:text-[#A98D75] mb-2">
-                  {selectedOption.label || metric.label}
-                </p>
+              {/* Main Value + Mini Chart */}
+              <div className="grid grid-cols-[minmax(0,1fr)_82px] items-center gap-3 min-w-0 min-h-[100px]">
+                {/* Main Value */}
+                <div className="min-w-0 text-right">
+                  <p className="text-[11px] font-medium text-[#A48C76] dark:text-[#A98D75] mb-2">
+                    {selectedOption.label || metric.label}
+                  </p>
 
-                <span className="text-[28px] sm:text-[30px] leading-none font-extrabold tracking-tight text-[#493326] dark:text-[#F1E2D1] tabular-nums">
-                  {selectedOption.result}
-                </span>
+                  <span
+                    className={`
+                      block w-full font-extrabold tracking-tight
+                      text-[#493326] dark:text-[#F1E2D1]
+                      tabular-nums leading-relaxed
+                      ${
+                        isRevenue
+                          ? "text-[14px] whitespace-normal break-all"
+                          : "text-[clamp(17px,1.65vw,25px)] whitespace-nowrap"
+                      }
+                    `}
+                  >
+                    {selectedOption.result}
+                  </span>
 
-                <p className="mt-2 text-[11px] text-[#A48C76] dark:text-[#A98D75]">
-                  {selectedOption.description}
-                </p>
+                  <p className="mt-2 text-[11px] text-[#A48C76] dark:text-[#A98D75]">
+                    {selectedOption.description}
+                  </p>
+                </div>
+
+                {/* Mini Trend - Fixed Left Column */}
+                <div className="w-[82px] flex items-center justify-center">
+                  <MiniTrendChart
+                    values={chartData.values}
+                    color={chartData.color}
+                  />
+                </div>
               </div>
             </article>
           );
