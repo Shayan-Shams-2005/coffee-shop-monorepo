@@ -1,167 +1,439 @@
-// app/admin/orders/components/OrderDetailsModal.tsx
-import { useState } from "react";
-import { Receipt, Calendar, X, Ban, User, Phone, MapPin, Loader2, ArrowRightLeft } from "lucide-react";
-import { Order, STATUS_CONFIG, toFarsiNumber, formatPrice, formatDate } from "../types";
-import { OrderAdminApi } from "../api";
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  Receipt,
+  CalendarDays,
+  X,
+  Ban,
+  UserRound,
+  Phone,
+  MapPin,
+  Package,
+  CheckCircle2,
+  Clock3,
+  Truck,
+  CircleCheck,
+  Coffee,
+} from "lucide-react";
+
+import {
+  STATUS_CONFIG,
+  toFarsiNumber,
+  formatPrice,
+  formatDate,
+} from "../types";
+
+import type { Order } from "../types";
+
+type OrderItemWithImage = Order["items"][number] & {
+  image?: string;
+};
+
+type OrderWithMockDetails = Omit<Order, "items"> & {
+  customerAvatar?: string;
+  items: OrderItemWithImage[];
+};
 
 interface OrderDetailsModalProps {
   order: Order | null;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess?: () => void;
 }
 
-export function OrderDetailsModal({ order, onClose, onSuccess }: OrderDetailsModalProps) {
-  const [isProcessing, setIsProcessing] = useState(false);
+const FALLBACK_PRODUCT_IMAGE =
+  "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300&h=300&fit=crop";
 
-  if (!order) return null;
+const FALLBACK_CUSTOMER_AVATAR =
+  "https://randomuser.me/api/portraits/men/32.jpg";
 
-  const handleUpdateStatus = async (newStatusValue: number) => {
-    try {
-      setIsProcessing(true);
-      await OrderAdminApi.updateStatus(order.numericId, newStatusValue);
-      alert("وضعیت سفارش با موفقیت بروزرسانی شد.");
-      onSuccess();
-    } catch (err: any) {
-      alert(`خطا: ${err.message}`);
-    } finally {
-      setIsProcessing(false);
-    }
+export function OrderDetailsModal({
+  order,
+  onClose,
+}: OrderDetailsModalProps) {
+  const [currentStatus, setCurrentStatus] = useState<Order["status"] | null>(
+    order?.status ?? null
+  );
+
+  const [feedback, setFeedback] = useState("");
+
+  useEffect(() => {
+    setCurrentStatus(order?.status ?? null);
+    setFeedback("");
+  }, [order]);
+
+  if (!order || !currentStatus) return null;
+
+  const mockOrder = order as OrderWithMockDetails;
+
+  const statusConfig = STATUS_CONFIG[currentStatus];
+
+  const statusActions = {
+    pending: {
+      label: "پرداخت شد",
+      nextStatus: "processing" as Order["status"],
+      message: "وضعیت سفارش به درحال پردازش تغییر کرد.",
+      icon: CheckCircle2,
+      color:
+        "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20",
+    },
+
+    processing: {
+      label: "ارسال شد",
+      nextStatus: "shipped" as Order["status"],
+      message: "وضعیت سفارش به ارسال شده تغییر کرد.",
+      icon: Truck,
+      color:
+        "bg-purple-50 text-purple-600 border-purple-200 hover:bg-purple-100 dark:bg-purple-500/10 dark:text-purple-400 dark:border-purple-500/20",
+    },
+
+    shipped: {
+      label: "تحویل داده شد",
+      nextStatus: "delivered" as Order["status"],
+      message: "سفارش با موفقیت تحویل داده شد.",
+      icon: CircleCheck,
+      color:
+        "bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20",
+    },
   };
 
-  const handleCancelOrder = async () => {
-    if(!confirm("آیا از لغو این سفارش اطمینان دارید؟")) return;
-    
-    try {
-      setIsProcessing(true);
-      await OrderAdminApi.cancel(order.numericId);
-      alert("سفارش لغو شد.");
-      onSuccess();
-    } catch (err: any) {
-      alert(`خطا در لغو سفارش: ${err.message}`);
-    } finally {
-      setIsProcessing(false);
-    }
+  const activeAction =
+    currentStatus in statusActions
+      ? statusActions[
+          currentStatus as keyof typeof statusActions
+        ]
+      : null;
+
+  const itemsTotal = mockOrder.items.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0
+  );
+
+  const totalQuantity = mockOrder.items.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
+
+  const handleUpdateStatus = (
+    newStatus: Order["status"],
+    message: string
+  ) => {
+    setCurrentStatus(newStatus);
+    setFeedback(message);
   };
+
+  const handleCancelOrder = () => {
+    if (!confirm("آیا از لغو این سفارش اطمینان دارید؟")) return;
+
+    setCurrentStatus("cancelled");
+    setFeedback("سفارش با موفقیت لغو شد.");
+  };
+
+  const displayStatusLabel =
+    currentStatus === "processing"
+      ? "درحال پردازش"
+      : statusConfig.label;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm" onClick={onClose} />
-      
-      <div className="relative bg-[#FCF9F5] dark:bg-[#1A1412] w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]" dir="rtl">
-        
-        <div className="flex items-center justify-between p-6 border-b border-[#E3C3A4]/60 dark:border-[#3c2317] bg-white dark:bg-[#1A0F0C] shrink-0">
-          <div>
-            <h2 className="text-lg font-black text-[#4A3022] dark:text-white flex items-center gap-2">
-              <Receipt className="w-5 h-5 text-[#C68E58]" />
-              جزئیات سفارش <span className="dir-ltr inline-block text-[#C68E58]">{order.id}</span>
-            </h2>
-            <p className="text-xs font-bold text-[#8C7A6B] mt-1 flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5" /> ثبت شده در {toFarsiNumber(formatDate(order.date))}
-            </p>
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        dir="rtl"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="order-details-title"
+        className="relative flex flex-col w-full max-w-2xl max-h-[92vh] overflow-hidden rounded-[26px] bg-[#FCF9F5] dark:bg-[#1D1511] border border-[#E8D6C3] dark:border-[#493024] shadow-2xl animate-in zoom-in-95 duration-200"
+      >
+        {/* Header */}
+        <div className="shrink-0 px-5 sm:px-6 py-5 bg-gradient-to-l from-[#F3E6D6] via-[#F8F0E7] to-[#FCF9F5] dark:from-[#352319] dark:via-[#291B14] dark:to-[#211711] border-b border-[#E8D6C3] dark:border-[#493024]">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-[#E8D2BA] dark:bg-[#513725] text-[#A66F43] dark:text-[#E1B184]">
+                <Receipt className="w-6 h-6" />
+              </div>
+
+              <div className="min-w-0">
+                <h2
+                  id="order-details-title"
+                  className="text-base sm:text-lg font-black text-[#493021] dark:text-[#F1E5D9]"
+                >
+                  جزئیات سفارش
+                </h2>
+
+                <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                  <span className="text-xs font-black text-[#A66F43] dark:text-[#D9A477] dir-ltr">
+                    {order.id}
+                  </span>
+
+                  <span className="w-1 h-1 rounded-full bg-[#C7AA8C]" />
+
+                  <span className="text-[11px] font-bold text-[#927D6B] dark:text-[#B9A18F] flex items-center gap-1">
+                    <CalendarDays className="w-3.5 h-3.5" />
+                    {toFarsiNumber(formatDate(order.date))}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="بستن"
+              className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-[#8F7967] dark:text-[#C1A995] bg-white/70 dark:bg-white/5 hover:bg-[#E9D8C6] dark:hover:bg-white/10 transition-all"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
-          <button onClick={onClose} disabled={isProcessing} className="text-[#8C7A6B] hover:text-[#4A3022] dark:text-[#A1A1A1] dark:hover:text-white transition-colors p-1 bg-[#FCF9F5] dark:bg-[#2A1B16] rounded-full disabled:opacity-50">
-            <X className="w-5 h-5" />
-          </button>
         </div>
 
-        <div className="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-[#231511] border border-[#E3C3A4]/60 dark:border-[#3c2317]">
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-bold text-[#8C7A6B]">وضعیت فعلی:</span>
-              <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-bold border ${STATUS_CONFIG[order.status].bg.replace('bg-', 'border-')} ${STATUS_CONFIG[order.status].bg} ${STATUS_CONFIG[order.status].color}`}>
-                {STATUS_CONFIG[order.status].icon}
-                {STATUS_CONFIG[order.status].label}
+        {/* Scrollable Content */}
+        <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 sm:p-6 space-y-6">
+          {/* Status */}
+          <section className="rounded-2xl border border-[#E7D5C2] dark:border-[#493024] bg-white dark:bg-[#261B15] overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#EDE0D2] dark:border-[#493024] flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#F5EBDD] dark:bg-[#3A291F] text-[#A66F43] dark:text-[#D9A477]">
+                <Clock3 className="w-4 h-4" />
               </div>
-            </div>
-            
-            <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-              {/* Change Status Buttons based on C# Backend Rules */}
-              {order.status === 'pending' && (
-                <button onClick={() => handleUpdateStatus(1)} disabled={isProcessing} className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 rounded-xl text-sm font-bold transition-colors hover:bg-blue-100 disabled:opacity-50">
-                  {isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRightLeft className="w-4 h-4" />} پرداخت شد
-                </button>
-              )}
-              {order.status === 'processing' && (
-                <button onClick={() => handleUpdateStatus(2)} disabled={isProcessing} className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-purple-50 text-purple-600 rounded-xl text-sm font-bold transition-colors hover:bg-purple-100 disabled:opacity-50">
-                  {isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRightLeft className="w-4 h-4" />} ارسال شد
-                </button>
-              )}
-              {order.status === 'shipped' && (
-                <button onClick={() => handleUpdateStatus(3)} disabled={isProcessing} className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl text-sm font-bold transition-colors hover:bg-emerald-100 disabled:opacity-50">
-                  {isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRightLeft className="w-4 h-4" />} تحویل داده شد
-                </button>
-              )}
 
-              {/* Cancel Button */}
-              {order.status !== 'cancelled' && order.status !== 'delivered' && (
-                <button
-                  onClick={handleCancelOrder}
-                  disabled={isProcessing}
-                  className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-600 rounded-xl text-sm font-bold transition-colors disabled:opacity-50"
+              <span className="text-xs font-black text-[#563C2B] dark:text-[#E9D9CB]">
+                وضعیت سفارش
+              </span>
+            </div>
+
+            <div className="p-4 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-bold text-[#927D6B] dark:text-[#B9A18F]">
+                  وضعیت فعلی
+                </span>
+
+                <div
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold border ${statusConfig.bg.replace(
+                    "bg-",
+                    "border-"
+                  )} ${statusConfig.bg} ${statusConfig.color}`}
                 >
-                  <Ban className="w-4 h-4" /> {isProcessing ? "صبر کنید..." : "لغو سفارش"}
-                </button>
+                  {statusConfig.icon}
+                  {displayStatusLabel}
+                </div>
+              </div>
+
+              {feedback && (
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+
+                  <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                    {feedback}
+                  </p>
+                </div>
               )}
-            </div>
-          </div>
 
-          <div>
-            <h3 className="text-sm font-black text-[#4A3022] dark:text-[#EAE0D5] mb-3">اطلاعات مشتری</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex items-center gap-3 p-4 rounded-2xl bg-white dark:bg-[#231511] border border-[#E3C3A4]/60 dark:border-[#3c2317]">
-                <div className="w-10 h-10 rounded-xl bg-[#FCF9F5] dark:bg-[#1A0F0C] border border-[#E3C3A4]/60 dark:border-[#3c2317] text-[#C68E58] flex items-center justify-center shrink-0">
-                  <User className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-[#8C7A6B] mb-0.5">نام و نام خانوادگی</p>
-                  <p className="font-bold text-[#4A3022] dark:text-white text-sm">{order.customerName}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 p-4 rounded-2xl bg-white dark:bg-[#231511] border border-[#E3C3A4]/60 dark:border-[#3c2317]">
-                <div className="w-10 h-10 rounded-xl bg-[#FCF9F5] dark:bg-[#1A0F0C] border border-[#E3C3A4]/60 dark:border-[#3c2317] text-[#C68E58] flex items-center justify-center shrink-0">
-                  <Phone className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-[#8C7A6B] mb-0.5">شماره تماس</p>
-                  <p className="font-bold text-[#4A3022] dark:text-white text-sm dir-ltr text-right">{toFarsiNumber(order.phone)}</p>
-                </div>
-              </div>
-              <div className="flex gap-3 p-4 rounded-2xl bg-white dark:bg-[#231511] border border-[#E3C3A4]/60 dark:border-[#3c2317] md:col-span-2">
-                <div className="w-10 h-10 rounded-xl bg-[#FCF9F5] dark:bg-[#1A0F0C] border border-[#E3C3A4]/60 dark:border-[#3c2317] text-[#C68E58] flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-[#8C7A6B] mb-1">آدرس ارسال</p>
-                  <p className="font-bold text-[#4A3022] dark:text-white text-sm leading-relaxed">{order.address}</p>
-                </div>
+              <div className="flex flex-wrap gap-2">
+                {activeAction && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUpdateStatus(
+                        activeAction.nextStatus,
+                        activeAction.message
+                      )
+                    }
+                    className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-extrabold transition-all ${activeAction.color}`}
+                  >
+                    <activeAction.icon className="w-4 h-4" />
+                    {activeAction.label}
+                  </button>
+                )}
+
+                {currentStatus !== "cancelled" &&
+                  currentStatus !== "delivered" && (
+                    <button
+                      type="button"
+                      onClick={handleCancelOrder}
+                      className="flex-1 min-w-[120px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-extrabold hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-all"
+                    >
+                      <Ban className="w-4 h-4" />
+                      لغو سفارش
+                    </button>
+                  )}
               </div>
             </div>
-          </div>
+          </section>
 
-          <div>
-            <h3 className="text-sm font-black text-[#4A3022] dark:text-[#EAE0D5] mb-3">اقلام سفارش</h3>
-            <div className="bg-white dark:bg-[#231511] border border-[#E3C3A4]/60 dark:border-[#3c2317] rounded-2xl overflow-hidden">
-              {order.items.map((item, index) => (
-                <div key={item.id} className={`flex items-center justify-between p-4 ${index !== order.items.length - 1 ? 'border-b border-[#E3C3A4]/40 dark:border-[#3c2317]' : ''}`}>
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[#FCF9F5] dark:bg-[#1A0F0C] border border-[#E3C3A4]/60 dark:border-[#3c2317] flex items-center justify-center text-[#C68E58] text-xs font-bold shrink-0">
-                      {toFarsiNumber(item.quantity)}x
+          {/* Customer */}
+          <section className="space-y-3">
+            <h3 className="text-sm font-black text-[#493021] dark:text-[#F1E5D9]">
+              اطلاعات مشتری
+            </h3>
+
+            <div className="rounded-2xl bg-white dark:bg-[#261B15] border border-[#E7D5C2] dark:border-[#493024] p-4">
+              <div className="flex items-center gap-3 pb-4 border-b border-[#EEE2D5] dark:border-[#493024]">
+                <img
+                  src={
+                    mockOrder.customerAvatar ||
+                    FALLBACK_CUSTOMER_AVATAR
+                  }
+                  alt={order.customerName}
+                  onError={(event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.src =
+                      FALLBACK_CUSTOMER_AVATAR;
+                  }}
+                  className="w-14 h-14 rounded-2xl object-cover border-2 border-[#E7D5C2] dark:border-[#65462F] shadow-sm"
+                />
+
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold text-[#A18B78] dark:text-[#A99585] mb-1">
+                    نام و نام خانوادگی
+                  </p>
+
+                  <p className="text-sm font-black text-[#493021] dark:text-[#F1E5D9]">
+                    {order.customerName}
+                  </p>
+
+                  <span className="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold text-[#A66F43] dark:text-[#D9A477]">
+                    <UserRound className="w-3 h-3" />
+                    مشتری فروشگاه
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#F5EBDD] dark:bg-[#3A291F] text-[#A66F43] dark:text-[#D9A477]">
+                    <Phone className="w-4 h-4" />
+                  </div>
+
+                  <div>
+                    <p className="text-[10px] font-bold text-[#A18B78] dark:text-[#A99585]">
+                      شماره تماس
+                    </p>
+
+                    <p className="text-xs font-extrabold text-[#493021] dark:text-[#F1E5D9] dir-ltr text-right mt-1">
+                      {toFarsiNumber(order.phone)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2.5 sm:col-span-2">
+                  <div className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center bg-[#F5EBDD] dark:bg-[#3A291F] text-[#A66F43] dark:text-[#D9A477]">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+
+                  <div>
+                    <p className="text-[10px] font-bold text-[#A18B78] dark:text-[#A99585]">
+                      آدرس ارسال
+                    </p>
+
+                    <p className="text-xs font-bold leading-6 text-[#493021] dark:text-[#F1E5D9] mt-1">
+                      {order.address}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Products */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-black text-[#493021] dark:text-[#F1E5D9]">
+                  محصولات سفارش
+                </h3>
+
+                <span className="px-2 py-0.5 rounded-lg bg-[#F0E3D4] dark:bg-[#493021] text-[#96633D] dark:text-[#D9A477] text-[10px] font-black">
+                  {toFarsiNumber(mockOrder.items.length)} محصول
+                </span>
+              </div>
+
+              <Package className="w-4 h-4 text-[#A18B78] dark:text-[#A99585]" />
+            </div>
+
+            <div className="rounded-2xl overflow-hidden border border-[#E7D5C2] dark:border-[#493024] bg-white dark:bg-[#261B15]">
+              <div className="divide-y divide-[#EEE2D5] dark:divide-[#493024]">
+                {mockOrder.items.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center gap-3 p-3 sm:p-4 hover:bg-[#FCF8F3] dark:hover:bg-[#302119] transition-colors"
+                  >
+                    <div className="w-[66px] h-[66px] shrink-0 rounded-xl overflow-hidden bg-[#F5EBDD] dark:bg-[#3A291F] border border-[#E7D5C2] dark:border-[#493024]">
+                      <img
+                        src={item.image || FALLBACK_PRODUCT_IMAGE}
+                        alt={item.name}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={(event) => {
+                          event.currentTarget.onerror = null;
+                          event.currentTarget.src =
+                            FALLBACK_PRODUCT_IMAGE;
+                        }}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
-                    <p className="text-sm font-bold text-[#4A3022] dark:text-white">{item.name}</p>
+
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm font-extrabold text-[#493021] dark:text-[#F1E5D9] leading-6">
+                        {item.name}
+                      </p>
+
+                      <p className="text-[10px] font-bold text-[#A18B78] dark:text-[#A99585] mt-1">
+                        قیمت واحد: {formatPrice(item.price)}
+                      </p>
+
+                      <p className="text-[10px] font-bold text-[#A18B78] dark:text-[#A99585] mt-1">
+                        تعداد: {toFarsiNumber(item.quantity)}
+                      </p>
+                    </div>
+
+                    <div className="text-left shrink-0">
+                      <p className="text-xs sm:text-sm font-black text-[#A66F43] dark:text-[#D9A477]">
+                        {formatPrice(item.price * item.quantity)}
+                      </p>
+
+                      <p className="text-[9px] text-[#A18B78] dark:text-[#A99585] mt-1">
+                        مجموع کالا
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-sm font-bold text-[#8C7A6B] shrink-0">
-                    {formatPrice(item.price * item.quantity)}
-                  </div>
+                ))}
+              </div>
+
+              {/* Total */}
+              <div className="p-4 bg-gradient-to-l from-[#F1E4D4] to-[#FAF5EF] dark:from-[#3A281D] dark:to-[#2B1D16] border-t border-[#E7D5C2] dark:border-[#493024] space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold text-[#927D6B] dark:text-[#B9A18F]">
+                  <span>تعداد کل اقلام</span>
+
+                  <span>{toFarsiNumber(totalQuantity)}</span>
                 </div>
-              ))}
-              
-              <div className="bg-[#FCF9F5] dark:bg-[#1A0F0C] p-4 flex items-center justify-between border-t border-[#E3C3A4]/60 dark:border-[#3c2317]">
-                <span className="font-black text-[#4A3022] dark:text-[#EAE0D5]">جمع کل پرداخت شده:</span>
-                <span className="font-black text-lg text-[#C68E58]">{formatPrice(order.totalAmount)}</span>
+
+                <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#DCC5AD] dark:border-[#59402F]">
+                  <span className="text-sm font-black text-[#72543D] dark:text-[#D7B99B]">
+                    جمع کل سفارش
+                  </span>
+
+                  <span className="text-lg sm:text-xl font-black text-[#A66F43] dark:text-[#E1B184] shrink-0">
+                    {formatPrice(itemsTotal)}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
+          </section>
+        </div>
 
+        {/* Footer */}
+        <div className="shrink-0 px-4 sm:px-6 py-4 border-t border-[#E8D6C3] dark:border-[#493024] bg-[#F8F1E9] dark:bg-[#211711]">
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#76543B] hover:bg-[#62432E] dark:bg-[#A47750] dark:hover:bg-[#B88960] text-white text-xs font-black transition-colors"
+          >
+            <X className="w-4 h-4" />
+            بستن جزئیات
+          </button>
         </div>
       </div>
     </div>

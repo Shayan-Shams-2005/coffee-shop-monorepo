@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -25,16 +24,87 @@ const CUSTOMER_AVATARS = [
   "https://randomuser.me/api/portraits/women/47.jpg",
 ];
 
+const DEFAULT_AVATAR =
+  "https://randomuser.me/api/portraits/men/32.jpg";
+
+const FALLBACK_PRODUCT_IMAGE =
+  "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300&h=300&fit=crop";
+
+const MOCK_PRODUCTS = [
+  {
+    name: "دانه قهوه عربیکا اتیوپی",
+    image:
+      "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=300&h=300&fit=crop",
+  },
+  {
+    name: "قهوه اسپرسو ترکیبی",
+    image:
+      "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=300&h=300&fit=crop",
+  },
+  {
+    name: "فرنچ پرس شیشه‌ای",
+    image:
+      "https://images.unsplash.com/photo-1517256673644-36ad11246d21?w=300&h=300&fit=crop",
+  },
+  {
+    name: "ماگ سرامیکی قهوه",
+    image:
+      "https://images.unsplash.com/photo-1511920170033-f8396924c348?w=300&h=300&fit=crop",
+  },
+  {
+    name: "موکاپات استیل",
+    image:
+      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300&h=300&fit=crop",
+  },
+  {
+    name: "قهوه ساز دمی",
+    image:
+      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300&h=300&fit=crop",
+  },
+];
+
+type OrderItemWithImage = Order["items"][number] & {
+  image?: string;
+};
+
+type OrderWithMockDetails = Omit<Order, "items"> & {
+  customerAvatar: string;
+  items: OrderItemWithImage[];
+};
+
+const persianToEnglish = (value: string) =>
+  value.replace(/[۰-۹]/g, (digit) =>
+    "۰۱۲۳۴۵۶۷۸۹".indexOf(digit).toString()
+  );
+
+const getDisplayStatus = (status: string) => {
+  if (
+    status.includes("پرداخت") ||
+    status.includes("پردازش")
+  ) {
+    return "درحال پردازش";
+  }
+
+  return status;
+};
+
 export function DashboardRecentOrders() {
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [selectedOrder, setSelectedOrder] =
+    useState<OrderWithMockDetails | null>(null);
 
   const handleViewDetails = (
-    recentOrder: (typeof RECENT_ORDERS_DATA)[number]
+    recentOrder: (typeof RECENT_ORDERS_DATA)[number],
+    index: number
   ) => {
     let status: OrderStatus = "pending";
 
-    if (recentOrder.status.includes("پردازش")) {
+    if (
+      recentOrder.status.includes("پرداخت") ||
+      recentOrder.status.includes("پردازش")
+    ) {
       status = "processing";
+    } else if (recentOrder.status.includes("ارسال")) {
+      status = "shipped";
     } else if (recentOrder.status.includes("تحویل")) {
       status = "delivered";
     } else if (
@@ -44,34 +114,80 @@ export function DashboardRecentOrders() {
       status = "cancelled";
     }
 
-    const persianToEn = (value: string) =>
-      value.replace(/[۰-۹]/g, (digit) =>
-        "۰۱۲۳۴۵۶۷۸۹".indexOf(digit).toString()
-      );
-
     const numericTotal =
-      parseInt(persianToEn(recentOrder.total).replace(/\D/g, ""), 10) || 0;
+      parseInt(
+        persianToEnglish(recentOrder.total).replace(/\D/g, ""),
+        10
+      ) || 0;
 
     const numericId =
-      parseInt(recentOrder.id.replace(/\D/g, ""), 10) || 0;
+      parseInt(recentOrder.id.replace(/\D/g, ""), 10) ||
+      index + 1;
 
-    const fullOrder: Order = {
+    const productCount = index % 2 === 0 ? 4 : 5;
+
+    const selectedProducts = Array.from(
+      { length: productCount },
+      (_, productIndex) =>
+        MOCK_PRODUCTS[
+          (index + productIndex) % MOCK_PRODUCTS.length
+        ] ?? {
+          name: "محصول قهوه",
+          image: FALLBACK_PRODUCT_IMAGE,
+        }
+    );
+
+    const weights = selectedProducts.map(
+      (_, productIndex) => productIndex + 2
+    );
+
+    const totalWeight = weights.reduce(
+      (sum, weight) => sum + weight,
+      0
+    );
+
+    let remainingAmount = numericTotal;
+
+    const items: OrderItemWithImage[] = selectedProducts.map(
+      (product, productIndex) => {
+        const isLast =
+          productIndex === selectedProducts.length - 1;
+
+        const weight = weights[productIndex] ?? 0;
+
+        const price = isLast
+          ? remainingAmount
+          : Math.floor(
+              (numericTotal * weight) / totalWeight
+            );
+
+        remainingAmount -= price;
+
+        return {
+          id: `${numericId}-${productIndex + 1}`,
+          name: product.name,
+          image: product.image,
+          price,
+          quantity: 1,
+        };
+      }
+    );
+
+    const fullOrder: OrderWithMockDetails = {
       id: recentOrder.id,
       numericId,
       customerName: recentOrder.customer,
+      customerAvatar:
+        CUSTOMER_AVATARS[
+          index % CUSTOMER_AVATARS.length
+        ] ?? DEFAULT_AVATAR,
       date: new Date().toISOString(),
       status,
       totalAmount: numericTotal,
       phone: "09123456789",
-      address: "تهران، آدرس تستی برای پیش‌نمایش داشبورد",
-      items: [
-        {
-          id: "1",
-          name: "اقلام سفارش (نسخه پیش‌نمایش)",
-          price: numericTotal,
-          quantity: 1,
-        },
-      ],
+      address:
+        "تهران، خیابان ولیعصر، خیابان نمونه، پلاک ۲۵",
+      items,
     };
 
     setSelectedOrder(fullOrder);
@@ -99,14 +215,12 @@ export function DashboardRecentOrders() {
           href="/admin/orders"
           className="
             inline-flex items-center gap-1.5
-            px-3.5 py-2
-            rounded-xl
+            px-3.5 py-2 rounded-xl
             text-sm font-bold
             text-[#A96F43] dark:text-[#D9A477]
             bg-[#F5EBDD] dark:bg-[#352116]
             hover:bg-[#EEDCC6] dark:hover:bg-[#442B1B]
-            transition-all duration-300
-            group
+            transition-all duration-300 group
           "
         >
           مشاهده همه
@@ -117,8 +231,7 @@ export function DashboardRecentOrders() {
       {/* Orders Table */}
       <div
         className="
-          overflow-hidden
-          rounded-[1.5rem]
+          overflow-hidden rounded-[1.5rem]
           bg-[#FCF9F5] dark:bg-[#1A0F0C]
           border border-[#E3C3A4]/60 dark:border-[#3C2317]
           shadow-[0_4px_20px_rgba(198,142,88,0.04)]
@@ -171,8 +284,11 @@ export function DashboardRecentOrders() {
               {RECENT_ORDERS_DATA.length > 0 ? (
                 RECENT_ORDERS_DATA.map((order, index) => {
                   const IconComponent = order.icon;
+
                   const avatar =
-                    CUSTOMER_AVATARS[index % CUSTOMER_AVATARS.length];
+                    CUSTOMER_AVATARS[
+                      index % CUSTOMER_AVATARS.length
+                    ] ?? DEFAULT_AVATAR;
 
                   return (
                     <tr
@@ -184,38 +300,34 @@ export function DashboardRecentOrders() {
                         transition-colors duration-200
                       "
                     >
-                      {/* Order ID */}
                       <td className="px-5 py-4">
                         <span
                           className="
                             inline-flex items-center
-                            px-3 py-1.5
-                            rounded-lg
+                            px-3 py-1.5 rounded-lg
                             bg-[#F2E6D8] dark:bg-[#352116]
                             text-[#805536] dark:text-[#E5B98F]
-                            font-black text-sm
-                            tracking-wide
-                            dir-ltr
+                            font-black text-sm tracking-wide dir-ltr
                           "
                         >
                           {order.id}
                         </span>
                       </td>
 
-                      {/* Customer */}
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           <img
                             src={avatar}
                             alt={order.customer}
+                            onError={(event) => {
+                              event.currentTarget.onerror = null;
+                              event.currentTarget.src = DEFAULT_AVATAR;
+                            }}
                             className="
-                              w-9 h-9
-                              rounded-xl
-                              shrink-0
+                              w-9 h-9 rounded-xl shrink-0
                               object-cover
                               border border-[#E3C3A4]/70
-                              dark:border-[#493024]
-                              shadow-sm
+                              dark:border-[#493024] shadow-sm
                             "
                           />
 
@@ -225,47 +337,41 @@ export function DashboardRecentOrders() {
                         </div>
                       </td>
 
-                      {/* Time */}
                       <td className="px-5 py-4">
                         <span className="text-[#8C7A6B] dark:text-[#B5A091] text-xs font-bold whitespace-nowrap">
                           {order.time}
                         </span>
                       </td>
 
-                      {/* Total */}
                       <td className="px-5 py-4">
                         <span className="font-black text-[#A96F43] dark:text-[#D9A477] whitespace-nowrap">
                           {order.total}
                         </span>
                       </td>
 
-                      {/* Status */}
                       <td className="px-5 py-4">
                         <span
                           className={`
                             inline-flex items-center gap-2
-                            px-3 py-1.5
-                            rounded-xl
-                            text-xs font-extrabold
-                            border
-                            whitespace-nowrap
+                            px-3 py-1.5 rounded-xl
+                            text-xs font-extrabold border whitespace-nowrap
                             ${order.color}
                           `}
                         >
                           <IconComponent className="w-3.5 h-3.5" />
-                          {order.status}
+                          {getDisplayStatus(order.status)}
                         </span>
                       </td>
 
-                      {/* Action */}
                       <td className="px-5 py-4 text-center">
                         <button
                           type="button"
-                          onClick={() => handleViewDetails(order)}
+                          onClick={() =>
+                            handleViewDetails(order, index)
+                          }
                           className="
                             inline-flex items-center justify-center gap-2
-                            px-3.5 py-2
-                            rounded-xl
+                            px-3.5 py-2 rounded-xl
                             bg-white dark:bg-[#2A1B16]
                             border border-[#E3C3A4]/60 dark:border-[#493024]
                             text-[#A96F43] dark:text-[#D9A477]
@@ -275,8 +381,7 @@ export function DashboardRecentOrders() {
                             dark:hover:bg-[#A96F43] dark:hover:border-[#A96F43]
                             dark:hover:text-white
                             hover:shadow-[0_4px_12px_rgba(198,142,88,0.18)]
-                            transition-all duration-300
-                            active:scale-95
+                            transition-all duration-300 active:scale-95
                           "
                         >
                           <Eye className="w-4 h-4" />
@@ -306,13 +411,9 @@ export function DashboardRecentOrders() {
         </div>
       </div>
 
-      {/* Order Details Modal */}
       <OrderDetailsModal
         order={selectedOrder}
         onClose={() => setSelectedOrder(null)}
-        onSuccess={() => {
-          setSelectedOrder(null);
-        }}
       />
     </section>
   );
