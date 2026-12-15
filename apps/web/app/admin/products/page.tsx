@@ -1,3 +1,4 @@
+
 // app/admin/products/page.tsx
 "use client";
 
@@ -424,7 +425,7 @@ function ProductsPageContent() {
           </div>
 
           {/* Products Content */}
-          <main className="flex-1 w-full min-w-0 space-y-6">
+          <main className="flex-1 w-full min-w-0 space-y-6 lg:-mt-6">
             <SortBar
               stickyTop="134px"
               stickyCoverColor="#FCF9F5"
