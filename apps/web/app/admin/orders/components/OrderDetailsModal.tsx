@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,7 +15,6 @@ import {
   Clock3,
   Truck,
   CircleCheck,
-  Coffee,
 } from "lucide-react";
 
 import {
@@ -24,7 +24,7 @@ import {
   formatDate,
 } from "../types";
 
-import type { Order } from "../types";
+import type { Order, OrderStatus } from "../types";
 
 type OrderItemWithImage = Order["items"][number] & {
   image?: string;
@@ -38,7 +38,10 @@ type OrderWithMockDetails = Omit<Order, "items"> & {
 interface OrderDetailsModalProps {
   order: Order | null;
   onClose: () => void;
-  onSuccess?: () => void;
+  onStatusChange?: (
+    orderId: string,
+    newStatus: OrderStatus
+  ) => void;
 }
 
 const FALLBACK_PRODUCT_IMAGE =
@@ -50,8 +53,9 @@ const FALLBACK_CUSTOMER_AVATAR =
 export function OrderDetailsModal({
   order,
   onClose,
+  onStatusChange,
 }: OrderDetailsModalProps) {
-  const [currentStatus, setCurrentStatus] = useState<Order["status"] | null>(
+  const [currentStatus, setCurrentStatus] = useState<OrderStatus | null>(
     order?.status ?? null
   );
 
@@ -71,7 +75,7 @@ export function OrderDetailsModal({
   const statusActions = {
     pending: {
       label: "پرداخت شد",
-      nextStatus: "processing" as Order["status"],
+      nextStatus: "processing" as OrderStatus,
       message: "وضعیت سفارش به درحال پردازش تغییر کرد.",
       icon: CheckCircle2,
       color:
@@ -80,7 +84,7 @@ export function OrderDetailsModal({
 
     processing: {
       label: "ارسال شد",
-      nextStatus: "shipped" as Order["status"],
+      nextStatus: "shipped" as OrderStatus,
       message: "وضعیت سفارش به ارسال شده تغییر کرد.",
       icon: Truck,
       color:
@@ -89,7 +93,7 @@ export function OrderDetailsModal({
 
     shipped: {
       label: "تحویل داده شد",
-      nextStatus: "delivered" as Order["status"],
+      nextStatus: "delivered" as OrderStatus,
       message: "سفارش با موفقیت تحویل داده شد.",
       icon: CircleCheck,
       color:
@@ -114,19 +118,24 @@ export function OrderDetailsModal({
     0
   );
 
+  // تغییر وضعیت هم در مودال و هم در داشبورد والد
   const handleUpdateStatus = (
-    newStatus: Order["status"],
+    newStatus: OrderStatus,
     message: string
   ) => {
     setCurrentStatus(newStatus);
     setFeedback(message);
+
+    onStatusChange?.(order.id, newStatus);
   };
 
   const handleCancelOrder = () => {
     if (!confirm("آیا از لغو این سفارش اطمینان دارید؟")) return;
 
-    setCurrentStatus("cancelled");
-    setFeedback("سفارش با موفقیت لغو شد.");
+    handleUpdateStatus(
+      "cancelled",
+      "سفارش با موفقیت لغو شد."
+    );
   };
 
   const displayStatusLabel =

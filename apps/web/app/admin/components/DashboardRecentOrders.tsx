@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -9,6 +10,10 @@ import {
   CalendarDays,
   UserRound,
   Wallet,
+  Clock3,
+  Truck,
+  CheckCircle2,
+  Ban,
 } from "lucide-react";
 
 import { RECENT_ORDERS_DATA } from "../constants";
@@ -77,42 +82,140 @@ const persianToEnglish = (value: string) =>
     "۰۱۲۳۴۵۶۷۸۹".indexOf(digit).toString()
   );
 
-const getDisplayStatus = (status: string) => {
+// تبدیل وضعیت متنی اولیه به وضعیت استاندارد
+const getStatusFromLabel = (status: string): OrderStatus => {
   if (
     status.includes("پرداخت") ||
     status.includes("پردازش")
   ) {
-    return "درحال پردازش";
+    return "processing";
   }
 
-  return status;
+  if (status.includes("ارسال")) {
+    return "shipped";
+  }
+
+  if (status.includes("تحویل")) {
+    return "delivered";
+  }
+
+  if (
+    status.includes("مرجوعی") ||
+    status.includes("لغو")
+  ) {
+    return "cancelled";
+  }
+
+  return "pending";
+};
+
+// عنوان فارسی وضعیت
+const getStatusLabel = (status: OrderStatus) => {
+  const labels: Record<OrderStatus, string> = {
+    pending: "در انتظار پرداخت",
+    processing: "درحال پردازش",
+    shipped: "ارسال شده",
+    delivered: "تحویل داده شد",
+    cancelled: "لغو شده",
+  };
+
+  return labels[status];
+};
+
+// رنگ و آیکون متناسب با وضعیت سفارش
+const getStatusStyle = (status: OrderStatus) => {
+  const styles: Record<
+    OrderStatus,
+    {
+      color: string;
+      icon: typeof ShoppingBag;
+    }
+  > = {
+    pending: {
+      color:
+        "bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20",
+      icon: Clock3,
+    },
+
+    processing: {
+      color:
+        "bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20",
+      icon: Clock3,
+    },
+
+    shipped: {
+      color:
+        "bg-purple-50 text-purple-600 border-purple-200 dark:bg-purple-500/10 dark:text-purple-400 dark:border-purple-500/20",
+      icon: Truck,
+    },
+
+    delivered: {
+      color:
+        "bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20",
+      icon: CheckCircle2,
+    },
+
+    cancelled: {
+      color:
+        "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20",
+      icon: Ban,
+    },
+  };
+
+  return styles[status];
 };
 
 export function DashboardRecentOrders() {
   const [selectedOrder, setSelectedOrder] =
     useState<OrderWithMockDetails | null>(null);
 
+  // ذخیره وضعیت سفارش‌هایی که تغییر کرده‌اند
+  const [statusOverrides, setStatusOverrides] = useState<
+    Record<string, OrderStatus>
+  >({});
+
+  // دریافت وضعیت فعلی سفارش
+  const getCurrentOrderStatus = (
+    orderId: string,
+    originalStatus: string
+  ): OrderStatus => {
+    return (
+      statusOverrides[orderId] ??
+      getStatusFromLabel(originalStatus)
+    );
+  };
+
+  // دریافت تغییر وضعیت از مودال
+  const handleStatusChange = (
+    orderId: string,
+    newStatus: OrderStatus
+  ) => {
+    setStatusOverrides((previous) => ({
+      ...previous,
+      [orderId]: newStatus,
+    }));
+
+    setSelectedOrder((previous) => {
+      if (!previous || previous.id !== orderId) {
+        return previous;
+      }
+
+      return {
+        ...previous,
+        status: newStatus,
+      };
+    });
+  };
+
+  // باز کردن جزئیات سفارش
   const handleViewDetails = (
     recentOrder: (typeof RECENT_ORDERS_DATA)[number],
     index: number
   ) => {
-    let status: OrderStatus = "pending";
-
-    if (
-      recentOrder.status.includes("پرداخت") ||
-      recentOrder.status.includes("پردازش")
-    ) {
-      status = "processing";
-    } else if (recentOrder.status.includes("ارسال")) {
-      status = "shipped";
-    } else if (recentOrder.status.includes("تحویل")) {
-      status = "delivered";
-    } else if (
-      recentOrder.status.includes("مرجوعی") ||
-      recentOrder.status.includes("لغو")
-    ) {
-      status = "cancelled";
-    }
+    const status = getCurrentOrderStatus(
+      recentOrder.id,
+      recentOrder.status
+    );
 
     const numericTotal =
       parseInt(
@@ -283,7 +386,15 @@ export function DashboardRecentOrders() {
             <tbody className="divide-y divide-[#E3C3A4]/35 dark:divide-[#3C2317]/80">
               {RECENT_ORDERS_DATA.length > 0 ? (
                 RECENT_ORDERS_DATA.map((order, index) => {
-                  const IconComponent = order.icon;
+                  const currentStatus = getCurrentOrderStatus(
+                    order.id,
+                    order.status
+                  );
+
+                  const statusStyle =
+                    getStatusStyle(currentStatus);
+
+                  const IconComponent = statusStyle.icon;
 
                   const avatar =
                     CUSTOMER_AVATARS[
@@ -349,17 +460,19 @@ export function DashboardRecentOrders() {
                         </span>
                       </td>
 
+                      {/* Dynamic Status */}
                       <td className="px-5 py-4">
                         <span
                           className={`
                             inline-flex items-center gap-2
                             px-3 py-1.5 rounded-xl
                             text-xs font-extrabold border whitespace-nowrap
-                            ${order.color}
+                            ${statusStyle.color}
                           `}
                         >
                           <IconComponent className="w-3.5 h-3.5" />
-                          {getDisplayStatus(order.status)}
+
+                          {getStatusLabel(currentStatus)}
                         </span>
                       </td>
 
@@ -411,9 +524,11 @@ export function DashboardRecentOrders() {
         </div>
       </div>
 
+      {/* Order Details Modal */}
       <OrderDetailsModal
         order={selectedOrder}
         onClose={() => setSelectedOrder(null)}
+        onStatusChange={handleStatusChange}
       />
     </section>
   );
