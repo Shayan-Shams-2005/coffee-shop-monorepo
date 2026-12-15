@@ -1,4 +1,6 @@
+
 "use client";
+
 import { Check } from "lucide-react";
 
 interface FilterCheckboxListProps {
@@ -13,8 +15,8 @@ export function FilterCheckboxList({
   onToggle,
 }: FilterCheckboxListProps) {
   return (
-    <div className="flex flex-col gap-4 py-1">
-      {items.map((item: any) => {
+    <div className="flex flex-col gap-3.5 py-1">
+      {items.map((item) => {
         const title = typeof item === "string" ? item : item.title;
         const key = typeof item === "string" ? item : item.id;
         const isChecked = selectedItems.includes(title);
@@ -22,32 +24,65 @@ export function FilterCheckboxList({
         return (
           <label
             key={key}
-            className="flex items-center justify-between cursor-pointer group"
+            className="
+              flex items-center justify-between
+              cursor-pointer
+              group
+              gap-3
+            "
           >
-            <span className="text-[13px] font-bold text-[#3D2616] dark:text-[#EAE0D5] group-hover:text-[#C68E58] dark:group-hover:text-[#F3E8E0] transition-colors leading-tight">
+            <span
+              className={`
+                text-[12px]
+                font-semibold
+                leading-6
+                transition-colors
+                ${
+                  isChecked
+                    ? "text-[#A96F43] dark:text-[#C68E58]"
+                    : "text-[#493326] dark:text-[#EAE0D5] group-hover:text-[#A96F43] dark:group-hover:text-[#C68E58]"
+                }
+              `}
+            >
               {title}
             </span>
+
             <div className="relative flex items-center shrink-0">
               <input
                 type="checkbox"
                 checked={isChecked}
                 onChange={() => onToggle(title)}
-                className="hidden"
+                className="sr-only"
               />
+
               <div
-                // 🚀 FIXED: Applied primary mocha color to the checked state and hover borders in dark mode
-                className={`w-[18px] h-[18px] rounded-[4px] border flex items-center justify-center transition-colors duration-200 ${
-                  isChecked
-                    ? "bg-[#C68E58] border-[#C68E58] dark:bg-[#6A422D] dark:border-[#6A422D]"
-                    : "bg-white dark:bg-[#1A110F] border-[#D1C8B8] dark:border-[#3A221C] group-hover:border-[#C68E58] dark:group-hover:border-[#6A422D]"
-                }`}
+                className={`
+                  w-[19px] h-[19px]
+                  rounded-[6px]
+                  border
+                  flex items-center justify-center
+                  transition-all
+                  duration-200
+                  ${
+                    isChecked
+                      ? "bg-[#A96F43] border-[#A96F43] dark:bg-[#C68E58] dark:border-[#C68E58] shadow-[0_2px_6px_rgba(169,111,67,0.2)]"
+                      : "bg-white dark:bg-[#231713] border-[#E1D2C3] dark:border-[#493127] group-hover:border-[#A96F43] dark:group-hover:border-[#C68E58]"
+                  }
+                `}
               >
                 <Check
-                  // 🚀 FIXED: Applied the creamy white color to the checkmark in dark mode
-                  className={`w-3.5 h-3.5 text-white dark:text-[#F3E8E0] transition-transform duration-200 ${
-                    isChecked ? "scale-100" : "scale-0"
-                  }`}
-                  strokeWidth={4}
+                  className={`
+                    w-3.5 h-3.5
+                    text-white
+                    transition-all
+                    duration-200
+                    ${
+                      isChecked
+                        ? "scale-100 opacity-100"
+                        : "scale-75 opacity-0"
+                    }
+                  `}
+                  strokeWidth={3.5}
                 />
               </div>
             </div>

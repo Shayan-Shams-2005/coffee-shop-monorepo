@@ -1,4 +1,6 @@
+
 "use client";
+
 import { useState, ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
@@ -18,21 +20,66 @@ export function FilterAccordion({
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className="border-b border-[#F5EFE6] dark:border-[#3A221C] pb-6 transition-colors">
+    <div className="transition-colors">
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
-        className="flex items-center justify-between w-full mb-2 group"
+        className="
+          flex items-center justify-between
+          w-full
+          group
+          py-1
+          text-right
+        "
       >
-        <h4 className="text-[14px] font-black text-[#2C1E16] dark:text-[#EAE0D5] group-hover:text-[#C68E58] dark:group-hover:text-[#FFD7BA] transition-colors">
+        <span className="
+          text-[13px]
+          font-extrabold
+          text-[#493326]
+          dark:text-[#EAE0D5]
+          group-hover:text-[#A96F43]
+          dark:group-hover:text-[#C68E58]
+          transition-colors
+        ">
           {title}
-        </h4>
-        <ChevronDown
-          className={`w-4 h-4 text-[#8C7A6B] dark:text-[#6A5A4F] transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
-        />
+        </span>
+
+        <span className="
+          w-7 h-7
+          rounded-lg
+          bg-[#F8F1EA]
+          dark:bg-[#302019]
+          flex items-center justify-center
+          group-hover:bg-[#F0E2D4]
+          dark:group-hover:bg-[#3A2921]
+          transition-colors
+        ">
+          <ChevronDown
+            className={`
+              w-4 h-4
+              text-[#A96F43]
+              dark:text-[#C68E58]
+              transition-transform
+              duration-300
+              ${isOpen ? "rotate-180" : ""}
+            `}
+          />
+        </span>
       </button>
+
       <div
-        className={`transition-all duration-500 ease-in-out overflow-hidden ${isOpen ? `${maxHeight} mt-4 opacity-100` : "max-h-0 opacity-0"}`}
+        className={`
+          transition-all
+          duration-500
+          ease-in-out
+          overflow-hidden
+          ${
+            isOpen
+              ? `${maxHeight} mt-4 opacity-100`
+              : "max-h-0 opacity-0"
+          }
+        `}
       >
         {children}
       </div>

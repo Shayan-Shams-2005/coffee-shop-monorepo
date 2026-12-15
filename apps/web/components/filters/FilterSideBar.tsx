@@ -2,7 +2,7 @@
 // cSpell:disable
 "use client";
 
-import { Search, Filter } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { FilterAccordion } from "./FilterAccordion";
@@ -46,21 +46,18 @@ export function FilterSideBar({
   const hasSelectedBrand =
     props.selectedBrands.length > 0 || props.isBrandOpen;
 
-  const updateStickyState = useCallback(
-    (topOffset: number) => {
-      const sidebar = sidebarRef.current;
+  const updateStickyState = useCallback((topOffset: number) => {
+    const sidebar = sidebarRef.current;
 
-      if (!sidebar) return;
+    if (!sidebar) return;
 
-      const sidebarTop = sidebar.getBoundingClientRect().top;
-      const shouldBeSticky = sidebarTop <= topOffset;
+    const sidebarTop = sidebar.getBoundingClientRect().top;
+    const shouldBeSticky = sidebarTop <= topOffset;
 
-      setIsSticky((previous) =>
-        previous === shouldBeSticky ? previous : shouldBeSticky
-      );
-    },
-    []
-  );
+    setIsSticky((previous) =>
+      previous === shouldBeSticky ? previous : shouldBeSticky
+    );
+  }, []);
 
   useEffect(() => {
     const probe = document.createElement("div");
@@ -139,19 +136,49 @@ export function FilterSideBar({
     >
       <div
         dir="ltr"
-        className="bg-white dark:bg-[#1A110F] rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] border border-[#F5EFE6] dark:border-[#3A221C] w-full max-h-[450px] lg:max-h-[550px] overflow-y-auto overscroll-none hover-scroll-trigger transition-colors duration-300 custom-scrollbar"
+        className="
+          w-full
+          max-h-[450px]
+          lg:max-h-[550px]
+          overflow-y-auto
+          overscroll-none
+          hover-scroll-trigger
+          custom-scrollbar
+          rounded-3xl
+          border
+          border-[#EDE2D6]
+          dark:border-[#3A2921]
+          bg-white
+          dark:bg-[#1E1511]
+          shadow-[0_4px_20px_rgba(74,48,30,0.04)]
+          dark:shadow-[0_8px_30px_rgba(0,0,0,0.25)]
+          transition-colors
+          duration-300
+        "
       >
-        <div dir="rtl" className="p-5 sm:p-6 flex flex-col gap-6">
-          <div className="flex items-center gap-2 border-b border-[#F5EFE6] dark:border-[#3A221C] pb-4 transition-colors">
-            <Filter className="w-5 h-5 text-[#C68E58]" />
+        <div dir="rtl" className="p-5 sm:p-6 flex flex-col gap-5">
+          {/* Header */}
+          <div className="flex items-center justify-between pb-4 border-b border-[#F0E7DE] dark:border-[#3A2921]">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#F8F0E8] dark:bg-[#302019] flex items-center justify-center">
+                <SlidersHorizontal className="w-[19px] h-[19px] text-[#A96F43] dark:text-[#C68E58]" />
+              </div>
 
-            <h3 className="text-[18px] font-black text-[#2C1E16] dark:text-[#EAE0D5] transition-colors">
-              فیلترها
-            </h3>
+              <div className="flex flex-col gap-0.5">
+                <h3 className="text-[16px] font-black text-[#342318] dark:text-[#EAE0D5]">
+                  فیلتر محصولات
+                </h3>
+
+                <span className="text-[11px] font-medium text-[#A18B79] dark:text-[#8F796B]">
+                  جستجو و محدود کردن نتایج
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="border-b border-[#F5EFE6] dark:border-[#3A221C] pb-6 transition-colors">
-            <h4 className="text-[14px] font-black text-[#2C1E16] dark:text-[#EAE0D5] mb-3 transition-colors">
+          {/* Search */}
+          <div className="pb-5 border-b border-[#F0E7DE] dark:border-[#3A2921]">
+            <h4 className="text-[13px] font-extrabold text-[#493326] dark:text-[#EAE0D5] mb-3">
               جستجو در محصولات
             </h4>
 
@@ -162,49 +189,76 @@ export function FilterSideBar({
                 value={props.searchQuery}
                 onChange={(e) => props.setSearchQuery(e.target.value)}
                 style={{ textAlign: "right", direction: "rtl" }}
-                className="w-full h-11 border border-[#E3C3A4] dark:border-[#3A221C] rounded-xl pr-3 pl-10 text-[13px] text-[#3D2616] dark:text-[#EAE0D5] placeholder-[#A1A1A1] dark:placeholder-[#6A5A4F] focus:outline-none focus:border-[#C68E58] dark:focus:border-[#C68E58] focus:ring-1 focus:ring-[#C68E58] bg-[#FFFDFB] dark:bg-[#231511] transition-all"
+                className="
+                  w-full h-11
+                  border border-[#E8D8C8]
+                  dark:border-[#493127]
+                  rounded-xl
+                  pr-3 pl-10
+                  text-[13px]
+                  font-medium
+                  text-[#3D2616]
+                  dark:text-[#EAE0D5]
+                  placeholder-[#B5A394]
+                  dark:placeholder-[#806D60]
+                  bg-[#FFFCF9]
+                  dark:bg-[#231713]
+                  focus:outline-none
+                  focus:border-[#B98254]
+                  dark:focus:border-[#C68E58]
+                  focus:ring-2
+                  focus:ring-[#C68E58]/15
+                  transition-all
+                "
               />
 
-              <Search className="w-5 h-5 text-[#A1A1A1] dark:text-[#6A5A4F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" />
+              <Search className="w-[18px] h-[18px] text-[#A98A70] dark:text-[#8F796B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
 
-          <FilterAccordion
-            title="دسته‌بندی محصولات"
-            defaultOpen={!!hasSelectedCategory}
-          >
-            <div
-              className="max-h-60 overflow-y-auto pr-3 custom-scrollbar"
-              dir="ltr"
+          {/* Categories */}
+          <div className="pb-4 border-b border-[#F0E7DE] dark:border-[#3A2921]">
+            <FilterAccordion
+              title="دسته‌بندی محصولات"
+              defaultOpen={!!hasSelectedCategory}
             >
-              <div dir="rtl">
-                <FilterCheckboxList
-                  items={props.availableCategories}
-                  selectedItems={props.selectedCategories}
-                  onToggle={props.toggleCategory}
-                />
+              <div
+                className="max-h-60 overflow-y-auto pr-3 custom-scrollbar"
+                dir="ltr"
+              >
+                <div dir="rtl">
+                  <FilterCheckboxList
+                    items={props.availableCategories}
+                    selectedItems={props.selectedCategories}
+                    onToggle={props.toggleCategory}
+                  />
+                </div>
               </div>
-            </div>
-          </FilterAccordion>
+            </FilterAccordion>
+          </div>
 
-          <FilterAccordion
-            title="برندها"
-            defaultOpen={!!hasSelectedBrand}
-          >
-            <div
-              className="max-h-60 overflow-y-auto pr-3 custom-scrollbar"
-              dir="ltr"
+          {/* Brands */}
+          <div className="pb-4 border-b border-[#F0E7DE] dark:border-[#3A2921]">
+            <FilterAccordion
+              title="برندها"
+              defaultOpen={!!hasSelectedBrand}
             >
-              <div dir="rtl">
-                <FilterCheckboxList
-                  items={props.availableBrands}
-                  selectedItems={props.selectedBrands}
-                  onToggle={props.toggleBrand}
-                />
+              <div
+                className="max-h-60 overflow-y-auto pr-3 custom-scrollbar"
+                dir="ltr"
+              >
+                <div dir="rtl">
+                  <FilterCheckboxList
+                    items={props.availableBrands}
+                    selectedItems={props.selectedBrands}
+                    onToggle={props.toggleBrand}
+                  />
+                </div>
               </div>
-            </div>
-          </FilterAccordion>
+            </FilterAccordion>
+          </div>
 
+          {/* Price */}
           <FilterAccordion
             title="محدوده قیمت"
             maxHeight="max-h-[500px]"
