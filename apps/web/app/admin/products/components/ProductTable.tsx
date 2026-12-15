@@ -1,7 +1,21 @@
-// app/admin/products/components/ProductTable.tsx
+
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Search, PackageSearch, Tag, Timer, Infinity, Edit, Trash2 } from "lucide-react";
+import {
+  Search,
+  PackageSearch,
+  Tag,
+  Timer,
+  Infinity,
+  Edit,
+  Trash2,
+  Layers3,
+  Eye,
+  TrendingUp,
+  Boxes,
+  Percent,
+} from "lucide-react";
+
 import { Product } from "../types";
 import { toFarsiNumber } from "../constants";
 import { ProductApi } from "../api";
@@ -12,29 +26,111 @@ interface ProductTableProps {
   onResetFilters: () => void;
 }
 
-export function ProductTable({ products, onDelete, onResetFilters }: ProductTableProps) {
+export function ProductTable({
+  products,
+  onDelete,
+  onResetFilters,
+}: ProductTableProps) {
   return (
-    <div className="bg-[#FCF9F5] dark:bg-[#1A0F0C] rounded-[2rem] border border-[#E3C3A4]/60 dark:border-[#3c2317] overflow-hidden shadow-[0_4px_20px_rgba(198,142,88,0.03)] dark:shadow-none">
-      <div className="overflow-x-auto">
-        <table className="w-full text-right text-sm table-fixed min-w-[1000px]">
-          <thead className="bg-[#E3C3A4]/15 dark:bg-[#231511] text-[#8C7A6B] dark:text-[#A1A1A1] font-bold border-b border-[#E3C3A4]/60 dark:border-[#3c2317]">
-            <tr>
-              <th className="p-5 whitespace-nowrap w-[35%]">محصول</th>
-              <th className="p-5 whitespace-nowrap w-[10%]">دسته‌بندی</th>
-              <th className="p-5 whitespace-nowrap text-left pl-8 w-[15%]">قیمت (تومان)</th>
-              <th className="p-5 whitespace-nowrap text-center w-[16%]">زمان پیشنهاد</th>
-              <th className="p-5 whitespace-nowrap text-center w-[8%]">حجم فروش</th>
-              <th className="p-5 whitespace-nowrap text-center w-[8%]">موجودی</th>
-              <th className="p-5 whitespace-nowrap text-center w-[8%]">عملیات</th>
+    <section
+      dir="rtl"
+      className="
+        w-full min-w-0 overflow-hidden rounded-[24px]
+        border border-[#E9D7C4] dark:border-[#3B2921]
+        bg-[#FCF9F5] dark:bg-[#1E1511]
+        shadow-[0_5px_24px_rgba(91,58,35,0.045)]
+        dark:shadow-[0_5px_24px_rgba(0,0,0,0.16)]
+      "
+    >
+      {/* Table */}
+      <div className="w-full min-w-0">
+        <table className="w-full table-fixed text-right text-[10px] sm:text-xs xl:text-sm">
+          <colgroup>
+            <col className="w-[21%]" />
+            <col className="w-[8%]" />
+            <col className="w-[8%]" />
+            <col className="w-[16%]" />
+            <col className="w-[8%]" />
+            <col className="w-[13%]" />
+            <col className="w-[6%]" />
+            <col className="w-[6%]" />
+            <col className="w-[7%]" />
+            <col className="w-[7%]" />
+          </colgroup>
+
+          <thead>
+            <tr className="bg-[#F8F1E9] dark:bg-[#291C16] text-[#8C7562] dark:text-[#B9A392] font-bold border-b border-[#E9D7C4] dark:border-[#3B2921]">
+              <th className="px-2 py-4 text-right">
+                <div className="flex items-center gap-1.5">
+                  <PackageSearch className="w-3.5 h-3.5 shrink-0 text-[#B1845E]" />
+                  محصول
+                </div>
+              </th>
+
+              <th className="px-1 py-4 text-center">
+                دسته‌بندی
+              </th>
+
+              <th className="px-1 py-4 text-center">
+                برند
+              </th>
+
+              <th className="px-1 py-4 text-center">
+                قیمت
+              </th>
+
+              <th className="px-1 py-4 text-center">
+                <div className="flex items-center justify-center gap-1">
+                  <Percent className="w-3 h-3 text-[#B1845E]" />
+                  تخفیف
+                </div>
+              </th>
+
+              <th className="px-1 py-4 text-center">
+                <div className="flex items-center justify-center gap-1">
+                  <Timer className="w-3 h-3 text-[#B1845E]" />
+                  زمان پیشنهاد
+                </div>
+              </th>
+
+              <th className="px-1 py-4 text-center">
+                <div className="flex items-center justify-center gap-1">
+                  <TrendingUp className="w-3 h-3 text-[#B1845E]" />
+                  فروش
+                </div>
+              </th>
+
+              <th className="px-1 py-4 text-center">
+                <div className="flex items-center justify-center gap-1">
+                  <Eye className="w-3 h-3 text-[#B1845E]" />
+                  بازدید
+                </div>
+              </th>
+
+              <th className="px-1 py-4 text-center">
+                <div className="flex items-center justify-center gap-1">
+                  <Boxes className="w-3 h-3 text-[#B1845E]" />
+                  موجودی
+                </div>
+              </th>
+
+              <th className="px-1 py-4 text-center">
+                عملیات
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E3C3A4]/40 dark:divide-[#3c2317]">
+
+          <tbody className="divide-y divide-[#E9D7C4]/70 dark:divide-[#3B2921]">
             {products.length > 0 ? (
               products.map((product) => (
-                <TableRow 
-                  key={product.id || (product as any).productId || (product as any).ProductId} 
-                  product={product} 
-                  onDelete={onDelete} 
+                <TableRow
+                  key={
+                    (product as any).id ||
+                    (product as any).productId ||
+                    (product as any).ProductId
+                  }
+                  product={product}
+                  onDelete={onDelete}
                 />
               ))
             ) : (
@@ -43,271 +139,580 @@ export function ProductTable({ products, onDelete, onResetFilters }: ProductTabl
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   );
 }
 
-// ----------------------------------------------------------------------
-// 🚀 EXTRACTED COMPONENTS FOR CLEANER CODE
-// ----------------------------------------------------------------------
+// ============================================================================
+// Helpers
+// ============================================================================
 
-// Helper to safely extract string values from unpredictable API DTOs
 const getValStr = (obj: any): string => {
   if (!obj) return "";
   if (typeof obj === "string") return obj.trim();
   if (typeof obj === "number") return obj.toString();
-  return String(obj.value || obj.Value || obj.name || obj.Name || "").trim();
+
+  return String(
+    obj.value || obj.Value || obj.name || obj.Name || ""
+  ).trim();
 };
 
-function TableRow({ product, onDelete }: { product: Product, onDelete: (id: number) => void }) {
+const formatPrice = (value: number): string =>
+  value.toLocaleString("fa-IR").replace(/٬/g, "٬\u200B");
+
+// ============================================================================
+// Product Row
+// ============================================================================
+
+function TableRow({
+  product,
+  onDelete,
+}: {
+  product: Product;
+  onDelete: (id: number) => void;
+}) {
   const pData = product as any;
-  
-  // Safe Array extraction
-  const variants = Array.isArray(pData.variants) ? pData.variants : (Array.isArray(pData.Variants) ? pData.Variants : []);
-  const attributes = Array.isArray(pData.attributes) ? pData.attributes : (Array.isArray(pData.Attributes) ? pData.Attributes : []);
-  
-  // States
-  const [selectedVariant, setSelectedVariant] = useState<any>(variants.length > 0 ? variants[0] : null);
+
+  const variants = Array.isArray(pData.variants)
+    ? pData.variants
+    : Array.isArray(pData.Variants)
+      ? pData.Variants
+      : [];
+
+  const attributes = Array.isArray(pData.attributes)
+    ? pData.attributes
+    : Array.isArray(pData.Attributes)
+      ? pData.Attributes
+      : [];
+
+  const [selectedVariant, setSelectedVariant] = useState<any>(
+    variants.length > 0 ? variants[0] : null
+  );
+
   const [expandedGroups, setExpandedGroups] = useState<number[]>([]);
 
-  const id = pData.id ?? pData.productId ?? pData.ProductId;
-  const name = pData.name || pData.productName || pData.ProductName || "بدون نام";
-  const brand = pData.brand || pData.brandName || pData.BrandName || "-";
-  const category = pData.category || pData.categoryName || pData.CategoryName || "-";
-  
-  // --- BASE DATA ---
-  const basePrice = Number(pData.initialPrice || pData.InitialPrice || pData.originalPrice || pData.OriginalPrice || pData.price || pData.Price || pData.basePrice || pData.BasePrice || 0);
-  const baseNewPrice = Number(pData.salePrice || pData.SalePrice || pData.newPrice || pData.NewPrice || 0);
-  const baseStock = Number(pData.stockQuantity ?? pData.StockQuantity ?? pData.stock ?? pData.Stock ?? 0);
-  const baseOfferEndDate = pData.offerEndDate || pData.OfferEndDate || pData.saleEndAt;
-  const baseSalesVolume = Number(pData.soldQuantity ?? pData.SoldQuantity ?? pData.salesVolume ?? pData.SalesVolume ?? 0);
+  const id = Number(
+    pData.id ?? pData.productId ?? pData.ProductId ?? 0
+  );
 
-  // --- DYNAMIC DATA (Overrides base data if a variant pill is clicked) ---
-  const price = selectedVariant 
-    ? Number(selectedVariant.originalPrice || selectedVariant.OriginalPrice || selectedVariant.price || selectedVariant.Price || basePrice) 
+  const name =
+    pData.name ||
+    pData.productName ||
+    pData.ProductName ||
+    "بدون نام";
+
+  const brand =
+    pData.brand ||
+    pData.brandName ||
+    pData.BrandName ||
+    "-";
+
+  const category =
+    pData.category ||
+    pData.categoryName ||
+    pData.CategoryName ||
+    "-";
+
+  // Base Data
+  const basePrice = Number(
+    pData.initialPrice ||
+      pData.InitialPrice ||
+      pData.originalPrice ||
+      pData.OriginalPrice ||
+      pData.price ||
+      pData.Price ||
+      pData.basePrice ||
+      pData.BasePrice ||
+      0
+  );
+
+  const baseNewPrice = Number(
+    pData.salePrice ||
+      pData.SalePrice ||
+      pData.newPrice ||
+      pData.NewPrice ||
+      0
+  );
+
+  const baseStock = Number(
+    pData.stockQuantity ??
+      pData.StockQuantity ??
+      pData.stock ??
+      pData.Stock ??
+      0
+  );
+
+  const baseOfferEndDate =
+    pData.offerEndDate ||
+    pData.OfferEndDate ||
+    pData.saleEndAt;
+
+  const baseSalesVolume = Number(
+    pData.soldQuantity ??
+      pData.SoldQuantity ??
+      pData.salesVolume ??
+      pData.SalesVolume ??
+      0
+  );
+
+  const views = Number(
+    pData.views ??
+      pData.Views ??
+      pData.viewCount ??
+      pData.ViewCount ??
+      pData.totalViews ??
+      pData.TotalViews ??
+      0
+  );
+
+  // Dynamic Data
+  const price = selectedVariant
+    ? Number(
+        selectedVariant.originalPrice ||
+          selectedVariant.OriginalPrice ||
+          selectedVariant.price ||
+          selectedVariant.Price ||
+          basePrice
+      )
     : basePrice;
-    
-  const newPrice = selectedVariant 
-    ? Number(selectedVariant.salePrice || selectedVariant.SalePrice || selectedVariant.newPrice || selectedVariant.NewPrice || 0) 
+
+  const newPrice = selectedVariant
+    ? Number(
+        selectedVariant.salePrice ||
+          selectedVariant.SalePrice ||
+          selectedVariant.newPrice ||
+          selectedVariant.NewPrice ||
+          0
+      )
     : baseNewPrice;
-    
-  const stock = selectedVariant 
-    ? Number(selectedVariant.stockQuantity ?? selectedVariant.StockQuantity ?? selectedVariant.stock ?? selectedVariant.Stock ?? 0) 
+
+  const stock = selectedVariant
+    ? Number(
+        selectedVariant.stockQuantity ??
+          selectedVariant.StockQuantity ??
+          selectedVariant.stock ??
+          selectedVariant.Stock ??
+          0
+      )
     : baseStock;
-    
-  // 🚀 OPTIMIZATION: Strictly checking the math to guarantee a valid offer
+
   const hasOffer = price > 0 && newPrice > 0 && newPrice < price;
-  
-  const offerEndDate = selectedVariant ? (selectedVariant.offerEndDate || selectedVariant.OfferEndDate || selectedVariant.saleEndAt || null) : baseOfferEndDate;
-  
-  const salesVolume = selectedVariant ? Number(selectedVariant.soldQuantity ?? selectedVariant.SoldQuantity ?? selectedVariant.salesVolume ?? selectedVariant.SalesVolume ?? baseSalesVolume) : baseSalesVolume;
-  
+
+  const offerEndDate = selectedVariant
+    ? selectedVariant.offerEndDate ||
+      selectedVariant.OfferEndDate ||
+      selectedVariant.saleEndAt ||
+      null
+    : baseOfferEndDate;
+
+  const salesVolume = selectedVariant
+    ? Number(
+        selectedVariant.soldQuantity ??
+          selectedVariant.SoldQuantity ??
+          selectedVariant.salesVolume ??
+          selectedVariant.SalesVolume ??
+          baseSalesVolume
+      )
+    : baseSalesVolume;
+
   const isOutOfStock = stock <= 0;
 
-  // Safe Image Extraction 
+  const discountPercentage =
+    hasOffer && price > 0
+      ? Math.round(((price - newPrice) / price) * 100)
+      : 0;
+
+  // Image
   let rawImage = pData.image;
+
   if (!rawImage) {
-      const imgs = pData.images || pData.Images || [];
-      const mainImg = imgs.find((i:any) => i.isMain || i.IsMain) || imgs[0];
-      rawImage = mainImg ? (mainImg.imageUrl || mainImg.ImageUrl) : null;
+    const imgs = pData.images || pData.Images || [];
+    const mainImg = imgs.find((i: any) => i.isMain || i.IsMain) || imgs[0];
+
+    rawImage = mainImg
+      ? mainImg.imageUrl || mainImg.ImageUrl
+      : null;
   }
-  const finalImage = rawImage ? ProductApi.getImageUrl(rawImage) : null;
+
+  const finalImage = rawImage
+    ? ProductApi.getImageUrl(rawImage)
+    : null;
 
   return (
-    <tr className="hover:bg-[#C68E58]/5 dark:hover:bg-[#231511]/60 transition-colors group">
-      
-      {/* Product Image and Name */}
-      <td className="p-5">
-        <div className="flex items-start gap-4">
-          <div className="w-14 h-14 mt-1 rounded-2xl bg-[#F5EFE6]/50 dark:bg-[#231511] border border-[#E3C3A4]/50 dark:border-[#3c2317] relative p-1 flex-shrink-0 flex items-center justify-center group-hover:border-[#C68E58]/40 overflow-hidden transition-colors">
+    <tr
+      className="
+        group
+        bg-[#FCF9F5] dark:bg-[#1E1511]
+        hover:bg-[#F9F0E7] dark:hover:bg-[#291C16]
+        transition-colors duration-200
+      "
+    >
+      {/* Product */}
+      <td className="px-2 py-4 align-middle">
+        <div className="flex items-start gap-1.5 xl:gap-2 min-w-0">
+          <div
+            className="
+              relative w-9 h-9 sm:w-10 sm:h-10 xl:w-12 xl:h-12
+              mt-0.5 rounded-xl shrink-0 p-0.5
+              flex items-center justify-center overflow-hidden
+              bg-[#F5EBDD] dark:bg-[#2A1D17]
+              border border-[#E9D7C4] dark:border-[#493023]
+              group-hover:border-[#C68E58]/60
+              transition-colors
+            "
+          >
             {finalImage ? (
-              <img 
-                src={finalImage} 
-                alt={name} 
-                className="w-full h-full object-cover rounded-xl"
+              <img
+                src={finalImage}
+                alt={name}
+                className="w-full h-full object-cover rounded-lg"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).style.display = 'none';
-                  e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                  (e.target as HTMLImageElement).style.display = "none";
+                  e.currentTarget.nextElementSibling?.classList.remove("hidden");
                 }}
               />
             ) : null}
-            <PackageSearch 
-              className={`w-6 h-6 text-[#C68E58]/60 dark:text-[#6A5A4F] ${finalImage ? 'hidden' : ''}`} 
+
+            <PackageSearch
+              className={`w-5 h-5 text-[#C68E58]/60 dark:text-[#80634F] ${
+                finalImage ? "hidden" : ""
+              }`}
             />
           </div>
-          
-          <div className="flex flex-col gap-1.5 w-full">
-            <span className="font-bold text-[#4A3022] dark:text-[#EAE0D5] line-clamp-2 leading-relaxed">
+
+          <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+            <span
+              title={name}
+              className="font-black text-[10px] sm:text-[11px] xl:text-xs leading-5 text-[#4A3022] dark:text-[#F0E3D8] line-clamp-2 break-words"
+            >
               {name}
             </span>
-            <span className="text-xs font-bold text-[#8C7A6B] flex items-center gap-1">
-              <Tag className="w-3 h-3" /> {brand}
-            </span>
 
-            {/* Bulletproof Variant Selection Logic with Expand/Collapse */}
-            <div className="flex flex-col gap-2 mt-1">
-              {variants.length > 0 && attributes.length > 0 && attributes.map((attr: any, idx: number) => {
-                const attrName = getValStr(attr);
-                const attrVals = Array.isArray(attr.values) ? attr.values : (Array.isArray(attr.Values) ? attr.Values : []);
+            {/* Variants */}
+            {variants.length > 0 && attributes.length > 0 && (
+              <div className="flex flex-col gap-1.5 mt-0.5 min-w-0">
+                {attributes.map((attr: any, idx: number) => {
+                  const attrName = getValStr(attr);
 
-                if (attrVals.length === 0) return null;
+                  const attrVals = Array.isArray(attr.values)
+                    ? attr.values
+                    : Array.isArray(attr.Values)
+                      ? attr.Values
+                      : [];
 
-                const isExpanded = expandedGroups.includes(idx);
-                const visibleVals = isExpanded ? attrVals : attrVals.slice(0, 3);
-                const hiddenCount = attrVals.length - 3;
+                  if (attrVals.length === 0) return null;
 
-                return (
-                  <div key={`attr-${idx}`} className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] text-[#8C7A6B] font-bold">{attrName}:</span>
-                    {visibleVals.map((v:any, vIdx: number) => {
-                      const valStr = getValStr(v);
-                      if (!valStr) return null;
-                      
-                      const selValues = selectedVariant 
-                        ? (Array.isArray(selectedVariant.attributeValues) ? selectedVariant.attributeValues : (Array.isArray(selectedVariant.AttributeValues) ? selectedVariant.AttributeValues : [])) 
-                        : [];
-                      
-                      const isSelected = selValues.some((av:any) => getValStr(av) === valStr);
-                      
-                      return (
+                  const isExpanded = expandedGroups.includes(idx);
+                  const visibleVals = isExpanded
+                    ? attrVals
+                    : attrVals.slice(0, 2);
+
+                  const hiddenCount = attrVals.length - 2;
+
+                  return (
+                    <div
+                      key={`attr-${idx}`}
+                      className="flex items-center gap-1 flex-wrap min-w-0"
+                    >
+                      <span className="text-[9px] text-[#9A806B] dark:text-[#A99585] font-bold">
+                        {attrName}:
+                      </span>
+
+                      {visibleVals.map((v: any, vIdx: number) => {
+                        const valStr = getValStr(v);
+                        if (!valStr) return null;
+
+                        const selValues = selectedVariant
+                          ? Array.isArray(selectedVariant.attributeValues)
+                            ? selectedVariant.attributeValues
+                            : Array.isArray(selectedVariant.AttributeValues)
+                              ? selectedVariant.AttributeValues
+                              : []
+                          : [];
+
+                        const isSelected = selValues.some(
+                          (av: any) => getValStr(av) === valStr
+                        );
+
+                        return (
+                          <button
+                            key={`v-${vIdx}`}
+                            type="button"
+                            title={valStr}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+
+                              if (isSelected) {
+                                setSelectedVariant(null);
+                              } else {
+                                const matchedVariant = variants.find(
+                                  (vr: any) => {
+                                    const vrVals = Array.isArray(
+                                      vr.attributeValues
+                                    )
+                                      ? vr.attributeValues
+                                      : Array.isArray(vr.AttributeValues)
+                                        ? vr.AttributeValues
+                                        : [];
+
+                                    return vrVals.some(
+                                      (av: any) =>
+                                        getValStr(av) === valStr
+                                    );
+                                  }
+                                );
+
+                                if (matchedVariant) {
+                                  setSelectedVariant(matchedVariant);
+                                }
+                              }
+                            }}
+                            className={`
+                              max-w-full truncate
+                              text-[9px] px-1.5 py-1 rounded-md font-bold
+                              border transition-all cursor-pointer
+                              ${
+                                isSelected
+                                  ? "bg-[#A96F43] text-white border-[#A96F43] shadow-sm dark:bg-[#C68E58] dark:text-[#21150F] dark:border-[#C68E58]"
+                                  : "bg-white dark:bg-[#2A1D17] text-[#8C7A6B] dark:text-[#C7B5A5] border-[#E9D7C4] dark:border-[#493023] hover:border-[#C68E58] hover:text-[#A96F43] dark:hover:text-[#E0AD7D]"
+                              }
+                            `}
+                          >
+                            {valStr}
+                          </button>
+                        );
+                      })}
+
+                      {!isExpanded && hiddenCount > 0 && (
                         <button
-                          key={`v-${vIdx}`}
                           type="button"
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
-                            
-                            if (isSelected) {
-                              setSelectedVariant(null);
-                            } else {
-                              const matchedVariant = variants.find((vr: any) => {
-                                const vrVals = Array.isArray(vr.attributeValues) ? vr.attributeValues : (Array.isArray(vr.AttributeValues) ? vr.AttributeValues : []);
-                                return vrVals.some((av: any) => getValStr(av) === valStr);
-                              });
-                              if (matchedVariant) setSelectedVariant(matchedVariant);
-                            }
+                            setExpandedGroups((prev) => [...prev, idx]);
                           }}
-                          className={`text-[10px] px-2.5 py-1 rounded-full font-bold border transition-all cursor-pointer ${
-                            isSelected 
-                              ? "bg-[#C68E58] text-white border-[#C68E58] shadow-sm shadow-[#C68E58]/30" 
-                              : "bg-[#FCF9F5] dark:bg-[#1A0F0C] text-[#8C7A6B] border-[#E3C3A4]/60 dark:border-[#3c2317] hover:border-[#C68E58] hover:text-[#C68E58]"
-                          }`}
+                          className="
+                            text-[9px] text-[#A96F43] dark:text-[#D6A477]
+                            hover:bg-[#C68E58]/15
+                            bg-[#C68E58]/10
+                            transition-colors font-bold
+                            px-1.5 py-1 rounded-md
+                          "
                         >
-                          {valStr}
+                          +{toFarsiNumber(hiddenCount)}
                         </button>
-                      )
-                    })}
-                    
-                    {/* Expand Button per group */}
-                    {!isExpanded && hiddenCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setExpandedGroups(prev => [...prev, idx]);
-                        }}
-                        className="text-[10px] text-[#C68E58] hover:text-[#A87242] bg-[#C68E58]/10 hover:bg-[#C68E58]/20 transition-colors font-bold px-2 py-0.5 rounded-full flex items-center cursor-pointer"
-                      >
-                        +{toFarsiNumber(hiddenCount)} دیگر
-                      </button>
-                    )}
-                  </div>
-                )
-              })}
+                      )}
+                    </div>
+                  );
+                })}
 
-              {/* Collapse Button */}
-              {expandedGroups.length > 0 && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setExpandedGroups([]);
-                  }}
-                  className="text-[10px] w-max text-rose-500 hover:text-rose-600 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 transition-colors font-bold px-2.5 py-1 rounded-md cursor-pointer mt-1"
-                >
-                  بستن گزینه‌ها
-                </button>
-              )}
-            </div>
+                {expandedGroups.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setExpandedGroups([]);
+                    }}
+                    className="
+                      text-[9px] w-max
+                      text-rose-500 hover:text-rose-600
+                      bg-rose-50 hover:bg-rose-100
+                      dark:bg-rose-500/10 dark:hover:bg-rose-500/20
+                      transition-colors font-bold
+                      px-1.5 py-1 rounded-md
+                    "
+                  >
+                    بستن گزینه‌ها
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </td>
 
       {/* Category */}
-      <td className="p-5 font-medium text-[#4A3022] dark:text-[#D4C4B7] whitespace-nowrap truncate">
-        {category}
+      <td className="px-1 py-4 align-middle text-center">
+        <span
+          title={category}
+          className="inline-flex items-center justify-center gap-1 text-[#8C7562] dark:text-[#C7B5A5] text-[9px] sm:text-[10px] font-bold max-w-full"
+        >
+          <Layers3 className="w-3 h-3 shrink-0 text-[#B1845E]" />
+          <span className="truncate">{category}</span>
+        </span>
       </td>
 
-      {/* Pricing */}
-      <td className="p-5 whitespace-nowrap dir-ltr text-left pl-8 transition-all duration-300">
+      {/* Brand */}
+      <td className="px-1 py-4 align-middle text-center">
+        <span
+          title={brand}
+          className="inline-flex items-center justify-center gap-1 text-[#8C7562] dark:text-[#C7B5A5] text-[9px] sm:text-[10px] font-bold max-w-full"
+        >
+          <Tag className="w-3 h-3 shrink-0 text-[#B1845E]" />
+          <span className="truncate">{brand}</span>
+        </span>
+      </td>
+
+      {/* Price */}
+      <td className="px-1.5 py-4 text-center align-middle">
+        <div className="w-full min-w-0 flex flex-col items-center justify-center gap-1.5">
+          {hasOffer ? (
+            <>
+              <span
+                className="
+                  w-full min-w-0
+                  font-black text-rose-600 dark:text-rose-400
+                  text-[10px] sm:text-[11px] xl:text-xs
+                  leading-5 tabular-nums
+                  break-words [overflow-wrap:anywhere]
+                "
+                dir="rtl"
+              >
+                {formatPrice(newPrice)}
+              </span>
+
+              <span
+                className="
+                  w-full min-w-0
+                  text-[#A18B79] dark:text-[#8D7969]
+                  line-through text-[9px] sm:text-[10px]
+                  font-bold leading-4 tabular-nums
+                  break-words [overflow-wrap:anywhere]
+                "
+                dir="rtl"
+              >
+                {formatPrice(price)}
+              </span>
+            </>
+          ) : (
+            <span
+              className="
+                w-full min-w-0
+                font-black text-[#4A3022] dark:text-[#E0AD7D]
+                text-[10px] sm:text-[11px] xl:text-xs
+                leading-5 tabular-nums
+                break-words [overflow-wrap:anywhere]
+              "
+              dir="rtl"
+            >
+              {formatPrice(price)}
+            </span>
+          )}
+        </div>
+      </td>
+
+      {/* Discount */}
+      <td className="px-1 py-4 text-center align-middle">
         {hasOffer ? (
-          <div className="flex flex-col items-end gap-1">
-            <span className="font-black text-rose-500 text-[15px]">
-              {newPrice.toLocaleString("fa-IR")}
-            </span>
-            <span className="text-[#8C7A6B] line-through text-xs font-bold opacity-70">
-              {price.toLocaleString("fa-IR")}
-            </span>
-          </div>
+          <span
+            className="
+              inline-flex items-center justify-center
+              min-w-[38px] px-1.5 py-1.5
+              rounded-lg
+              bg-rose-50 dark:bg-rose-500/10
+              border border-rose-200 dark:border-rose-500/20
+              text-rose-600 dark:text-rose-400
+              text-[9px] sm:text-[10px]
+              font-black whitespace-nowrap
+            "
+          >
+            {toFarsiNumber(discountPercentage)}٪
+          </span>
         ) : (
-          <span className="font-black text-[#4A3022] dark:text-[#C68E58] text-[15px]">
-            {price.toLocaleString("fa-IR")}
+          <span className="text-[#B9A392] dark:text-[#715C4C] font-bold text-base">
+            —
           </span>
         )}
       </td>
 
-      {/* Offer Timer with Live Countdown */}
-      <td className="p-5 whitespace-nowrap text-center transition-all duration-300">
+      {/* Offer Timer */}
+      <td className="px-1 py-4 text-center align-middle">
         {hasOffer ? (
           offerEndDate ? (
-            <div className="inline-flex items-center gap-1.5 text-rose-600 bg-rose-50 dark:text-rose-400 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 px-3 py-1.5 rounded-full text-[13px] font-bold">
-              <Timer className="w-4 h-4" /> 
+            <div className="inline-flex max-w-full items-center justify-center gap-1 text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/20 px-1.5 py-1.5 rounded-lg text-[9px] font-bold">
+              <Timer className="w-3 h-3 shrink-0" />
               <CountdownTimer targetDate={offerEndDate} />
             </div>
           ) : (
-            <div className="inline-flex items-center justify-center gap-1 text-[#C68E58] bg-[#C68E58]/10 px-3 py-1.5 rounded-full text-[13px] font-bold">
-              <Infinity className="w-4 h-4" /> دائمی
+            <div className="inline-flex items-center justify-center gap-1 text-[#A96F43] dark:text-[#E0AD7D] bg-[#C68E58]/10 border border-[#C68E58]/20 px-1.5 py-1.5 rounded-lg text-[9px] font-bold">
+              <Infinity className="w-3 h-3" />
+              دائمی
             </div>
           )
         ) : (
-          <span className="text-[#8C7A6B] font-black text-lg">-</span>
+          <span className="text-[#B9A392] dark:text-[#715C4C] font-bold text-base">
+            —
+          </span>
         )}
       </td>
 
-      {/* Sales Volume */}
-      <td className="p-5 font-black text-[#4A3022] dark:text-[#C68E58] text-center whitespace-nowrap">
-        {toFarsiNumber(salesVolume)}
+      {/* Sales */}
+      <td className="px-1 py-4 text-center align-middle">
+        <span className="inline-flex items-center justify-center min-w-7 px-1.5 py-1 rounded-lg bg-[#F5EBDD] dark:bg-[#2A1D17] text-[#76563F] dark:text-[#D6B79B] text-[10px] font-black">
+          {toFarsiNumber(salesVolume)}
+        </span>
       </td>
 
-      {/* Stock Status */}
-      <td className="p-5 whitespace-nowrap text-center transition-all duration-300">
+      {/* Views */}
+      <td className="px-1 py-4 text-center align-middle">
+        <span className="inline-flex items-center justify-center gap-0.5 min-w-7 px-1 py-1 rounded-lg bg-sky-50 dark:bg-sky-500/10 border border-sky-100 dark:border-sky-500/20 text-sky-700 dark:text-sky-400 text-[9px] sm:text-[10px] font-black">
+          <Eye className="w-2.5 h-2.5 shrink-0" />
+          {toFarsiNumber(views)}
+        </span>
+      </td>
+
+      {/* Stock */}
+      <td className="px-1 py-4 text-center align-middle">
         {!isOutOfStock ? (
-          <span className="text-[#8C7A6B] dark:text-[#A1A1A1] text-xs font-bold">
-            {toFarsiNumber(stock)} عدد
+          <span className="inline-flex items-center justify-center gap-0.5 px-1.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-[9px] font-bold whitespace-nowrap">
+            {toFarsiNumber(stock)}
+            <span>عدد</span>
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 text-rose-600 bg-rose-50 dark:text-rose-400 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 px-3 py-1.5 rounded-xl text-xs font-bold">
+          <span className="inline-flex items-center justify-center text-rose-600 bg-rose-50 dark:text-rose-400 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 px-1.5 py-1.5 rounded-lg text-[9px] font-bold whitespace-nowrap">
             ناموجود
           </span>
         )}
       </td>
 
       {/* Actions */}
-      <td className="p-5 text-center">
-        <div className="flex items-center justify-center gap-2 transition-opacity">
-          <Link 
-            href={`/admin/products/edit?id=${id}`} 
-            className="p-2.5 text-[#C68E58] hover:text-[#D4A373] hover:bg-[#F5EFE6] dark:text-[#C68E58] dark:hover:text-[#E3C3A4] dark:hover:bg-[#231511] rounded-xl transition-all inline-flex border border-transparent dark:hover:border-[#3c2317]"
+      <td className="px-1 py-4 text-center align-middle">
+        <div className="flex items-center justify-center gap-1">
+          <Link
+            href={`/admin/products/edit?id=${id}`}
+            title="ویرایش محصول"
+            className="
+              w-7 h-7 xl:w-8 xl:h-8 inline-flex items-center justify-center
+              rounded-lg
+              text-[#A96F43] dark:text-[#D6A477]
+              bg-[#F5EBDD] dark:bg-[#2A1D17]
+              border border-[#E9D7C4] dark:border-[#493023]
+              hover:bg-[#EBD7C2] dark:hover:bg-[#493023]
+              hover:border-[#C68E58]
+              transition-all
+            "
           >
-            <Edit className="w-4 h-4" />
+            <Edit className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
           </Link>
-          <button 
-            onClick={() => onDelete(id)} 
-            className="p-2.5 text-rose-500 hover:text-rose-400 hover:bg-rose-50 dark:text-rose-500 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 rounded-xl transition-all border border-transparent dark:hover:border-rose-500/20"
+
+          <button
+            type="button"
+            onClick={() => onDelete(id)}
+            title="حذف محصول"
+            className="
+              w-7 h-7 xl:w-8 xl:h-8 inline-flex items-center justify-center
+              rounded-lg
+              text-rose-500
+              bg-rose-50 dark:bg-rose-500/10
+              border border-rose-100 dark:border-rose-500/20
+              hover:bg-rose-100 dark:hover:bg-rose-500/20
+              hover:border-rose-300 dark:hover:border-rose-500/40
+              transition-all
+            "
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
           </button>
         </div>
       </td>
@@ -315,15 +720,42 @@ function TableRow({ product, onDelete }: { product: Product, onDelete: (id: numb
   );
 }
 
-function EmptyState({ onResetFilters }: { onResetFilters: () => void }) {
+// ============================================================================
+// Empty State
+// ============================================================================
+
+function EmptyState({
+  onResetFilters,
+}: {
+  onResetFilters: () => void;
+}) {
   return (
     <tr>
-      <td colSpan={7} className="p-12 text-center text-[#8C7A6B] font-medium">
-        <Search className="w-10 h-10 mx-auto text-[#E3C3A4] dark:text-[#6A5A4F] mb-4 opacity-50" />
-        هیچ محصولی با این فیلترها یافت نشد.
-        <button 
-          onClick={onResetFilters} 
-          className="block mx-auto mt-4 text-[#C68E58] hover:text-[#A87242] font-bold text-sm"
+      <td colSpan={10} className="px-4 py-20 text-center">
+        <div className="mx-auto w-16 h-16 rounded-2xl flex items-center justify-center bg-[#F5EBDD] dark:bg-[#2A1D17] border border-[#E9D7C4] dark:border-[#493023]">
+          <Search className="w-7 h-7 text-[#B1845E] dark:text-[#A99585]" />
+        </div>
+
+        <h3 className="mt-5 text-sm font-black text-[#4A3022] dark:text-[#F0E3D8]">
+          محصولی پیدا نشد
+        </h3>
+
+        <p className="mt-2 text-xs text-[#9A8573] dark:text-[#A99585]">
+          هیچ محصولی با فیلترهای انتخاب‌شده مطابقت ندارد.
+        </p>
+
+        <button
+          type="button"
+          onClick={onResetFilters}
+          className="
+            inline-flex items-center justify-center
+            mt-5 px-4 py-2.5 rounded-xl
+            bg-[#A96F43] hover:bg-[#925B34]
+            dark:bg-[#C68E58] dark:hover:bg-[#D49A65]
+            text-white dark:text-[#21150F]
+            font-bold text-xs
+            transition-colors
+          "
         >
           حذف فیلترها
         </button>
@@ -332,14 +764,22 @@ function EmptyState({ onResetFilters }: { onResetFilters: () => void }) {
   );
 }
 
-// ----------------------------------------------------------------------
-// 🚀 LIVE COUNTDOWN TIMER COMPONENT
-// ----------------------------------------------------------------------
+// ============================================================================
+// Countdown Timer
+// ============================================================================
 
-function CountdownTimer({ targetDate }: { targetDate: string | Date }) {
-  const [timeLeft, setTimeLeft] = useState<{ d: number; h: number; m: number; s: number } | null>(null);
-  
-  // 🚀 OPTIMIZATION: Check if the provided date is valid before running the interval
+function CountdownTimer({
+  targetDate,
+}: {
+  targetDate: string | Date;
+}) {
+  const [timeLeft, setTimeLeft] = useState<{
+    d: number;
+    h: number;
+    m: number;
+    s: number;
+  } | null>(null);
+
   const isValidDate = !isNaN(new Date(targetDate).getTime());
 
   useEffect(() => {
@@ -358,30 +798,39 @@ function CountdownTimer({ targetDate }: { targetDate: string | Date }) {
           d: Math.floor(diff / (1000 * 60 * 60 * 24)),
           h: Math.floor((diff / (1000 * 60 * 60)) % 24),
           m: Math.floor((diff / 1000 / 60) % 60),
-          s: Math.floor((diff / 1000) % 60)
+          s: Math.floor((diff / 1000) % 60),
         });
       }
     };
 
-    updateTimer(); 
+    updateTimer();
+
     const interval = setInterval(updateTimer, 1000);
 
     return () => clearInterval(interval);
   }, [targetDate, isValidDate]);
 
   if (!isValidDate) return <span>نامشخص</span>;
+
   if (!timeLeft) return <span className="opacity-0">...</span>;
 
-  if (timeLeft.d === 0 && timeLeft.h === 0 && timeLeft.m === 0 && timeLeft.s === 0) {
+  if (
+    timeLeft.d === 0 &&
+    timeLeft.h === 0 &&
+    timeLeft.m === 0 &&
+    timeLeft.s === 0
+  ) {
     return <span>پایان یافته</span>;
   }
 
-  const pad = (num: number) => num.toString().padStart(2, '0');
-  
-  const timeString = `${timeLeft.d > 0 ? timeLeft.d + ':' : ''}${pad(timeLeft.h)}:${pad(timeLeft.m)}:${pad(timeLeft.s)}`;
+  const pad = (num: number) => num.toString().padStart(2, "0");
+
+  const timeString = `${
+    timeLeft.d > 0 ? timeLeft.d + ":" : ""
+  }${pad(timeLeft.h)}:${pad(timeLeft.m)}:${pad(timeLeft.s)}`;
 
   return (
-    <span dir="ltr" className="tracking-widest inline-block min-w-[70px]">
+    <span dir="ltr" className="tracking-wider inline-block">
       {toFarsiNumber(timeString)}
     </span>
   );

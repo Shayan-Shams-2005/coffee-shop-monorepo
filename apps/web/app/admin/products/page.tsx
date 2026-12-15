@@ -1,4 +1,3 @@
-
 // app/admin/products/page.tsx
 "use client";
 
@@ -19,6 +18,7 @@ import { ProductApi, CategoryApi, BrandApi } from "./api";
 // ============================================================================
 // Data Mapping Utility
 // ============================================================================
+
 const mapApiProductToClient = (p: any, index: number): Product => {
   let rawImageStr = "";
 
@@ -64,6 +64,14 @@ const mapApiProductToClient = (p: any, index: number): Product => {
     stock: p.stockQuantity ?? p.StockQuantity ?? p.stock ?? p.Stock ?? 0,
     salesVolume:
       p.soldQuantity ?? p.SoldQuantity ?? p.salesVolume ?? p.SalesVolume ?? 0,
+    views:
+      p.views ??
+      p.Views ??
+      p.viewCount ??
+      p.ViewCount ??
+      p.totalViews ??
+      p.TotalViews ??
+      0,
     offerEndDate: p.offerEndDate || p.OfferEndDate || null,
     image: ProductApi.getImageUrl(rawImageStr),
   };
@@ -82,10 +90,11 @@ function ProductsPageContent() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isFetchingNextPage, setIsFetchingNextPage] = useState(false);
+
   const PAGE_SIZE = 24;
   const observerTarget = useRef<HTMLDivElement>(null);
-  const [totalProductsCount, setTotalProductsCount] = useState(0);
 
+  const [totalProductsCount, setTotalProductsCount] = useState(0);
   const [products, setProducts] = useState<Product[]>([]);
 
   const [rawCategories, setRawCategories] = useState<any[]>([]);
@@ -103,6 +112,7 @@ function ProductsPageContent() {
   const [selectedBrands, setSelectedBrands] = useState<string[]>(
     initialBrand ? [initialBrand] : []
   );
+
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
     initialCategory ? [initialCategory] : []
   );
@@ -238,7 +248,7 @@ function ProductsPageContent() {
           categoryId:
             categoryId && !isNaN(categoryId) ? categoryId : undefined,
           brandId: brandId && !isNaN(brandId) ? brandId : undefined,
-          page: page,
+          page,
           pageSize: PAGE_SIZE,
         });
 
@@ -364,8 +374,8 @@ function ProductsPageContent() {
       try {
         await ProductApi.delete(id);
 
-        setProducts(products.filter((p) => p.id !== id));
-        setTotalProductsCount((prev) => prev - 1);
+        setProducts((prev) => prev.filter((p) => p.id !== id));
+        setTotalProductsCount((prev) => Math.max(0, prev - 1));
 
         alert("محصول با موفقیت حذف شد.");
       } catch (err: any) {
@@ -380,8 +390,6 @@ function ProductsPageContent() {
 
   const FilterComponent = (
     <FilterSideBar
-      initialTop="0px"
-      stickyTop="134px"
       availableCategories={availableCategories.filter(Boolean)}
       availableBrands={availableBrands.filter(Boolean)}
       searchQuery={searchQuery}
@@ -401,93 +409,91 @@ function ProductsPageContent() {
   );
 
   return (
-    <div
-      className="max-w-[1400px] mx-auto w-full px-4 sm:px-6 py-8 md:py-12 animate-in fade-in duration-500 text-[#4A3022] dark:text-[#EAE0D5]"
+    <main
       dir="rtl"
+      className="min-h-screen w-full pb-10 text-[#4A3022] dark:text-[#EAE0D5]"
     >
-      <ProductsHeader />
+      {/* استفاده از تمام عرض مفید صفحه */}
+      <div className="mx-auto w-full max-w-none px-3 sm:px-4 xl:px-5 2xl:px-7 py-8 md:py-12 animate-in fade-in duration-500">
+        <ProductsHeader />
 
-      <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
-        {/* Sticky filters - Desktop */}
-        <div className="hidden lg:contents">
-          {FilterComponent}
+        <div className="flex flex-col lg:flex-row gap-4 xl:gap-5 items-start">
+          {/* Sticky Filters - Desktop */}
+          <div className="hidden lg:block w-[230px] xl:w-[250px] 2xl:w-[270px] shrink-0 self-start sticky top-[134px] h-fit [&>aside]:!static">
+            {FilterComponent}
+          </div>
+
+          {/* Products Content */}
+          <main className="flex-1 w-full min-w-0 space-y-6">
+            <SortBar
+              stickyTop="134px"
+              stickyCoverColor="#FCF9F5"
+              stickyCoverDarkColor="#190F0B"
+              activeSort={activeSort}
+              onSortChange={(sort) => setActiveSort(sort as SortType)}
+              productCount={totalProductsCount}
+              options={ADMIN_SORT_OPTIONS}
+            >
+              <button
+                onClick={() => setIsMobileFilterOpen(true)}
+                className="lg:hidden flex-1 flex items-center justify-center gap-2 h-9 bg-white dark:bg-[#1A110F] border border-[#E3C3A4] dark:border-[#3A221C] text-[#C68E58] dark:text-[#EAE0D5] hover:bg-[#FCF9F5] dark:hover:bg-[#2C1A14] dark:hover:border-[#C68E58] dark:hover:text-[#FFD7BA] rounded-xl text-xs font-bold shadow-sm transition-colors"
+              >
+                <Filter className="w-4 h-4" />
+                فیلترها
+              </button>
+            </SortBar>
+
+            {isLoading && page === 1 ? (
+              <div className="flex justify-center items-center h-64 text-[#8C7A6B] font-bold">
+                در حال دریافت اطلاعات...
+              </div>
+            ) : error && page === 1 ? (
+              <div className="flex justify-center items-center h-64 text-rose-500 font-bold">
+                {error}
+              </div>
+            ) : (
+              <>
+                <ProductTable
+                  products={products}
+                  onDelete={handleDeleteProduct}
+                  onResetFilters={handleResetFilters}
+                />
+
+                {/* Intersection Observer Target */}
+                <div
+                  ref={observerTarget}
+                  className="w-full h-24 mt-4 flex flex-col items-center justify-center"
+                >
+                  {isFetchingNextPage && (
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="w-6 h-6 border-2 border-[#C68E58] border-t-transparent rounded-full animate-spin"></div>
+
+                      <span className="text-xs font-bold text-[#8C7A6B] dark:text-[#A1A1A1]">
+                        بارگذاری ادامه لیست...
+                      </span>
+                    </div>
+                  )}
+
+                  {!hasMore && products.length > 0 && !isLoading && (
+                    <span className="text-xs font-bold text-[#8C7A6B] dark:text-[#6A5A4F] mt-4">
+                      پایان لیست محصولات
+                    </span>
+                  )}
+                </div>
+              </>
+            )}
+          </main>
         </div>
 
-        <main className="flex-1 w-full min-w-0 space-y-6 lg:-mt-6.5">
-          <SortBar
-            initialTop="0px"
-            stickyTop="133px"
-            stickyCoverColor="#F9FAFB"
-            stickyCoverDarkColor="#190F0B"
-            stickyCoverHeight={73}
-            stickyCoverLeft={0}
-            stickyCoverRight={0}
-            stickyCoverBottom={20}
-            stickyCoverPreload={-60}
-            activeSort={activeSort}
-            onSortChange={(sort) => setActiveSort(sort as SortType)}
-            productCount={totalProductsCount}
-            options={ADMIN_SORT_OPTIONS}
-          >
-            <button
-              onClick={() => setIsMobileFilterOpen(true)}
-              className="lg:hidden flex-1 flex items-center justify-center gap-2 h-9 bg-white dark:bg-[#1A110F] border border-[#E3C3A4] dark:border-[#3A221C] text-[#C68E58] dark:text-[#EAE0D5] hover:bg-[#FCF9F5] dark:hover:bg-[#2C1A14] dark:hover:border-[#C68E58] dark:hover:text-[#FFD7BA] rounded-xl text-xs font-bold shadow-sm transition-colors"
-            >
-              <Filter className="w-4 h-4" />
-              فیلترها
-            </button>
-          </SortBar>
-
-          {isLoading && page === 1 ? (
-            <div className="flex justify-center items-center h-64 text-[#8C7A6B] font-bold">
-              در حال دریافت اطلاعات...
-            </div>
-          ) : error && page === 1 ? (
-            <div className="flex justify-center items-center h-64 text-rose-500 font-bold">
-              {error}
-            </div>
-          ) : (
-            <>
-              <ProductTable
-                products={products}
-                onDelete={handleDeleteProduct}
-                onResetFilters={handleResetFilters}
-              />
-
-              {/* Intersection Observer Target for Pagination */}
-              <div
-                ref={observerTarget}
-                className="w-full h-24 mt-4 flex flex-col items-center justify-center"
-              >
-                {isFetchingNextPage && (
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="w-6 h-6 border-2 border-[#C68E58] border-t-transparent rounded-full animate-spin"></div>
-
-                    <span className="text-xs font-bold text-[#8C7A6B] dark:text-[#A1A1A1]">
-                      بارگذاری ادامه لیست...
-                    </span>
-                  </div>
-                )}
-
-                {!hasMore && products.length > 0 && !isLoading && (
-                  <span className="text-xs font-bold text-[#8C7A6B] dark:text-[#6A5A4F] mt-4">
-                    پایان لیست محصولات
-                  </span>
-                )}
-              </div>
-            </>
-          )}
-        </main>
+        <MobileFilterDrawer
+          isOpen={isMobileFilterOpen}
+          onClose={() => setIsMobileFilterOpen(false)}
+          resultCount={totalProductsCount}
+        >
+          {FilterComponent}
+        </MobileFilterDrawer>
       </div>
-
-      <MobileFilterDrawer
-        isOpen={isMobileFilterOpen}
-        onClose={() => setIsMobileFilterOpen(false)}
-        resultCount={totalProductsCount}
-      >
-        {FilterComponent}
-      </MobileFilterDrawer>
-    </div>
+    </main>
   );
 }
 
