@@ -35,14 +35,14 @@ export function ProductTable({
     <section
       dir="rtl"
       className="
-        w-full min-w-0 overflow-hidden rounded-[24px]
+        relative z-0
+        w-full min-w-0 overflow-clip rounded-[24px]
         border border-[#E9D7C4] dark:border-[#3B2921]
         bg-[#FCF9F5] dark:bg-[#1E1511]
         shadow-[0_5px_24px_rgba(91,58,35,0.045)]
         dark:shadow-[0_5px_24px_rgba(0,0,0,0.16)]
       "
     >
-      {/* Table */}
       <div className="w-full min-w-0">
         <table className="w-full table-fixed text-right text-[10px] sm:text-xs xl:text-sm">
           <colgroup>
@@ -59,62 +59,62 @@ export function ProductTable({
           </colgroup>
 
           <thead>
-            <tr className="bg-[#F8F1E9] dark:bg-[#291C16] text-[#8C7562] dark:text-[#B9A392] font-bold border-b border-[#E9D7C4] dark:border-[#3B2921]">
-              <th className="px-2 py-4 text-right">
+            <tr className="text-[#8C7562] dark:text-[#B9A392] font-bold">
+              <th className="sticky top-0 z-20 bg-[#F8F1E9] dark:bg-[#291C16] border-b border-[#E9D7C4] dark:border-[#3B2921] px-2 py-4 text-right">
                 <div className="flex items-center gap-1.5">
                   <PackageSearch className="w-3.5 h-3.5 shrink-0 text-[#B1845E]" />
                   محصول
                 </div>
               </th>
 
-              <th className="px-1 py-4 text-center">
+              <th className="sticky top-0 z-20 bg-[#F8F1E9] dark:bg-[#291C16] border-b border-[#E9D7C4] dark:border-[#3B2921] px-1 py-4 text-center">
                 دسته‌بندی
               </th>
 
-              <th className="px-1 py-4 text-center">
+              <th className="sticky top-0 z-20 bg-[#F8F1E9] dark:bg-[#291C16] border-b border-[#E9D7C4] dark:border-[#3B2921] px-1 py-4 text-center">
                 برند
               </th>
 
-              <th className="px-1 py-4 text-center">
+              <th className="sticky top-0 z-20 bg-[#F8F1E9] dark:bg-[#291C16] border-b border-[#E9D7C4] dark:border-[#3B2921] px-1 py-4 text-center">
                 قیمت
               </th>
 
-              <th className="px-1 py-4 text-center">
+              <th className="sticky top-0 z-20 bg-[#F8F1E9] dark:bg-[#291C16] border-b border-[#E9D7C4] dark:border-[#3B2921] px-1 py-4 text-center">
                 <div className="flex items-center justify-center gap-1">
                   <Percent className="w-3 h-3 text-[#B1845E]" />
                   تخفیف
                 </div>
               </th>
 
-              <th className="px-1 py-4 text-center">
+              <th className="sticky top-0 z-20 bg-[#F8F1E9] dark:bg-[#291C16] border-b border-[#E9D7C4] dark:border-[#3B2921] px-1 py-4 text-center">
                 <div className="flex items-center justify-center gap-1">
                   <Timer className="w-3 h-3 text-[#B1845E]" />
                   زمان پیشنهاد
                 </div>
               </th>
 
-              <th className="px-1 py-4 text-center">
+              <th className="sticky top-0 z-20 bg-[#F8F1E9] dark:bg-[#291C16] border-b border-[#E9D7C4] dark:border-[#3B2921] px-1 py-4 text-center">
                 <div className="flex items-center justify-center gap-1">
                   <TrendingUp className="w-3 h-3 text-[#B1845E]" />
                   فروش
                 </div>
               </th>
 
-              <th className="px-1 py-4 text-center">
+              <th className="sticky top-0 z-20 bg-[#F8F1E9] dark:bg-[#291C16] border-b border-[#E9D7C4] dark:border-[#3B2921] px-1 py-4 text-center">
                 <div className="flex items-center justify-center gap-1">
                   <Eye className="w-3 h-3 text-[#B1845E]" />
                   بازدید
                 </div>
               </th>
 
-              <th className="px-1 py-4 text-center">
+              <th className="sticky top-0 z-20 bg-[#F8F1E9] dark:bg-[#291C16] border-b border-[#E9D7C4] dark:border-[#3B2921] px-1 py-4 text-center">
                 <div className="flex items-center justify-center gap-1">
                   <Boxes className="w-3 h-3 text-[#B1845E]" />
                   موجودی
                 </div>
               </th>
 
-              <th className="px-1 py-4 text-center">
+              <th className="sticky top-0 z-20 bg-[#F8F1E9] dark:bg-[#291C16] border-b border-[#E9D7C4] dark:border-[#3B2921] px-1 py-4 text-center">
                 عملیات
               </th>
             </tr>
@@ -213,7 +213,6 @@ function TableRow({
     pData.CategoryName ||
     "-";
 
-  // Base Data
   const basePrice = Number(
     pData.initialPrice ||
       pData.InitialPrice ||
@@ -265,7 +264,6 @@ function TableRow({
       0
   );
 
-  // Dynamic Data
   const price = selectedVariant
     ? Number(
         selectedVariant.originalPrice ||
@@ -322,7 +320,6 @@ function TableRow({
       ? Math.round(((price - newPrice) / price) * 100)
       : 0;
 
-  // Image
   let rawImage = pData.image;
 
   if (!rawImage) {
@@ -347,7 +344,6 @@ function TableRow({
         transition-colors duration-200
       "
     >
-      {/* Product */}
       <td className="px-2 py-4 align-middle">
         <div className="flex items-start gap-1.5 xl:gap-2 min-w-0">
           <div
@@ -388,7 +384,6 @@ function TableRow({
               {name}
             </span>
 
-            {/* Variants */}
             {variants.length > 0 && attributes.length > 0 && (
               <div className="flex flex-col gap-1.5 mt-0.5 min-w-0">
                 {attributes.map((attr: any, idx: number) => {
@@ -533,7 +528,6 @@ function TableRow({
         </div>
       </td>
 
-      {/* Category */}
       <td className="px-1 py-4 align-middle text-center">
         <span
           title={category}
@@ -544,7 +538,6 @@ function TableRow({
         </span>
       </td>
 
-      {/* Brand */}
       <td className="px-1 py-4 align-middle text-center">
         <span
           title={brand}
@@ -555,7 +548,6 @@ function TableRow({
         </span>
       </td>
 
-      {/* Price */}
       <td className="px-1.5 py-4 text-center align-middle">
         <div className="w-full min-w-0 flex flex-col items-center justify-center gap-1.5">
           {hasOffer ? (
@@ -603,7 +595,6 @@ function TableRow({
         </div>
       </td>
 
-      {/* Discount */}
       <td className="px-1 py-4 text-center align-middle">
         {hasOffer ? (
           <span
@@ -627,7 +618,6 @@ function TableRow({
         )}
       </td>
 
-      {/* Offer Timer */}
       <td className="px-1 py-4 text-center align-middle">
         {hasOffer ? (
           offerEndDate ? (
@@ -648,14 +638,12 @@ function TableRow({
         )}
       </td>
 
-      {/* Sales */}
       <td className="px-1 py-4 text-center align-middle">
         <span className="inline-flex items-center justify-center min-w-7 px-1.5 py-1 rounded-lg bg-[#F5EBDD] dark:bg-[#2A1D17] text-[#76563F] dark:text-[#D6B79B] text-[10px] font-black">
           {toFarsiNumber(salesVolume)}
         </span>
       </td>
 
-      {/* Views */}
       <td className="px-1 py-4 text-center align-middle">
         <span className="inline-flex items-center justify-center gap-0.5 min-w-7 px-1 py-1 rounded-lg bg-sky-50 dark:bg-sky-500/10 border border-sky-100 dark:border-sky-500/20 text-sky-700 dark:text-sky-400 text-[9px] sm:text-[10px] font-black">
           <Eye className="w-2.5 h-2.5 shrink-0" />
@@ -663,7 +651,6 @@ function TableRow({
         </span>
       </td>
 
-      {/* Stock */}
       <td className="px-1 py-4 text-center align-middle">
         {!isOutOfStock ? (
           <span className="inline-flex items-center justify-center gap-0.5 px-1.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-[9px] font-bold whitespace-nowrap">
@@ -677,7 +664,6 @@ function TableRow({
         )}
       </td>
 
-      {/* Actions */}
       <td className="px-1 py-4 text-center align-middle">
         <div className="flex items-center justify-center gap-1">
           <Link

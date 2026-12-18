@@ -1,8 +1,12 @@
 
-// app/admin/products/page.tsx
 "use client";
 
-import { useState, useRef, useEffect, Suspense } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  Suspense,
+} from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Filter } from "lucide-react";
 
@@ -78,6 +82,13 @@ const mapApiProductToClient = (p: any, index: number): Product => {
   };
 };
 
+// ============================================================================
+// Sticky Configuration
+// ============================================================================
+
+const STICKY_TOP = 96;
+const PRODUCTS_BOTTOM_GAP = 24;
+
 function ProductsPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -85,18 +96,40 @@ function ProductsPageContent() {
   const initialCategory = sanitizeNameForFilter(
     searchParams.get("category")
   );
-  const initialBrand = sanitizeNameForFilter(searchParams.get("brand"));
 
+  const initialBrand = sanitizeNameForFilter(
+    searchParams.get("brand")
+  );
+
+  // ==========================================================================
+  // Scroll References
+  // ==========================================================================
+
+  const observerTarget = useRef<HTMLDivElement>(null);
+  const sortBarRef = useRef<HTMLDivElement>(null);
+  const productsScrollRef = useRef<HTMLDivElement>(null);
+
+  const isSortBarStickyRef = useRef(false);
+
+  const [isSortBarSticky, setIsSortBarSticky] = useState(false);
+  const [sortBarHeight, setSortBarHeight] = useState(120);
+
+  // ==========================================================================
   // Pagination States
+  // ==========================================================================
+
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isFetchingNextPage, setIsFetchingNextPage] = useState(false);
 
   const PAGE_SIZE = 24;
-  const observerTarget = useRef<HTMLDivElement>(null);
 
   const [totalProductsCount, setTotalProductsCount] = useState(0);
   const [products, setProducts] = useState<Product[]>([]);
+
+  // ==========================================================================
+  // Filters
+  // ==========================================================================
 
   const [rawCategories, setRawCategories] = useState<any[]>([]);
   const [rawBrands, setRawBrands] = useState<any[]>([]);
@@ -118,15 +151,66 @@ function ProductsPageContent() {
     initialCategory ? [initialCategory] : []
   );
 
-  const [minPrice, setMinPrice] = useState<string>("");
-  const [maxPrice, setMaxPrice] = useState<string>("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [debouncedMinPrice, setDebouncedMinPrice] = useState("");
   const [debouncedMaxPrice, setDebouncedMaxPrice] = useState("");
 
   const [activeSort, setActiveSort] = useState<SortType>("newest");
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
-  // 1. Fetch Categories and Brands ONLY ONCE on Mount
+  // ==========================================================================
+  // Detect Sticky State + Measure SortBar
+  // ==========================================================================
+
+  useEffect(() => {
+    const sortBar = sortBarRef.current;
+
+    if (!sortBar) return;
+
+    const updateStickyState = () => {
+      const rect = sortBar.getBoundingClientRect();
+
+      const sticky =
+        rect.top <= STICKY_TOP + 1 &&
+        rect.bottom > STICKY_TOP + 1;
+
+      if (sticky !== isSortBarStickyRef.current) {
+        isSortBarStickyRef.current = sticky;
+        setIsSortBarSticky(sticky);
+      }
+
+      const height = sortBar.offsetHeight;
+
+      if (height > 0) {
+        setSortBarHeight((previous) =>
+          previous !== height ? height : previous
+        );
+      }
+    };
+
+    updateStickyState();
+
+    window.addEventListener("scroll", updateStickyState, {
+      passive: true,
+    });
+
+    window.addEventListener("resize", updateStickyState);
+
+    const resizeObserver = new ResizeObserver(updateStickyState);
+    resizeObserver.observe(sortBar);
+
+    return () => {
+      window.removeEventListener("scroll", updateStickyState);
+      window.removeEventListener("resize", updateStickyState);
+      resizeObserver.disconnect();
+    };
+  }, []);
+
+  // ==========================================================================
+  // Fetch Categories and Brands
+  // ==========================================================================
+
   useEffect(() => {
     const fetchFilters = async () => {
       try {
@@ -164,7 +248,10 @@ function ProductsPageContent() {
     fetchFilters();
   }, []);
 
-  // 2. Debouncing inputs
+  // ==========================================================================
+  // Debouncing
+  // ==========================================================================
+
   useEffect(() => {
     const timerId = setTimeout(() => {
       setDebouncedSearch(searchQuery);
@@ -175,7 +262,10 @@ function ProductsPageContent() {
     return () => clearTimeout(timerId);
   }, [searchQuery, minPrice, maxPrice]);
 
-  // 3. Reset page to 1 if any filter changes
+  // ==========================================================================
+  // Reset Pagination When Filters Change
+  // ==========================================================================
+
   useEffect(() => {
     setPage(1);
   }, [
@@ -186,6 +276,10 @@ function ProductsPageContent() {
     selectedCategories,
     selectedBrands,
   ]);
+
+  // ==========================================================================
+  // Sort Parameters
+  // ==========================================================================
 
   const getSortParams = (sort: SortType) => {
     switch (sort) {
@@ -201,7 +295,10 @@ function ProductsPageContent() {
     }
   };
 
-  // 4. Fetch Products whenever page or filters change
+  // ==========================================================================
+  // Fetch Products
+  // ==========================================================================
+
   useEffect(() => {
     let ignore = false;
 
@@ -269,6 +366,10 @@ function ProductsPageContent() {
 
         if (page === 1) {
           setProducts(mappedProducts);
+
+          if (productsScrollRef.current) {
+            productsScrollRef.current.scrollTop = 0;
+          }
         } else {
           setProducts((prev) => [...prev, ...mappedProducts]);
         }
@@ -313,10 +414,15 @@ function ProductsPageContent() {
     router,
   ]);
 
-  // 5. Intersection Observer setup
+  // ==========================================================================
+  // Infinite Scroll - Products Scroll Container
+  // ==========================================================================
+
   useEffect(() => {
+    const root = productsScrollRef.current;
     const target = observerTarget.current;
-    if (!target) return;
+
+    if (!root || !target) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -326,18 +432,26 @@ function ProductsPageContent() {
           !isLoading &&
           !isFetchingNextPage
         ) {
-          setPage((p) => p + 1);
+          setPage((currentPage) => currentPage + 1);
         }
       },
-      { threshold: 0.1 }
+      {
+        root,
+        threshold: 0.1,
+        rootMargin: "0px 0px 350px 0px",
+      }
     );
 
     observer.observe(target);
 
     return () => {
-      observer.unobserve(target);
+      observer.disconnect();
     };
   }, [hasMore, isLoading, isFetchingNextPage]);
+
+  // ==========================================================================
+  // Filter Handlers
+  // ==========================================================================
 
   const toggleBrand = (brand: string) => {
     setSelectedBrands((prev) =>
@@ -370,6 +484,10 @@ function ProductsPageContent() {
     router.replace("/admin/products", { scroll: false });
   };
 
+  // ==========================================================================
+  // Delete Product
+  // ==========================================================================
+
   const handleDeleteProduct = async (id: number) => {
     if (confirm("آیا از حذف این محصول اطمینان دارید؟")) {
       try {
@@ -388,6 +506,10 @@ function ProductsPageContent() {
       }
     }
   };
+
+  // ==========================================================================
+  // Filter Sidebar
+  // ==========================================================================
 
   const FilterComponent = (
     <FilterSideBar
@@ -409,27 +531,29 @@ function ProductsPageContent() {
     />
   );
 
+  // ==========================================================================
+  // Render
+  // ==========================================================================
+
   return (
     <main
       dir="rtl"
       className="min-h-screen w-full pb-10 text-[#4A3022] dark:text-[#EAE0D5]"
     >
-      {/* استفاده از تمام عرض مفید صفحه */}
       <div className="mx-auto w-full max-w-none px-3 sm:px-4 xl:px-5 2xl:px-7 py-8 md:py-12 animate-in fade-in duration-500">
         <ProductsHeader />
 
         <div className="flex flex-col lg:flex-row gap-4 xl:gap-5 items-start">
           {/* Sticky Filters - Desktop */}
-          <div className="hidden lg:block w-[230px] xl:w-[250px] 2xl:w-[270px] shrink-0 self-start sticky top-[134px] h-fit [&>aside]:!static">
+          <div className="hidden lg:block w-[230px] xl:w-[250px] 2xl:w-[270px] shrink-0 self-start sticky top-[96px] h-fit [&>aside]:!static">
             {FilterComponent}
           </div>
 
           {/* Products Content */}
-          <main className="flex-1 w-full min-w-0 space-y-6 lg:-mt-6">
+          <main className="relative isolate flex-1 w-full min-w-0">
             <SortBar
-              stickyTop="134px"
-              stickyCoverColor="#FCF9F5"
-              stickyCoverDarkColor="#190F0B"
+              stickyRef={sortBarRef}
+              stickyTop="96px"
               activeSort={activeSort}
               onSortChange={(sort) => setActiveSort(sort as SortType)}
               productCount={totalProductsCount}
@@ -444,45 +568,67 @@ function ProductsPageContent() {
               </button>
             </SortBar>
 
-            {isLoading && page === 1 ? (
-              <div className="flex justify-center items-center h-64 text-[#8C7A6B] font-bold">
-                در حال دریافت اطلاعات...
-              </div>
-            ) : error && page === 1 ? (
-              <div className="flex justify-center items-center h-64 text-rose-500 font-bold">
-                {error}
-              </div>
-            ) : (
-              <>
-                <ProductTable
-                  products={products}
-                  onDelete={handleDeleteProduct}
-                  onResetFilters={handleResetFilters}
-                />
-
-                {/* Intersection Observer Target */}
-                <div
-                  ref={observerTarget}
-                  className="w-full h-24 mt-4 flex flex-col items-center justify-center"
-                >
-                  {isFetchingNextPage && (
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="w-6 h-6 border-2 border-[#C68E58] border-t-transparent rounded-full animate-spin"></div>
-
-                      <span className="text-xs font-bold text-[#8C7A6B] dark:text-[#A1A1A1]">
-                        بارگذاری ادامه لیست...
-                      </span>
-                    </div>
-                  )}
-
-                  {!hasMore && products.length > 0 && !isLoading && (
-                    <span className="text-xs font-bold text-[#8C7A6B] dark:text-[#6A5A4F] mt-4">
-                      پایان لیست محصولات
-                    </span>
-                  )}
+            {/* Products Scroll Area */}
+            <div
+              ref={productsScrollRef}
+              className="
+                w-full min-w-0
+                rounded-[24px]
+                scrollbar-thin
+                scrollbar-thumb-[#C68E58]/40
+                scrollbar-track-transparent
+              "
+              style={{
+                height: `calc(100dvh - ${STICKY_TOP + sortBarHeight + PRODUCTS_BOTTOM_GAP}px)`,
+                minHeight: "280px",
+                overflowY: isSortBarSticky ? "auto" : "hidden",
+                overflowX: "hidden",
+                scrollbarGutter: "stable",
+                overscrollBehaviorY: isFetchingNextPage
+                  ? "contain"
+                  : "auto",
+              }}
+            >
+              {isLoading && page === 1 ? (
+                <div className="flex justify-center items-center h-64 text-[#8C7A6B] font-bold">
+                  در حال دریافت اطلاعات...
                 </div>
-              </>
-            )}
+              ) : error && page === 1 ? (
+                <div className="flex justify-center items-center h-64 text-rose-500 font-bold">
+                  {error}
+                </div>
+              ) : (
+                <>
+                  <ProductTable
+                    products={products}
+                    onDelete={handleDeleteProduct}
+                    onResetFilters={handleResetFilters}
+                  />
+
+                  {/* Intersection Observer Target */}
+                  <div
+                    ref={observerTarget}
+                    className="w-full h-24 mt-4 flex flex-col items-center justify-center"
+                  >
+                    {isFetchingNextPage && (
+                      <div className="flex flex-col items-center gap-3">
+                        <div className="w-6 h-6 border-2 border-[#C68E58] border-t-transparent rounded-full animate-spin"></div>
+
+                        <span className="text-xs font-bold text-[#8C7A6B] dark:text-[#A1A1A1]">
+                          بارگذاری ادامه لیست...
+                        </span>
+                      </div>
+                    )}
+
+                    {!hasMore && products.length > 0 && !isLoading && (
+                      <span className="text-xs font-bold text-[#8C7A6B] dark:text-[#6A5A4F] mt-4">
+                        پایان لیست محصولات
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
           </main>
         </div>
 
