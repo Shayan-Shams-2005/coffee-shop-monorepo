@@ -558,7 +558,7 @@ function TableRow({
                   font-black text-rose-600 dark:text-rose-400
                   text-[10px] sm:text-[11px] xl:text-xs
                   leading-5 tabular-nums
-                  break-words [overflow-wrap:anywhere]
+                  [overflow-wrap:anywhere]
                 "
                 dir="rtl"
               >
@@ -571,7 +571,7 @@ function TableRow({
                   text-[#A18B79] dark:text-[#8D7969]
                   line-through text-[9px] sm:text-[10px]
                   font-bold leading-4 tabular-nums
-                  break-words [overflow-wrap:anywhere]
+                  [overflow-wrap:anywhere]
                 "
                 dir="rtl"
               >
@@ -585,7 +585,7 @@ function TableRow({
                 font-black text-[#4A3022] dark:text-[#E0AD7D]
                 text-[10px] sm:text-[11px] xl:text-xs
                 leading-5 tabular-nums
-                break-words [overflow-wrap:anywhere]
+                [overflow-wrap:anywhere]
               "
               dir="rtl"
             >
