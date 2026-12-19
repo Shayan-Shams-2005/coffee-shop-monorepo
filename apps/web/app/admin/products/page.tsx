@@ -21,7 +21,7 @@ import { MobileFilterDrawer } from "./components/MobileFilterDrawer";
 import { ProductApi, CategoryApi, BrandApi } from "./api";
 
 // ============================================================================
-// Data Mapping Utility
+// Data Mapping
 // ============================================================================
 
 const mapApiProductToClient = (p: any, index: number): Product => {
@@ -87,6 +87,7 @@ const mapApiProductToClient = (p: any, index: number): Product => {
 // ============================================================================
 
 const STICKY_TOP = 96;
+const PRODUCTS_TOP_GAP = 44;
 const PRODUCTS_BOTTOM_GAP = 24;
 
 function ProductsPageContent() {
@@ -102,12 +103,13 @@ function ProductsPageContent() {
   );
 
   // ==========================================================================
-  // Scroll References
+  // Refs and Sticky State
   // ==========================================================================
 
   const observerTarget = useRef<HTMLDivElement>(null);
   const sortBarRef = useRef<HTMLDivElement>(null);
   const productsScrollRef = useRef<HTMLDivElement>(null);
+  const filterSidebarRef = useRef<HTMLDivElement>(null);
 
   const isSortBarStickyRef = useRef(false);
 
@@ -115,7 +117,7 @@ function ProductsPageContent() {
   const [sortBarHeight, setSortBarHeight] = useState(120);
 
   // ==========================================================================
-  // Pagination States
+  // Pagination
   // ==========================================================================
 
   const [page, setPage] = useState(1);
@@ -133,6 +135,7 @@ function ProductsPageContent() {
 
   const [rawCategories, setRawCategories] = useState<any[]>([]);
   const [rawBrands, setRawBrands] = useState<any[]>([]);
+
   const [availableCategories, setAvailableCategories] = useState<string[]>([]);
   const [availableBrands, setAvailableBrands] = useState<string[]>([]);
 
@@ -153,6 +156,7 @@ function ProductsPageContent() {
 
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+
   const [debouncedMinPrice, setDebouncedMinPrice] = useState("");
   const [debouncedMaxPrice, setDebouncedMaxPrice] = useState("");
 
@@ -160,7 +164,7 @@ function ProductsPageContent() {
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   // ==========================================================================
-  // Detect Sticky State + Measure SortBar
+  // Detect SortBar Sticky State and Height
   // ==========================================================================
 
   useEffect(() => {
@@ -204,6 +208,139 @@ function ProductsPageContent() {
       window.removeEventListener("scroll", updateStickyState);
       window.removeEventListener("resize", updateStickyState);
       resizeObserver.disconnect();
+    };
+  }, []);
+
+  // ==========================================================================
+  // Smart Scroll Control: Filters + Products
+  // ==========================================================================
+
+  useEffect(() => {
+    const transferScrollToPage = (event: WheelEvent) => {
+      if (!event.cancelable) return;
+
+      event.preventDefault();
+
+      window.scrollBy({
+        top: event.deltaY,
+        left: 0,
+        behavior: "auto",
+      });
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      const target = event.target;
+
+      // ----------------------------------------------------------------------
+      // Filter Sidebar Scroll
+      // ----------------------------------------------------------------------
+
+      const filterSidebar = filterSidebarRef.current;
+
+      if (
+        filterSidebar &&
+        target instanceof Node &&
+        filterSidebar.contains(target)
+      ) {
+        let scrollElement: HTMLElement | null =
+          target instanceof HTMLElement
+            ? target
+            : target.parentElement;
+
+        // پیدا کردن نزدیک‌ترین عنصر اسکرول‌پذیر
+        while (
+          scrollElement &&
+          scrollElement !== filterSidebar &&
+          scrollElement.scrollHeight <=
+            scrollElement.clientHeight + 1
+        ) {
+          scrollElement = scrollElement.parentElement;
+        }
+
+        // اگر هیچ اسکرول داخلی وجود نداشت،
+        // اسکرول به صفحه اصلی منتقل شود.
+        if (
+          !scrollElement ||
+          scrollElement.scrollHeight <=
+            scrollElement.clientHeight + 1
+        ) {
+          transferScrollToPage(event);
+          return;
+        }
+
+        const atTop = scrollElement.scrollTop <= 1;
+
+        const atBottom =
+          scrollElement.scrollTop +
+            scrollElement.clientHeight >=
+          scrollElement.scrollHeight - 1;
+
+        // ابتدای فیلترها و حرکت رو به بالا
+        if (event.deltaY < 0 && atTop) {
+          transferScrollToPage(event);
+          return;
+        }
+
+        // انتهای فیلترها و حرکت رو به پایین
+        if (event.deltaY > 0 && atBottom) {
+          transferScrollToPage(event);
+          return;
+        }
+
+        return;
+      }
+
+      // ----------------------------------------------------------------------
+      // Product List Scroll
+      // ----------------------------------------------------------------------
+
+      if (!isSortBarStickyRef.current) return;
+
+      const productsContainer = productsScrollRef.current;
+
+      if (!productsContainer) return;
+
+      const isInsideProducts =
+        target instanceof Node &&
+        productsContainer.contains(target);
+
+      // خارج از محصولات، اسکرول صفحه اصلی آزاد است.
+      if (!isInsideProducts) return;
+
+      const scrollTop = productsContainer.scrollTop;
+
+      const maxScroll = Math.max(
+        0,
+        productsContainer.scrollHeight -
+          productsContainer.clientHeight
+      );
+
+      // ابتدای محصولات: انتقال اسکرول رو به بالا به صفحه اصلی
+      if (event.deltaY < 0 && scrollTop <= 1) {
+        transferScrollToPage(event);
+        return;
+      }
+
+      // انتهای محصولات: جلوگیری از اسکرول رو به پایین صفحه
+      if (
+        event.deltaY > 0 &&
+        scrollTop >= maxScroll - 1
+      ) {
+        if (event.cancelable) {
+          event.preventDefault();
+        }
+
+        return;
+      }
+    };
+
+    window.addEventListener("wheel", handleWheel, {
+      passive: false,
+      capture: true,
+    });
+
+    return () => {
+      window.removeEventListener("wheel", handleWheel, true);
     };
   }, []);
 
@@ -263,7 +400,7 @@ function ProductsPageContent() {
   }, [searchQuery, minPrice, maxPrice]);
 
   // ==========================================================================
-  // Reset Pagination When Filters Change
+  // Reset Pagination on Filter Changes
   // ==========================================================================
 
   useEffect(() => {
@@ -415,7 +552,7 @@ function ProductsPageContent() {
   ]);
 
   // ==========================================================================
-  // Infinite Scroll - Products Scroll Container
+  // Infinite Scroll
   // ==========================================================================
 
   useEffect(() => {
@@ -538,14 +675,17 @@ function ProductsPageContent() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen w-full pb-10 text-[#4A3022] dark:text-[#EAE0D5]"
+      className="w-full min-h-0 pb-10 text-[#4A3022] dark:text-[#EAE0D5]"
     >
-      <div className="mx-auto w-full max-w-none px-3 sm:px-4 xl:px-5 2xl:px-7 py-8 md:py-12 animate-in fade-in duration-500">
+      <div className="mx-auto w-full max-w-none px-3 sm:px-4 xl:px-5 2xl:px-7 pt-8 md:pt-12 pb-0 animate-in fade-in duration-500">
         <ProductsHeader />
 
         <div className="flex flex-col lg:flex-row gap-4 xl:gap-5 items-start">
-          {/* Sticky Filters - Desktop */}
-          <div className="hidden lg:block w-[230px] xl:w-[250px] 2xl:w-[270px] shrink-0 self-start sticky top-[96px] h-fit [&>aside]:!static">
+          {/* Desktop Filter Sidebar */}
+          <div
+            ref={filterSidebarRef}
+            className="hidden lg:block w-[230px] xl:w-[250px] 2xl:w-[270px] shrink-0 self-start sticky top-[96px] h-fit [&>aside]:!static"
+          >
             {FilterComponent}
           </div>
 
@@ -579,12 +719,17 @@ function ProductsPageContent() {
                 scrollbar-track-transparent
               "
               style={{
-                height: `calc(100dvh - ${STICKY_TOP + sortBarHeight + PRODUCTS_BOTTOM_GAP}px)`,
+                height: `calc(100dvh - ${
+                  STICKY_TOP +
+                  sortBarHeight +
+                  PRODUCTS_TOP_GAP +
+                  PRODUCTS_BOTTOM_GAP
+                }px)`,
                 minHeight: "280px",
-                overflowY: isSortBarSticky ? "auto" : "hidden",
+                overflowY: "auto",
                 overflowX: "hidden",
                 scrollbarGutter: "stable",
-                overscrollBehaviorY: isFetchingNextPage
+                overscrollBehaviorY: isSortBarSticky
                   ? "contain"
                   : "auto",
               }}
@@ -605,7 +750,6 @@ function ProductsPageContent() {
                     onResetFilters={handleResetFilters}
                   />
 
-                  {/* Intersection Observer Target */}
                   <div
                     ref={observerTarget}
                     className="w-full h-24 mt-4 flex flex-col items-center justify-center"
@@ -643,6 +787,10 @@ function ProductsPageContent() {
     </main>
   );
 }
+
+// ============================================================================
+// Page
+// ============================================================================
 
 export default function AdminProductsPage() {
   const [isMounted, setIsMounted] = useState(false);

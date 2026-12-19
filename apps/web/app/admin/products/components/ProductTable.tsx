@@ -36,7 +36,7 @@ export function ProductTable({
       dir="rtl"
       className="
         relative z-0
-        w-full min-w-0 overflow-clip rounded-[24px]
+        w-full min-w-0 overflow-visible rounded-[24px]
         border border-[#E9D7C4] dark:border-[#3B2921]
         bg-[#FCF9F5] dark:bg-[#1E1511]
         shadow-[0_5px_24px_rgba(91,58,35,0.045)]
@@ -44,7 +44,7 @@ export function ProductTable({
       "
     >
       <div className="w-full min-w-0">
-        <table className="w-full table-fixed text-right text-[10px] sm:text-xs xl:text-sm">
+        <table className="w-full table-fixed border-separate border-spacing-0 text-right text-[10px] sm:text-xs xl:text-sm">
           <colgroup>
             <col className="w-[21%]" />
             <col className="w-[8%]" />
