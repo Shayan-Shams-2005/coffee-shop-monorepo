@@ -1,6 +1,12 @@
-// app/admin/products/edit/components/EditProductHeader.tsx
+
 import Link from "next/link";
-import { Save, ArrowRight, Loader2, Plus } from "lucide-react";
+import {
+  Save,
+  ArrowRight,
+  Loader2,
+  Plus,
+  Package,
+} from "lucide-react";
 
 interface EditProductHeaderProps {
   productTitle: string;
@@ -8,64 +14,78 @@ interface EditProductHeaderProps {
   isEditMode?: boolean;
 }
 
-export function EditProductHeader({ 
-  productTitle, 
-  isSaving = false, 
-  isEditMode = true 
+export function EditProductHeader({
+  productTitle,
+  isSaving = false,
+  isEditMode = true,
 }: EditProductHeaderProps) {
-  
-  // 🚀 CLEAN CODE: Extract long class strings into readable variables
-  const buttonBaseClasses = "w-full sm:w-auto flex items-center justify-center gap-2 text-white px-8 py-3.5 rounded-2xl text-sm font-bold shadow-[0_4px_15px_rgba(198,142,88,0.25)] dark:shadow-none transition-all";
-  
-  const buttonStateClasses = isSaving 
-    ? "bg-[#A87242] dark:bg-[#633E29] cursor-not-allowed opacity-80" 
-    : "bg-[#C68E58] hover:bg-[#A87242] dark:bg-[#7D4F35] dark:hover:bg-[#633E29] active:scale-95 hover:-translate-y-0.5";
+  const buttonBaseClasses =
+    "w-full sm:w-auto min-h-[46px] flex items-center justify-center gap-2 px-6 sm:px-7 rounded-xl text-sm font-extrabold transition-all duration-200";
+
+  const buttonStateClasses = isSaving
+    ? "bg-[#A87242] dark:bg-[#633E29] cursor-not-allowed opacity-75 text-white"
+    : "bg-[#C68E58] hover:bg-[#AE7748] dark:bg-[#94613F] dark:hover:bg-[#AD7952] text-white shadow-[0_5px_16px_rgba(174,119,72,0.22)] hover:shadow-[0_7px_20px_rgba(174,119,72,0.30)] active:scale-[0.98]";
 
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#FCF9F5] dark:bg-[#1A0F0C] p-4 sm:p-5 rounded-[2rem] border border-[#E3C3A4]/60 dark:border-[#3c2317] shadow-[0_4px_20px_rgba(198,142,88,0.03)] dark:shadow-none sticky top-4 z-30 transition-all">
-      
-      <div className="flex items-center gap-4">
-        <Link 
-          href="/admin/products" 
-          aria-label="بازگشت به لیست محصولات" // 🚀 A11Y improvement
-          className="p-3 bg-white dark:bg-[#231511] text-[#8C7A6B] dark:text-[#EAE0D5] hover:text-[#C68E58] dark:hover:text-[#C68E58] hover:bg-[#F5EFE6] rounded-2xl transition-all border border-[#E3C3A4]/60 dark:border-[#3c2317]"
-        >
-          <ArrowRight className="w-5 h-5" />
-        </Link>
-        
-        <div>
-          <h1 className="text-xl font-black text-[#4A3022] dark:text-[#EAE0D5] transition-colors">
-            {isEditMode ? "ویرایش محصول" : "افزودن محصول"}
-          </h1>
-          {isEditMode && productTitle && (
-            <p className="text-xs font-medium text-[#8C7A6B] mt-1 hidden sm:block">
-              {productTitle}
-            </p>
-          )}
-        </div>
-      </div>
+    <div className="sticky top-3 z-30">
+      <div className="relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/95 dark:bg-[#211510]/95 backdrop-blur-xl p-4 sm:px-5 sm:py-4 rounded-[22px] border border-[#E8D5C1] dark:border-[#43291D] shadow-[0_5px_24px_rgba(74,48,34,0.06)] dark:shadow-[0_5px_24px_rgba(0,0,0,0.15)]">
+        <div className="absolute top-0 right-0 w-1 h-full bg-[#C68E58]" />
 
-      {/* 🚀 Much cleaner JSX here */}
-      <button 
-        type="submit" 
-        disabled={isSaving}
-        className={`${buttonBaseClasses} ${buttonStateClasses}`}
-      >
-        {isSaving ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin" /> در حال پردازش...
-          </>
-        ) : isEditMode ? (
-          <>
-            <Save className="w-4 h-4" /> ذخیره تغییرات
-          </>
-        ) : (
-          <>
-            <Plus className="w-4 h-4" /> افزودن محصول
-          </>
-        )}
-      </button>
-      
+        <div className="flex items-center gap-3 min-w-0">
+          <Link
+            href="/admin/products"
+            aria-label="بازگشت به لیست محصولات"
+            className="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl bg-[#FAF5EE] dark:bg-[#302017] border border-[#E8D5C1] dark:border-[#4A2E20] text-[#8C7A6B] dark:text-[#C6A68D] hover:text-[#C68E58] hover:border-[#C68E58] hover:bg-[#F5EBDD] dark:hover:bg-[#3B261B] transition-all"
+          >
+            <ArrowRight className="w-5 h-5" />
+          </Link>
+
+          <div className="w-11 h-11 shrink-0 hidden sm:flex items-center justify-center rounded-xl bg-[#F5EBDD] dark:bg-[#352219] text-[#B47C4E] dark:text-[#D5A476]">
+            {isEditMode ? (
+              <Package className="w-5 h-5" />
+            ) : (
+              <Plus className="w-5 h-5" />
+            )}
+          </div>
+
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-black text-[#4A3022] dark:text-[#F1E5D9]">
+              {isEditMode ? "ویرایش محصول" : "افزودن محصول"}
+            </h1>
+
+            <p className="text-[11px] sm:text-xs font-medium text-[#9A8879] dark:text-[#A99585] mt-1 truncate max-w-[220px] sm:max-w-[400px]">
+              {isEditMode && productTitle
+                ? productTitle
+                : isEditMode
+                  ? "اطلاعات و مشخصات محصول را ویرایش کنید"
+                  : "اطلاعات محصول جدید را وارد کنید"}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={isSaving}
+          className={`${buttonBaseClasses} ${buttonStateClasses}`}
+        >
+          {isSaving ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              در حال ذخیره...
+            </>
+          ) : isEditMode ? (
+            <>
+              <Save className="w-4 h-4" />
+              ذخیره تغییرات
+            </>
+          ) : (
+            <>
+              <Plus className="w-4 h-4" />
+              افزودن محصول
+            </>
+          )}
+        </button>
+      </div>
     </div>
   );
 }

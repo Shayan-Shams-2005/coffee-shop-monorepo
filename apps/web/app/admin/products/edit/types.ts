@@ -1,16 +1,39 @@
-// app/admin/products/edit/types.ts
+
+export interface ProductOption {
+  id: string;
+  name: string;
+}
 
 export interface OptionGroup {
+  id: string;
   name: string;
-  options: string[];
+  options: ProductOption[];
+}
+
+export interface VariantSelection {
+  groupId: string;
+  optionId: string;
 }
 
 export interface ProductVariant {
+  id: string;
+
+  // ترکیب انتخاب‌ها
   combo: string;
+  selections: VariantSelection[];
+
+  // اطلاعات فروش
   price: number;
   newPrice: number;
   stock: number;
   sku: string;
+
+  // تخفیف مستقل برای هر ترکیب
+  hasOffer: boolean;
+  offerEndDate?: string;
+
+  // امکان غیرفعال‌کردن ترکیب
+  isActive: boolean;
 }
 
 export interface ProductSpec {
@@ -23,20 +46,18 @@ export interface ProductFormData {
   description: string;
   category: string;
   brand: string;
+
   basePrice: number;
   salePrice: number;
   stock: number;
-  
-  // Sale toggles and timer
+
   hasInfiniteSale: boolean;
   hasTimerSale: boolean;
   saleEndDate: string;
-  
-  // Media
+
   mainImage: string;
-  galleryFiles: string[]; 
-  
-  // Advanced features
+  galleryFiles: string[];
+
   optionGroups: OptionGroup[];
   variants: ProductVariant[];
   specs: ProductSpec[];
