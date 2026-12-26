@@ -1,3 +1,4 @@
+
 {
   "name": "coffee-shop-monorepo",
   "private": true,
@@ -19,7 +20,7 @@
   "devEngines": {
     "packageManager": {
       "name": "npm",
-      "version": "^11.19.0"
+      "version": "^11.6.0"
     }
   },
   "workspaces": [
