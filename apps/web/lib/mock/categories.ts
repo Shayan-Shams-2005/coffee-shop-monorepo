@@ -1,4 +1,3 @@
-// lib/mock/categories.ts
 
 export const categories = [
   { id: "all", title: "همه محصولات" },
