@@ -137,6 +137,7 @@ function generateCombinations(groups: OptionGroup[]) {
     }
 
     const group = validGroups[groupIndex];
+    if (!group) return;
 
     for (const option of group.options) {
       build(
@@ -442,11 +443,11 @@ export function VariantPricingSection({
   `;
 
   const groupTitleInputClasses = `
-    w-full h-8
+    w-full h-9
     bg-white dark:bg-[#1A110D]
     border border-[#E6D5C2] dark:border-[#43291D]
-    rounded-lg px-2.5
-    text-[11px] font-medium
+    rounded-lg px-3
+    text-sm font-semibold
     text-[#493326] dark:text-[#EAE0D5]
     placeholder:text-[#B7A391] dark:placeholder:text-[#766052]
     outline-none transition-all duration-200
@@ -560,8 +561,8 @@ export function VariantPricingSection({
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                 </div>
 
-                <div className="w-full max-w-[250px] min-w-0">
-                  <label className="block text-[10px] font-extrabold text-[#806C5C] dark:text-[#B49B86] mb-1">
+                <div className="w-full max-w-[280px] min-w-0">
+                  <label className="block text-xs font-extrabold text-[#806C5C] dark:text-[#B49B86] mb-1.5">
                     عنوان گروه تنوع
                   </label>
 
@@ -592,11 +593,11 @@ export function VariantPricingSection({
             <div className="p-3 sm:p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-0.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-[#8F7D6D] dark:text-[#A99585]">
+                  <span className="text-xs font-bold text-[#8F7D6D] dark:text-[#A99585]">
                     گزینه‌های این گروه
                   </span>
 
-                  <span className="text-[10px] font-black text-[#A87242] dark:text-[#D5A476]">
+                  <span className="text-xs font-black text-[#A87242] dark:text-[#D5A476]">
                     {group.options.length.toLocaleString("fa-IR")} /{" "}
                     {MAX_OPTIONS_PER_GROUP.toLocaleString("fa-IR")}
                   </span>
@@ -606,7 +607,7 @@ export function VariantPricingSection({
                   <button
                     type="button"
                     onClick={() => addOption(group.id)}
-                    className="min-h-[30px] px-2.5 flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#BD8B60]/60 hover:border-[#B77A4B] bg-[#F8F1E8] hover:bg-[#F1E5D8] dark:bg-[#211510] dark:hover:bg-[#38241A] text-[#A87242] dark:text-[#D5A476] text-[10px] font-extrabold transition-all"
+                    className="min-h-9 px-3 flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#BD8B60]/60 hover:border-[#B77A4B] bg-[#F8F1E8] hover:bg-[#F1E5D8] dark:bg-[#211510] dark:hover:bg-[#38241A] text-[#A87242] dark:text-[#D5A476] text-xs font-extrabold transition-all"
                   >
                     <Plus className="w-3 h-3" />
                     افزودن گزینه
@@ -614,14 +615,14 @@ export function VariantPricingSection({
                 )}
               </div>
 
-              {/* Options: 3 columns */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {/* Options: wider fields for text values */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {group.options.map((option, optionIdx) => (
                   <div
                     key={option.id}
                     className="min-w-0 flex items-center gap-2 p-2 rounded-xl bg-[#FFFCF8] dark:bg-[#211510] border border-[#EADDCF] dark:border-[#43291D]"
                   >
-                    <span className="w-7 h-8 shrink-0 rounded-lg flex items-center justify-center bg-gradient-to-br from-[#F0DFCC] to-[#E4C9AC] dark:from-[#493322] dark:to-[#352219] border border-[#E2C8AA] dark:border-[#543725] text-[#805536] dark:text-[#D5A476] text-[10px] font-black">
+                    <span className="w-6 h-7 shrink-0 rounded-md flex items-center justify-center bg-gradient-to-br from-[#F0DFCC] to-[#E4C9AC] dark:from-[#493322] dark:to-[#352219] border border-[#E2C8AA] dark:border-[#543725] text-[#805536] dark:text-[#D5A476] text-[10px] font-black">
                       {optionIdx + 1}
                     </span>
 
@@ -638,11 +639,11 @@ export function VariantPricingSection({
                         )
                       }
                       className="
-                        min-w-0 flex-1 w-full h-8
+                        min-w-0 flex-1 w-full h-9
                         bg-white dark:bg-[#1A110D]
                         border border-[#E6D5C2] dark:border-[#43291D]
-                        rounded-lg px-2
-                        text-[11px] font-medium
+                        rounded-lg px-3
+                        text-sm font-semibold
                         text-[#493326] dark:text-[#EAE0D5]
                         placeholder:text-[#B7A391] dark:placeholder:text-[#766052]
                         outline-none transition-all
@@ -661,7 +662,7 @@ export function VariantPricingSection({
                       title="حذف گزینه"
                       className="w-7 h-8 shrink-0 flex items-center justify-center rounded-lg text-[#C45B54] hover:bg-[#FCEAE8] dark:hover:bg-[#3D211D] transition-all"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-3 h-3" />
                     </button>
                   </div>
                 ))}
@@ -801,7 +802,7 @@ export function VariantPricingSection({
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                         <div>
                           <label className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#4A3022] dark:text-[#EAE0D5] mb-1.5">
                             <Wallet className="w-3 h-3 text-[#B47C4E]" />
@@ -846,26 +847,6 @@ export function VariantPricingSection({
                                   event.target.value,
                                   1000000000
                                 ),
-                              })
-                            }
-                            className={`${compactInputClasses} !text-left`}
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-[10px] font-extrabold text-[#4A3022] dark:text-[#EAE0D5] mb-1.5">
-                            کد SKU
-                          </label>
-
-                          <input
-                            type="text"
-                            dir="ltr"
-                            disabled={!variant.isActive}
-                            value={variant.sku}
-                            placeholder="مثلاً NC-001"
-                            onChange={(event) =>
-                              updateVariant(variant.id, {
-                                sku: event.target.value,
                               })
                             }
                             className={`${compactInputClasses} !text-left`}
