@@ -1,18 +1,21 @@
 
 import { AuthApi } from "../../login/api";
 
-// انتخاب خودکار آدرس API بر اساس محیط اجرا
+// انتخاب آدرس API بر اساس محیط اجرا
 const API_BASE_URL = (
   process.env.NODE_ENV === "development"
     ? "http://localhost:5103"
     : "https://api.neocoffeelab.ir"
 ).replace(/\/+$/, "");
 
-// درخواست همراه با احراز هویت
+// ==========================================
+// درخواست‌های احراز هویت‌شده
+// ==========================================
+
 const fetchWithAuth = async (
   url: string,
   options: RequestInit = {}
-) => {
+): Promise<Response> => {
   const sendRequest = async () => {
     const headers = new Headers(options.headers);
 
@@ -31,165 +34,172 @@ const fetchWithAuth = async (
     });
   };
 
-  let res = await sendRequest();
+  let response = await sendRequest();
 
-  if (res.status === 401) {
+  if (response.status === 401) {
     try {
       await AuthApi.refreshToken();
-      res = await sendRequest();
-    } catch (error) {
+      response = await sendRequest();
+    } catch {
       throw new Error("SESSION_EXPIRED");
     }
   }
 
-  return res;
+  return response;
 };
 
+// ==========================================
+// پارامترهای جستجوی محصولات
+// ==========================================
+
 export interface AdminSearchProductsParams {
-  search?: string;
-  categoryId?: number;
-  brandId?: number;
-  minPrice?: number;
-  maxPrice?: number;
-  sortBy?: string;
-  sortOrder?: string;
-  page?: number;
-  pageSize?: number;
+  [key: string]: string | number | boolean | null | undefined;
 }
 
+// ==========================================
+// Product API
+// ==========================================
+
 export const ProductApi = {
-  // تبدیل مسیر تصاویر به آدرس قابل استفاده در مرورگر
-  getImageUrl: (url: string | null | undefined): string => {
+  // تبدیل مسیر تصویر به آدرس قابل‌دسترسی
+  getImageUrl(imageUrl?: string | null): string {
+    if (!imageUrl) return "";
+
+    const url = imageUrl.trim();
+
     if (!url) return "";
 
-    // آدرس‌های موقت Blob و Base64
-    if (/^(data:image|blob:)/i.test(url)) return url;
+    // آدرس‌های کامل و داده‌های تصویری را تغییر نده
+    if (
+      url.startsWith("data:") ||
+      url.startsWith("blob:")
+    ) {
+      return url;
+    }
 
-    // آدرس‌های کامل اینترنتی
-    if (/^https?:\/\//i.test(url)) return url;
+    if (/^https?:\/\//i.test(url)) {
+      return url;
+    }
 
-    // تبدیل بک‌اسلش به اسلش
+    // اصلاح مسیرهای ذخیره‌شده در ویندوز
     let cleaned = url.replace(/\\/g, "/");
 
-    // حذف پیشوند file://
     cleaned = cleaned.replace(/^file:\/+/i, "");
-
-    // حذف درایو ویندوز مانند C:
     cleaned = cleaned.replace(/^[a-zA-Z]:\//, "/");
 
-    // استخراج مسیر پوشه‌های آپلود
+    // استخراج مسیر معتبر تصاویر
     const match = cleaned.match(
       /(?:^|\/)(Categories|Brands|Products|uploads|images)\/.+/i
     );
 
     if (match) {
-      cleaned = match[0].startsWith("/")
-        ? match[0]
-        : `/${match[0]}`;
+      cleaned = match[0].replace(/^\/+/, "");
     } else {
-      // در صورت نبود مسیر معتبر، فقط نام فایل
-      const parts = cleaned.split("/");
-      cleaned = `/${parts[parts.length - 1]}`;
+      // در صورت پیدا نشدن پوشه، فقط نام فایل استفاده شود
+      cleaned = cleaned.split("/").pop() || "";
     }
 
-    return `${API_BASE_URL}${cleaned}`;
+    if (!cleaned) return "";
+
+    return `${API_BASE_URL}/${cleaned.replace(/^\/+/, "")}`;
   },
 
-  getAll: async () => {
-    const res = await fetchWithAuth(
-      `${API_BASE_URL}/api/Product/GetAll`,
-      { cache: "no-store" }
+  // دریافت تمام محصولات
+  async getAll() {
+    const response = await fetchWithAuth(
+      `${API_BASE_URL}/api/Product/GetAll`
     );
 
-    if (!res.ok) {
-      throw new Error("Failed to fetch products");
+    if (!response.ok) {
+      throw new Error("دریافت محصولات با خطا مواجه شد.");
     }
 
-    return res.json();
+    return response.json();
   },
 
-  getById: async (id: number) => {
-    const res = await fetchWithAuth(
-      `${API_BASE_URL}/api/Product/GetById/${id}`,
-      { cache: "no-store" }
+  // دریافت محصول بر اساس شناسه
+  async getById(id: number | string) {
+    const response = await fetchWithAuth(
+      `${API_BASE_URL}/api/Product/GetById/${id}`
     );
 
-    if (!res.ok) {
-      throw new Error("Failed to fetch product details");
+    if (!response.ok) {
+      throw new Error("دریافت اطلاعات محصول با خطا مواجه شد.");
     }
 
-    return res.json();
+    return response.json();
   },
 
-  search: async (params: AdminSearchProductsParams) => {
-    const query = new URLSearchParams();
+  // جستجو و فیلتر محصولات
+  async search(params: AdminSearchProductsParams) {
+    const queryParams = new URLSearchParams();
 
-    if (params.search) query.append("Search", params.search);
-    if (params.categoryId) query.append("CategoryId", params.categoryId.toString());
-    if (params.brandId) query.append("BrandId", params.brandId.toString());
-    if (params.minPrice !== undefined) query.append("MinPrice", params.minPrice.toString());
-    if (params.maxPrice !== undefined) query.append("MaxPrice", params.maxPrice.toString());
-    if (params.sortBy) query.append("SortBy", params.sortBy);
-    if (params.sortOrder) query.append("SortOrder", params.sortOrder);
-    if (params.page) query.append("Page", params.page.toString());
-    if (params.pageSize) query.append("PageSize", params.pageSize.toString());
-
-    const url = `${API_BASE_URL}/api/Product/Search/search?${query.toString()}`;
-
-    const res = await fetchWithAuth(url, {
-      cache: "no-store",
-      headers: {
-        Accept: "application/json",
-      },
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") {
+        queryParams.set(key, String(value));
+      }
     });
 
-    if (!res.ok) {
-      throw new Error("Failed to fetch products via search");
-    }
-
-    return res.json();
-  },
-
-  delete: async (id: number) => {
-    const res = await fetchWithAuth(
-      `${API_BASE_URL}/api/Product/Delete/${id}`,
-      { method: "DELETE" }
+    const response = await fetchWithAuth(
+      `${API_BASE_URL}/api/Product/Search/search?${queryParams.toString()}`
     );
 
-    if (!res.ok) {
-      throw new Error("Failed to delete product");
+    if (!response.ok) {
+      throw new Error("جستجوی محصولات با خطا مواجه شد.");
     }
 
-    return true;
+    return response.json();
+  },
+
+  // حذف محصول
+  async delete(id: number | string) {
+    const response = await fetchWithAuth(
+      `${API_BASE_URL}/api/Product/Delete/${id}`,
+      {
+        method: "DELETE",
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("حذف محصول با خطا مواجه شد.");
+    }
+
+    return response.json();
   },
 };
+
+// ==========================================
+// Category API
+// ==========================================
 
 export const CategoryApi = {
-  getAll: async () => {
-    const res = await fetchWithAuth(
-      `${API_BASE_URL}/api/Category/GetAll`,
-      { cache: "no-store" }
+  async getAll() {
+    const response = await fetchWithAuth(
+      `${API_BASE_URL}/api/Category/GetAll`
     );
 
-    if (!res.ok) {
-      throw new Error("Failed to fetch categories");
+    if (!response.ok) {
+      throw new Error("دریافت دسته‌بندی‌ها با خطا مواجه شد.");
     }
 
-    return res.json();
+    return response.json();
   },
 };
 
+// ==========================================
+// Brand API
+// ==========================================
+
 export const BrandApi = {
-  getAll: async () => {
-    const res = await fetchWithAuth(
-      `${API_BASE_URL}/api/Brand/GetAll`,
-      { cache: "no-store" }
+  async getAll() {
+    const response = await fetchWithAuth(
+      `${API_BASE_URL}/api/Brand/GetAll`
     );
 
-    if (!res.ok) {
-      throw new Error("Failed to fetch brands");
+    if (!response.ok) {
+      throw new Error("دریافت برندها با خطا مواجه شد.");
     }
 
-    return res.json();
+    return response.json();
   },
 };
