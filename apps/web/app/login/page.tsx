@@ -1,17 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Coffee, ArrowRight, Loader2, Key, Eye, EyeOff } from "lucide-react";
-import { Button } from "@repo/ui/button";
+import {
+  Coffee,
+  ArrowRight,
+  Loader2,
+  Key,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 
+import { Button } from "@repo/ui/button";
 import { useAuthStore } from "../../src/store/useAuthStore";
 import { OtpTimer } from "../../components/auth/OtpTimer";
-import { AuthApi } from "./api"; 
+import { AuthApi } from "./api";
 import { Navbar } from "../../components/layout/header/Navbar";
 
-export default function LoginPage() {
+// ==========================================
+// LOGIN CONTENT
+// ==========================================
+
+function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get("redirect") || "/";
@@ -23,18 +34,23 @@ export default function LoginPage() {
   const [loginMethod, setLoginMethod] = useState<"otp" | "password">("otp");
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [showPassword, setShowPassword] = useState(false);
-  
+
   // Form Data States
   const [phoneNumber, setPhoneNumber] = useState("");
   const [password, setPassword] = useState("");
   const [otpCode, setOtpCode] = useState("");
-  
+
   // Status States
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [isUserExists, setIsUserExists] = useState<boolean>(false);
 
-  const isValidIranianPhoneNumber = (phone: string) => /^09\d{9}$/.test(phone);
+  const isValidIranianPhoneNumber = (phone: string) =>
+    /^09\d{9}$/.test(phone);
+
+  // ==========================================
+  // PHONE / OTP LOGIN
+  // ==========================================
 
   const handlePhoneSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,15 +62,17 @@ export default function LoginPage() {
     }
 
     setIsLoading(true);
-    
+
     try {
       await AuthApi.requestLoginOtp(phoneNumber);
+
       setIsUserExists(true);
       setAuthMode("login");
       setStep("otp");
     } catch (loginError) {
       try {
         await AuthApi.requestRegisterOtp(phoneNumber);
+
         setIsUserExists(false);
         setAuthMode("register");
         setStep("otp");
@@ -66,6 +84,10 @@ export default function LoginPage() {
     }
   };
 
+  // ==========================================
+  // PASSWORD LOGIN
+  // ==========================================
+
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -75,17 +97,16 @@ export default function LoginPage() {
       return;
     }
 
-    // Safely check against an empty string after trimming spaces
     if (!password.trim()) {
       setError("لطفاً رمز عبور را وارد کنید.");
       return;
     }
 
     setIsLoading(true);
+
     try {
-      // 🚀 FIXED: Added .trim() to ensure no accidental whitespace breaks the C# hasher
       await AuthApi.loginWithPassword(phoneNumber, password.trim());
-      
+
       login(phoneNumber);
       router.push(redirectUrl);
     } catch (err: any) {
@@ -94,6 +115,10 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
+
+  // ==========================================
+  // OTP VERIFICATION
+  // ==========================================
 
   const handleOtpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,7 +130,7 @@ export default function LoginPage() {
     }
 
     setIsLoading(true);
-    
+
     try {
       if (authMode === "login") {
         await AuthApi.verifyLoginOtp(phoneNumber, otpCode);
@@ -115,7 +140,6 @@ export default function LoginPage() {
 
       login(phoneNumber);
       router.push(redirectUrl);
-      
     } catch (err: any) {
       setError(err.message || "خطایی رخ داده است.");
     } finally {
@@ -123,9 +147,14 @@ export default function LoginPage() {
     }
   };
 
+  // ==========================================
+  // RESEND OTP
+  // ==========================================
+
   const handleResendCode = async () => {
     setIsLoading(true);
     setError("");
+
     try {
       if (authMode === "login") {
         await AuthApi.requestLoginOtp(phoneNumber);
@@ -139,67 +168,94 @@ export default function LoginPage() {
     }
   };
 
+  // ==========================================
+  // UI
+  // ==========================================
+
   return (
     <>
-      {/* 🚀 FIXED: Added Header to the page layout */}
-     <Navbar />
-      <div className="min-h-[80vh] flex items-center justify-center px-4 py-12 transition-colors">
-        <div className="w-full max-w-md bg-white dark:bg-[#1A110F] rounded-3xl shadow-[0_10px_40px_rgba(0,0,0,0.08)] dark:shadow-[0_15px_50px_rgba(0,0,0,0.4)] border border-[#4A3022]/20 dark:border-[#3c2317] p-8 relative overflow-hidden transition-colors">
-          <div className="absolute top-0 left-0 right-0 h-2 bg-[#D4A373] dark:bg-[#6A422D] transition-colors"></div>
+      <Navbar />
 
-          <div className="flex flex-col items-center justify-center mb-6">
+      <div className="flex min-h-[80vh] items-center justify-center px-4 py-12 transition-colors">
+        <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-[#4A3022]/20 bg-white p-8 shadow-[0_10px_40px_rgba(0,0,0,0.08)] transition-colors dark:border-[#3c2317] dark:bg-[#1A110F] dark:shadow-[0_15px_50px_rgba(0,0,0,0.4)]">
+          <div className="absolute top-0 right-0 left-0 h-2 bg-[#D4A373] transition-colors dark:bg-[#6A422D]" />
+
+          {/* Header */}
+          <div className="mb-6 flex flex-col items-center justify-center">
             <Link
               href="/"
-              className="flex items-center justify-center w-16 h-16 rounded-full text-[#D4A373] dark:text-[#C68E58] mb-4 hover:scale-105 transition-transform"
+              className="mb-4 flex h-16 w-16 items-center justify-center rounded-full text-[#D4A373] transition-transform hover:scale-105 dark:text-[#C68E58]"
             >
-              <Coffee className="w-10 h-10" />
+              <Coffee className="h-10 w-10" />
             </Link>
-            <h1 className="text-2xl font-black text-[#2C1E16] dark:text-white mb-2 transition-colors">
+
+            <h1 className="mb-2 text-2xl font-black text-[#2C1E16] transition-colors dark:text-white">
               نئو کافه
             </h1>
-            <p className="text-sm text-[#8C7A6B] dark:text-[#A1A1A1] font-medium text-center transition-colors">
-              {step === "phone" ? "ورود به حساب کاربری" : "کد تایید را وارد کنید"}
+
+            <p className="text-center text-sm font-medium text-[#8C7A6B] transition-colors dark:text-[#A1A1A1]">
+              {step === "phone"
+                ? "ورود به حساب کاربری"
+                : "کد تایید را وارد کنید"}
             </p>
           </div>
 
+          {/* Error */}
           {error && (
-            <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-bold p-3 rounded-xl mb-6 text-center animate-in fade-in transition-colors">
+            <div className="mb-6 animate-in rounded-xl bg-red-50 p-3 text-center text-xs font-bold text-red-600 transition-colors fade-in dark:bg-red-900/20 dark:text-red-400">
               {error}
             </div>
           )}
 
+          {/* ========================================== */}
+          {/* PHONE STEP */}
+          {/* ========================================== */}
+
           {step === "phone" && (
-            <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-              
-              <div className="flex rounded-xl bg-gray-100 dark:bg-[#1A1412] p-1 mb-6 border border-gray-200 dark:border-[#3c2317]">
+            <div className="animate-in duration-300 fade-in slide-in-from-right-4">
+              {/* Login Method */}
+              <div className="mb-6 flex rounded-xl border border-gray-200 bg-gray-100 p-1 dark:border-[#3c2317] dark:bg-[#1A1412]">
                 <button
                   type="button"
-                  onClick={() => { setLoginMethod("otp"); setError(""); }}
-                  className={`flex-1 py-2.5 text-sm font-bold rounded-lg transition-all ${
+                  onClick={() => {
+                    setLoginMethod("otp");
+                    setError("");
+                  }}
+                  className={`flex-1 rounded-lg py-2.5 text-sm font-bold transition-all ${
                     loginMethod === "otp"
-                      ? "bg-white dark:bg-[#2C1E16] text-[#C68E58] shadow-sm"
-                      : "text-gray-500 dark:text-[#6A5A4F] hover:text-gray-700 dark:hover:text-[#A1A1A1]"
+                      ? "bg-white text-[#C68E58] shadow-sm dark:bg-[#2C1E16]"
+                      : "text-gray-500 hover:text-gray-700 dark:text-[#6A5A4F] dark:hover:text-[#A1A1A1]"
                   }`}
                 >
                   ورود با پیامک
                 </button>
+
                 <button
                   type="button"
-                  onClick={() => { setLoginMethod("password"); setError(""); }}
-                  className={`flex-1 py-2.5 text-sm font-bold rounded-lg transition-all ${
+                  onClick={() => {
+                    setLoginMethod("password");
+                    setError("");
+                  }}
+                  className={`flex-1 rounded-lg py-2.5 text-sm font-bold transition-all ${
                     loginMethod === "password"
-                      ? "bg-white dark:bg-[#2C1E16] text-[#C68E58] shadow-sm"
-                      : "text-gray-500 dark:text-[#6A5A4F] hover:text-gray-700 dark:hover:text-[#A1A1A1]"
+                      ? "bg-white text-[#C68E58] shadow-sm dark:bg-[#2C1E16]"
+                      : "text-gray-500 hover:text-gray-700 dark:text-[#6A5A4F] dark:hover:text-[#A1A1A1]"
                   }`}
                 >
                   ورود با رمز عبور
                 </button>
               </div>
 
+              {/* Phone / Password Form */}
               <form
-                onSubmit={loginMethod === "otp" ? handlePhoneSubmit : handlePasswordSubmit}
+                onSubmit={
+                  loginMethod === "otp"
+                    ? handlePhoneSubmit
+                    : handlePasswordSubmit
+                }
                 className="space-y-5"
               >
+                {/* Phone Number */}
                 <div className="space-y-2 text-right">
                   <input
                     id="phone"
@@ -211,10 +267,11 @@ export default function LoginPage() {
                     onChange={(e) =>
                       setPhoneNumber(e.target.value.replace(/\D/g, ""))
                     }
-                    className="w-full h-14 bg-gray-50 border border-gray-100 rounded-2xl px-4 text-center font-bold text-lg text-gray-900 focus:outline-none focus:border-[#C68E58] focus:ring-1 focus:ring-[#C68E58] transition-all placeholder:text-gray-400 placeholder:font-normal dark:bg-transparent dark:border-[#3c2317] dark:text-[#EAE0D5] dark:focus:border-[#6A422D] dark:focus:ring-[#6A422D] dark:placeholder:text-[#6A5A4F]"
+                    className="h-14 w-full rounded-2xl border border-gray-100 bg-gray-50 px-4 text-center text-lg font-bold text-gray-900 transition-all placeholder:font-normal placeholder:text-gray-400 focus:border-[#C68E58] focus:ring-1 focus:ring-[#C68E58] focus:outline-none dark:border-[#3c2317] dark:bg-transparent dark:text-[#EAE0D5] dark:placeholder:text-[#6A5A4F] dark:focus:border-[#6A422D] dark:focus:ring-[#6A422D]"
                   />
                 </div>
 
+                {/* Password */}
                 {loginMethod === "password" && (
                   <div className="relative animate-in fade-in slide-in-from-top-2">
                     <input
@@ -223,26 +280,37 @@ export default function LoginPage() {
                       placeholder="رمز عبور"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full h-14 bg-gray-50 border border-gray-100 rounded-2xl px-12 text-left tracking-widest text-[#2C1E16] focus:outline-none focus:border-[#C68E58] focus:ring-1 focus:ring-[#C68E58] transition-all dark:bg-transparent dark:border-[#3c2317] dark:text-[#EAE0D5] dark:focus:border-[#6A422D] dark:focus:ring-[#6A422D] placeholder:tracking-normal placeholder:text-right placeholder:text-gray-400 dark:placeholder:text-[#6A5A4F]"
+                      className="h-14 w-full rounded-2xl border border-gray-100 bg-gray-50 px-12 text-left tracking-widest text-[#2C1E16] transition-all placeholder:text-right placeholder:tracking-normal placeholder:text-gray-400 focus:border-[#C68E58] focus:ring-1 focus:ring-[#C68E58] focus:outline-none dark:border-[#3c2317] dark:bg-transparent dark:text-[#EAE0D5] dark:placeholder:text-[#6A5A4F] dark:focus:border-[#6A422D] dark:focus:ring-[#6A422D]"
                     />
-                    <Key className="absolute left-4 top-4 w-5 h-5 text-gray-400 dark:text-[#6A5A4F]" />
-                    <button 
-                      type="button" 
+
+                    <Key className="absolute top-4 left-4 h-5 w-5 text-gray-400 dark:text-[#6A5A4F]" />
+
+                    <button
+                      type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-4 text-gray-400 hover:text-gray-600 dark:text-[#6A5A4F] dark:hover:text-[#A1A1A1] transition-colors"
+                      className="absolute top-4 right-4 text-gray-400 transition-colors hover:text-gray-600 dark:text-[#6A5A4F] dark:hover:text-[#A1A1A1]"
                     >
-                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      {showPassword ? (
+                        <EyeOff className="h-5 w-5" />
+                      ) : (
+                        <Eye className="h-5 w-5" />
+                      )}
                     </button>
                   </div>
                 )}
 
+                {/* Submit */}
                 <Button
                   type="submit"
-                  disabled={isLoading || phoneNumber.length < 11 || (loginMethod === "password" && !password.trim())}
-                  className="w-full h-14 rounded-2xl bg-[#C68E58] hover:bg-[#A87242] text-white font-bold text-lg flex items-center justify-center gap-2 transition-all disabled:opacity-50 shadow-md active:scale-95 dark:bg-[#6A422D] dark:text-[#F3E8E0] dark:hover:bg-[#5A3826] dark:shadow-none mt-2"
+                  disabled={
+                    isLoading ||
+                    phoneNumber.length < 11 ||
+                    (loginMethod === "password" && !password.trim())
+                  }
+                  className="mt-2 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#C68E58] text-lg font-bold text-white shadow-md transition-all hover:bg-[#A87242] active:scale-95 disabled:opacity-50 dark:bg-[#6A422D] dark:text-[#F3E8E0] dark:shadow-none dark:hover:bg-[#5A3826]"
                 >
                   {isLoading ? (
-                    <Loader2 className="w-5 h-5 animate-spin text-white dark:text-[#F3E8E0]" />
+                    <Loader2 className="h-5 w-5 animate-spin text-white dark:text-[#F3E8E0]" />
                   ) : loginMethod === "otp" ? (
                     "تایید و دریافت کد"
                   ) : (
@@ -253,24 +321,28 @@ export default function LoginPage() {
             </div>
           )}
 
+          {/* ========================================== */}
+          {/* OTP STEP */}
+          {/* ========================================== */}
+
           {step === "otp" && (
             <form
               onSubmit={handleOtpSubmit}
-              className="space-y-6 animate-in fade-in slide-in-from-left-4 duration-300"
+              className="animate-in space-y-6 duration-300 fade-in slide-in-from-left-4"
             >
-              <div className="text-sm text-center font-medium leading-relaxed mb-6">
+              <div className="mb-6 text-center text-sm leading-relaxed font-medium">
                 {isUserExists ? (
-                  <p className="text-green-700 dark:text-green-400 transition-colors">
+                  <p className="text-green-700 transition-colors dark:text-green-400">
                     حساب کاربری با شماره موبایل{" "}
-                    <span className="font-bold dir-ltr inline-block mx-1">
+                    <span className="mx-1 inline-block font-bold dir-ltr">
                       {phoneNumber}
                     </span>{" "}
                     یافت شد.
                   </p>
                 ) : (
-                  <p className="text-[#8C7A6B] dark:text-[#A1A1A1] transition-colors">
+                  <p className="text-[#8C7A6B] transition-colors dark:text-[#A1A1A1]">
                     حساب کاربری با شماره موبایل{" "}
-                    <span className="font-bold dir-ltr inline-block mx-1">
+                    <span className="mx-1 inline-block font-bold dir-ltr">
                       {phoneNumber}
                     </span>{" "}
                     وجود ندارد. جهت ساخت حساب کاربری جدید کد تایید پیامک شده را
@@ -279,10 +351,12 @@ export default function LoginPage() {
                 )}
               </div>
 
-              <div className="flex items-center justify-between text-sm mb-2 px-1">
-                <span className="text-gray-600 dark:text-[#A1A1A1] font-medium transition-colors">
+              {/* Phone Number */}
+              <div className="mb-2 flex items-center justify-between px-1 text-sm">
+                <span className="font-medium text-gray-600 transition-colors dark:text-[#A1A1A1]">
                   کد ارسال شده به شماره:
                 </span>
+
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -291,16 +365,18 @@ export default function LoginPage() {
                       setOtpCode("");
                       setError("");
                     }}
-                    className="text-[#D4A373] dark:text-[#C68E58] hover:text-[#4A3022] dark:hover:text-[#FFD7BA] transition-colors"
+                    className="text-[#D4A373] transition-colors hover:text-[#4A3022] dark:text-[#C68E58] dark:hover:text-[#FFD7BA]"
                   >
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="h-4 w-4" />
                   </button>
-                  <span className="font-bold text-[#2C1E16] dark:text-[#EAE0D5] dir-ltr transition-colors">
+
+                  <span className="font-bold text-[#2C1E16] transition-colors dir-ltr dark:text-[#EAE0D5]">
                     {phoneNumber}
                   </span>
                 </div>
               </div>
 
+              {/* OTP Input */}
               <div className="space-y-2 text-center">
                 <input
                   id="otp"
@@ -309,24 +385,28 @@ export default function LoginPage() {
                   placeholder="_ _ _ _ _ _"
                   maxLength={6}
                   value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
-                  className="w-full h-14 bg-gray-50 border border-gray-100 rounded-2xl px-4 text-center font-black text-2xl tracking-[0.5em] text-[#2C1E16] focus:outline-none focus:border-[#C68E58] focus:ring-1 focus:ring-[#C68E58] transition-all placeholder:font-normal placeholder:tracking-normal placeholder:text-gray-300 dark:bg-transparent dark:border-[#3c2317] dark:text-[#EAE0D5] dark:focus:border-[#6A422D] dark:focus:ring-[#6A422D] dark:placeholder:text-[#6A5A4F]"
+                  onChange={(e) =>
+                    setOtpCode(e.target.value.replace(/\D/g, ""))
+                  }
+                  className="h-14 w-full rounded-2xl border border-gray-100 bg-gray-50 px-4 text-center text-2xl font-black tracking-[0.5em] text-[#2C1E16] transition-all placeholder:font-normal placeholder:tracking-normal placeholder:text-gray-300 focus:border-[#C68E58] focus:ring-1 focus:ring-[#C68E58] focus:outline-none dark:border-[#3c2317] dark:bg-transparent dark:text-[#EAE0D5] dark:placeholder:text-[#6A5A4F] dark:focus:border-[#6A422D] dark:focus:ring-[#6A422D]"
                 />
               </div>
 
+              {/* Verify OTP */}
               <Button
                 type="submit"
                 disabled={isLoading || otpCode.length !== 6}
-                className="w-full h-14 rounded-2xl bg-[#C68E58] hover:bg-[#A87242] text-white font-bold text-lg flex items-center justify-center gap-2 transition-all disabled:opacity-50 shadow-md active:scale-95 dark:bg-[#6A422D] dark:text-[#F3E8E0] dark:hover:bg-[#5A3826] dark:shadow-none"
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#C68E58] text-lg font-bold text-white shadow-md transition-all hover:bg-[#A87242] active:scale-95 disabled:opacity-50 dark:bg-[#6A422D] dark:text-[#F3E8E0] dark:shadow-none dark:hover:bg-[#5A3826]"
               >
                 {isLoading ? (
-                  <Loader2 className="w-5 h-5 animate-spin text-white dark:text-[#F3E8E0]" />
+                  <Loader2 className="h-5 w-5 animate-spin text-white dark:text-[#F3E8E0]" />
                 ) : (
                   "تایید کد و ورود"
                 )}
               </Button>
 
-              <div className="text-center mt-6 h-[20px]">
+              {/* Resend OTP */}
+              <div className="mt-6 h-[20px] text-center">
                 <OtpTimer
                   initialTime={180}
                   isLoading={isLoading}
@@ -338,5 +418,23 @@ export default function LoginPage() {
         </div>
       </div>
     </>
+  );
+}
+
+// ==========================================
+// LOGIN PAGE
+// ==========================================
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#FCF9F5] dark:bg-[#1A1412]">
+          <Loader2 className="h-8 w-8 animate-spin text-[#C68E58]" />
+        </div>
+      }
+    >
+      <LoginContent />
+    </Suspense>
   );
 }
